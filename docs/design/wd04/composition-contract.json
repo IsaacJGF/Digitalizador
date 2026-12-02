@@ -1,0 +1,180 @@
+{
+  "baseline": "b1e7618ba61175f1552a5e6169aee049d5a91f51",
+  "rootPx": 16,
+  "space": [
+    4,
+    8,
+    12,
+    16,
+    24,
+    32
+  ],
+  "frame": {
+    "inline": 16,
+    "blockMobile": 16,
+    "blockDesktop": 24,
+    "breakpoint": 640,
+    "headerSeparation": 16
+  },
+  "routes": [
+    {
+      "route": "/",
+      "path": "src/components/digitalizar/DigitalizarPage.tsx",
+      "old": "mx-auto max-w-5xl px-4 py-8",
+      "next": "wd-page-frame max-w-5xl",
+      "max": 1024,
+      "header": [
+        "mb-6",
+        "wd-region-after"
+      ],
+      "regions": [
+        {
+          "id": "origin-section",
+          "old": "mb-5 rounded-xl border bg-card p-4",
+          "next": "wd-region-after rounded-xl border bg-card p-4",
+          "property": "marginBottom",
+          "expected": 16
+        },
+        {
+          "id": "origin-grid",
+          "old": "grid gap-2 sm:grid-cols-3",
+          "next": "grid wd-grid-card sm:grid-cols-3",
+          "property": "gap",
+          "expected": 12
+        }
+      ]
+    },
+    {
+      "route": "/revisar",
+      "path": "src/routes/revisar.tsx",
+      "old": "max-w-7xl mx-auto px-4 py-6",
+      "next": "wd-page-frame max-w-7xl",
+      "max": 1280,
+      "header": [
+        "flex items-center justify-between mb-4 gap-2 flex-wrap",
+        "wd-region-after flex items-center justify-between gap-2 flex-wrap"
+      ],
+      "regions": []
+    },
+    {
+      "route": "/questoes",
+      "path": "src/routes/questoes.tsx",
+      "old": "mx-auto max-w-7xl px-4 py-6",
+      "next": "wd-page-frame max-w-7xl",
+      "max": 1280,
+      "header": [
+        "mb-4 flex flex-wrap items-center justify-between gap-2",
+        "wd-region-after flex flex-wrap items-center justify-between gap-2"
+      ],
+      "regions": [
+        {
+          "id": "question-grid",
+          "old": "grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4",
+          "next": "grid grid-cols-1 wd-grid-card sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4",
+          "property": "gap",
+          "expected": 12
+        },
+        {
+          "id": "filter-region",
+          "old": "mb-3 rounded-xl border bg-card p-3",
+          "next": "wd-region-after rounded-xl border bg-card p-3",
+          "property": "marginBottom",
+          "expected": 16
+        }
+      ]
+    },
+    {
+      "route": "/revisao-interna",
+      "path": "src/routes/revisao-interna.tsx",
+      "old": "mx-auto max-w-[1500px] space-y-4 px-4 py-6",
+      "next": "wd-page-frame max-w-[1500px] space-y-4",
+      "max": 1500,
+      "header": null,
+      "regions": [
+        {
+          "id": "summary-grid",
+          "old": "grid gap-3 sm:grid-cols-2 xl:grid-cols-4",
+          "next": "grid wd-grid-card sm:grid-cols-2 xl:grid-cols-4",
+          "property": "gap",
+          "expected": 12
+        },
+        {
+          "id": "review-grid",
+          "old": "grid gap-4 xl:grid-cols-[minmax(250px,300px)_minmax(0,1.2fr)_minmax(320px,0.8fr)]",
+          "next": "grid wd-grid-panel xl:grid-cols-[minmax(250px,300px)_minmax(0,1.2fr)_minmax(320px,0.8fr)]",
+          "property": "gap",
+          "expected": 16
+        }
+      ]
+    },
+    {
+      "route": "/catalogos",
+      "path": "src/routes/catalogos.tsx",
+      "old": "max-w-5xl mx-auto px-4 py-6",
+      "next": "wd-page-frame max-w-5xl",
+      "max": 1024,
+      "header": [
+        "mb-4",
+        "wd-region-after"
+      ],
+      "regions": []
+    },
+    {
+      "route": "/analise-provas",
+      "path": "src/routes/analise-provas.tsx",
+      "old": "mx-auto max-w-6xl px-3 py-4 sm:px-4 sm:py-6",
+      "next": "wd-page-frame max-w-6xl",
+      "max": 1152,
+      "header": [
+        "mb-4 flex flex-col gap-3 sm:mb-5 lg:flex-row lg:items-center lg:justify-between",
+        "wd-region-after flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between"
+      ],
+      "regions": [
+        {
+          "id": "metrics-grid",
+          "old": "grid gap-2 rounded-xl border bg-card p-2 sm:grid-cols-2 lg:grid-cols-5",
+          "next": "grid wd-grid-compact rounded-xl border bg-card p-2 sm:grid-cols-2 lg:grid-cols-5",
+          "property": "gap",
+          "expected": 8
+        },
+        {
+          "id": "analysis-grid",
+          "old": "grid gap-4 lg:grid-cols-[1fr_320px]",
+          "next": "grid wd-grid-panel lg:grid-cols-[1fr_320px]",
+          "property": "gap",
+          "expected": 16
+        }
+      ]
+    },
+    {
+      "route": "/documento",
+      "path": "src/routes/documento.tsx",
+      "old": "max-w-6xl mx-auto px-4 py-6",
+      "next": "wd-page-frame max-w-6xl",
+      "max": 1152,
+      "header": [
+        "flex items-center justify-between mb-4 flex-wrap gap-2",
+        "wd-region-after flex items-center justify-between flex-wrap gap-2"
+      ],
+      "regions": [
+        {
+          "id": "document-grid",
+          "old": "grid lg:grid-cols-[1fr_360px] gap-4",
+          "next": "grid lg:grid-cols-[1fr_360px] wd-grid-panel",
+          "property": "gap",
+          "expected": 16
+        }
+      ]
+    }
+  ],
+  "allowedSource": [
+    "src/components/digitalizar/DigitalizarPage.tsx",
+    "src/routes/analise-provas.tsx",
+    "src/routes/catalogos.tsx",
+    "src/routes/documento.tsx",
+    "src/routes/questoes.tsx",
+    "src/routes/revisao-interna.tsx",
+    "src/routes/revisar.tsx",
+    "src/styles.css"
+  ]
+}

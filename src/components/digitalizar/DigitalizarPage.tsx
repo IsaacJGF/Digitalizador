@@ -534,8 +534,8 @@ export function DigitalizarPage() {
 
   return (
     <AppLayout>
-      <div className="mx-auto max-w-5xl px-4 py-8">
-        <header className="mb-6">
+      <div className="wd-page-frame max-w-5xl">
+        <header className="wd-region-after">
           <h1
             data-wd-type="page-title"
             className="text-xl font-semibold tracking-tight sm:text-2xl"
@@ -545,12 +545,12 @@ export function DigitalizarPage() {
           <p className="mt-1 text-muted-foreground">Escolha a origem, envie o arquivo, selecione as partes e mande para revisão.</p>
         </header>
 
-        <section className="mb-5 rounded-xl border bg-card p-4">
+        <section className="wd-region-after rounded-xl border bg-card p-4">
           <div className="mb-3">
             <h2 className="font-semibold text-base">Etapa 1 — Escolher origem</h2>
             <p className="text-sm text-muted-foreground">Use imagem para uma questão rápida ou PDF para provas maiores.</p>
           </div>
-          <div className="grid gap-2 sm:grid-cols-3">
+          <div className="grid wd-grid-card sm:grid-cols-3">
             <ModeButton active={mode === "image"} icon={<ImageIcon className="size-4" />} title="Imagens" description="JPG, PNG ou WEBP em partes sequenciais." onClick={() => setMode("image")} />
             <ModeButton active={mode === "pdf"} icon={<FileText className="size-4" />} title="PDF" description="Selecione páginas, crie fila e revise em massa." onClick={() => setMode("pdf")} />
             <ModeButton

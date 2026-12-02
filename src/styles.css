@@ -190,3 +190,37 @@
     stroke-width: var(--wd-icon-stroke-compact);
   }
 }
+
+/* WD-04 — page composition only. Keep global Tailwind spacing unchanged. */
+:root {
+  --wd-space-4: 0.25rem;
+  --wd-space-8: 0.5rem;
+  --wd-space-12: 0.75rem;
+  --wd-space-16: 1rem;
+  --wd-space-24: 1.5rem;
+  --wd-space-32: 2rem;
+}
+@layer components {
+  .wd-page-frame {
+    margin-inline: auto;
+    padding-inline: var(--wd-space-16);
+    padding-block: var(--wd-space-16);
+  }
+  @media (min-width: 640px) {
+    .wd-page-frame {
+      padding-block: var(--wd-space-24);
+    }
+  }
+  .wd-region-after {
+    margin-bottom: var(--wd-space-16);
+  }
+  .wd-grid-compact {
+    gap: var(--wd-space-8);
+  }
+  .wd-grid-card {
+    gap: var(--wd-space-12);
+  }
+  .wd-grid-panel {
+    gap: var(--wd-space-16);
+  }
+}
