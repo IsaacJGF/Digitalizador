@@ -319,11 +319,11 @@ function Page() {
                   <div className="grid grid-cols-2 gap-3">
                     <div className="space-y-1.5">
                       <Label>Ano inicial</Label>
-                      <Input value={filters.anoInicial} onChange={(e) => updateFilter("anoInicial", onlyYearDigits(e.target.value))} placeholder="2018" inputMode="numeric" maxLength={4} />
+                      <Input aria-label="Ano inicial" value={filters.anoInicial} onChange={(e) => updateFilter("anoInicial", onlyYearDigits(e.target.value))} placeholder="2018" inputMode="numeric" maxLength={4} />
                     </div>
                     <div className="space-y-1.5">
                       <Label>Ano final</Label>
-                      <Input value={filters.anoFinal} onChange={(e) => updateFilter("anoFinal", onlyYearDigits(e.target.value))} placeholder="2024" inputMode="numeric" maxLength={4} />
+                      <Input aria-label="Ano final" value={filters.anoFinal} onChange={(e) => updateFilter("anoFinal", onlyYearDigits(e.target.value))} placeholder="2024" inputMode="numeric" maxLength={4} />
                     </div>
                   </div>
                   <FilterSelect label="Área geral" value={filters.areaGeral} onChange={(v) => updateFilter("areaGeral", v)} options={areas} placeholder="Todas" search={filterSearch} />
@@ -331,7 +331,7 @@ function Page() {
                   <FilterSelect label="Subconteúdo" value={filters.subconteudoPrincipal} onChange={(v) => updateFilter("subconteudoPrincipal", v)} options={subconteudoOptions} placeholder="Todos" disabled={Boolean(filters.conteudoPrincipal) && subconteudoOptions.length === 0} search={filterSearch} />
                   <div className="space-y-1.5">
                     <Label>Tipo de questão</Label>
-                    <select value={filters.tipo} onChange={(e) => updateFilter("tipo", e.target.value)} className="h-10 w-full rounded-md border bg-card px-3 text-sm">
+                    <select aria-label="Tipo de questão" value={filters.tipo} onChange={(e) => updateFilter("tipo", e.target.value)} className="h-10 w-full rounded-md border bg-card px-3 text-sm">
                       <option value="">Todos</option>
                       {TYPE_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
                     </select>

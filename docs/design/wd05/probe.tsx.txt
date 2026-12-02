@@ -1,0 +1,82 @@
+import React, { useState } from "react";
+import { createRoot } from "react-dom/client";
+import { Plus } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Switch } from "@/components/ui/switch";
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
+import { CatalogSelect } from "@/components/CatalogSelect";
+import "@/styles.css";
+
+const variants = ["default", "destructive", "outline", "secondary", "ghost", "link"] as const;
+const sizes = ["default", "sm", "lg", "icon"] as const;
+const badges = ["default", "secondary", "destructive", "outline", "success", "warning", "info"] as const;
+const options = [{id:"a",nome:"Mecânica",ativo:true},{id:"b",nome:"Óptica",ativo:true},{id:"c",nome:"Inativo",ativo:false}];
+function Probe() {
+  const [clicks,setClicks]=useState(0);
+  const [value,setValue]=useState("");
+  const [catalog,setCatalog]=useState("");
+  const [check,setCheck]=useState<boolean|"indeterminate">(false);
+  const [radio,setRadio]=useState("a");
+  const [enabled,setEnabled]=useState(false);
+  return <main className="mx-auto max-w-5xl px-4 py-6 space-y-4">
+    <h1 className="text-2xl font-semibold">WD-05 — Laboratório sintético</h1>
+    <Card data-testid="card"><CardHeader><CardTitle>Botões e variantes</CardTitle></CardHeader>
+      <CardContent className="space-y-3">
+        <div className="flex flex-wrap gap-3">
+          {variants.map(v=><Button key={v} variant={v} data-testid={"button-"+v} onClick={()=>setClicks(x=>x+1)}>{v}</Button>)}
+        </div>
+        <div className="flex flex-wrap gap-3">
+          {sizes.map(s=><Button key={s} size={s} data-testid={"size-"+s} aria-label={s}>{s==="icon"?<Plus/>:s}</Button>)}
+          <Button disabled data-testid="disabled" onClick={()=>setClicks(x=>x+100)}>Indisponível</Button>
+          <Button aria-busy="true" data-testid="busy">Processando</Button>
+        </div>
+        <output data-testid="clicks">{clicks}</output>
+      </CardContent>
+    </Card>
+    <Card><CardHeader><CardTitle>Campos e seletores</CardTitle></CardHeader>
+      <CardContent className="grid gap-3">
+        <Input data-testid="input" aria-label="Campo" placeholder="Digite aqui"/>
+        <Input data-testid="invalid-input" aria-label="Campo inválido" aria-invalid="true"/>
+        <Input data-testid="disabled-input" aria-label="Campo desativado" disabled/>
+        <Textarea data-testid="textarea" aria-label="Texto"/>
+        <Textarea data-testid="invalid-textarea" aria-label="Texto inválido" aria-invalid="true"/>
+        <Select value={value} onValueChange={setValue}>
+          <SelectTrigger data-testid="select" aria-label="Seleção"><SelectValue placeholder="Escolher"/></SelectTrigger>
+          <SelectContent><SelectItem value="a">Opção A</SelectItem><SelectItem value="b">Opção B</SelectItem><SelectItem value="c" disabled>Bloqueada</SelectItem></SelectContent>
+        </Select>
+        <output data-testid="select-value">{value}</output>
+        <Select value="" disabled><SelectTrigger data-testid="disabled-select" aria-label="Seleção desativada"><SelectValue placeholder="Desativado"/></SelectTrigger><SelectContent><SelectItem value="a">Opção A</SelectItem></SelectContent></Select>
+        <Select value=""><SelectTrigger data-testid="invalid-select" aria-label="Seleção inválida" aria-invalid="true"><SelectValue placeholder="Inválido"/></SelectTrigger><SelectContent><SelectItem value="a">Opção A</SelectItem></SelectContent></Select>
+        <div data-testid="catalog"><CatalogSelect value={catalog} onChange={setCatalog} options={options} ariaLabel="Catálogo"/></div>
+        <output data-testid="catalog-value">{catalog}</output>
+        <Button data-testid="catalog-reset" onClick={()=>setCatalog("")}>Limpar catálogo</Button>
+        <Button data-testid="catalog-inactive" onClick={()=>setCatalog("Inativo")}>Valor inativo</Button>
+      </CardContent>
+    </Card>
+    <Card><CardHeader><CardTitle>Indicadores e seleção</CardTitle></CardHeader>
+      <CardContent className="space-y-3">
+        <div className="flex flex-wrap gap-2">{badges.map(v=><Badge key={v} data-testid={"badge-"+v} variant={v}>{v}</Badge>)}<Badge metadata variant="outline" className="font-normal" data-testid="meta-badge">Metadado</Badge></div>
+        <div className="flex flex-wrap items-center gap-4">
+          <Checkbox data-testid="check" aria-label="Marcar" checked={check} onCheckedChange={setCheck}/>
+          <Checkbox data-testid="mixed" aria-label="Parcial" checked="indeterminate"/>
+          <Checkbox data-testid="disabled-check" aria-label="Caixa desativada" disabled/>
+          <RadioGroup aria-label="Escolher rádio" value={radio} onValueChange={setRadio}>
+            <RadioGroupItem data-testid="radio-a" aria-label="Rádio A" value="a"/>
+            <RadioGroupItem data-testid="radio-b" aria-label="Rádio B" value="b"/>
+            <RadioGroupItem data-testid="disabled-radio" aria-label="Rádio desativado" value="c" disabled/>
+          </RadioGroup>
+          <Switch data-testid="switch" aria-label="Ativar" checked={enabled} onCheckedChange={setEnabled}/>
+          <Switch data-testid="disabled-switch" aria-label="Interruptor desativado" disabled/>
+        </div>
+      </CardContent>
+    </Card>
+  </main>;
+}
+document.documentElement.classList.toggle("dark", new URLSearchParams(location.search).get("theme")==="dark");
+createRoot(document.getElementById("root")!).render(<Probe/>);

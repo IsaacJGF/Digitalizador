@@ -14,6 +14,7 @@ export function CatalogSelect({
   onChange,
   options,
   placeholder = "Selecionar",
+  ariaLabel,
   disabled,
   emptyHint = "Nenhum item cadastrado.",
 }: {
@@ -21,6 +22,7 @@ export function CatalogSelect({
   onChange: (v: string) => void;
   options: Option[];
   placeholder?: string;
+  ariaLabel?: string;
   disabled?: boolean;
   emptyHint?: string;
 }) {
@@ -44,8 +46,8 @@ export function CatalogSelect({
   }
 
   return (
-    <Select value={value || undefined} onValueChange={onChange} disabled={disabled}>
-      <SelectTrigger><SelectValue placeholder={placeholder} /></SelectTrigger>
+    <Select value={value} onValueChange={onChange} disabled={disabled}>
+      <SelectTrigger aria-label={ariaLabel}><SelectValue placeholder={placeholder} /></SelectTrigger>
       <SelectContent>
         {active.map((o) => (
           <SelectItem key={o.id} value={o.nome}>

@@ -187,7 +187,7 @@ function Page() {
               Criar documento
             </h1>
           </div>
-          <Button onClick={onGenerate} disabled={generating} className="gap-2" size="lg">
+          <Button onClick={onGenerate} disabled={generating} aria-busy={generating} className="gap-2" size="lg">
             {generating ? <><Loader2 className="size-4 animate-spin" /> Gerando…</> : <><Download className="size-4" /> Gerar Word (.docx)</>}
           </Button>
         </div>
@@ -297,7 +297,7 @@ function Page() {
                           <div className="text-sm line-clamp-2 [&_p]:m-0 [&_p]:inline"><RichText text={q.enunciado ?? ""} /></div>
                           {(q.alternativas ?? []).length > 0 && <p className="text-xs text-muted-foreground mt-1">{(q.alternativas ?? []).length} alternativas{q.resposta ? ` · gabarito: ${q.resposta}` : ""}</p>}
                         </div>
-                        <Button size="icon" variant="ghost" onClick={() => remove(q.id)}><X className="size-4" /></Button>
+                        <Button size="icon" variant="ghost" aria-label={`Remover questão ${q.numero || ""}`.trim()} onClick={() => remove(q.id)}><X className="size-4" /></Button>
                       </div>
                       <DropMarker active={dragOverIndex === i + 1} onDrop={() => handleDropAt(i + 1)} onDragOver={() => setDragOverIndex(i + 1)} onDragLeave={() => setDragOverIndex(null)} />
                     </div>
@@ -309,7 +309,7 @@ function Page() {
 
           <aside className="rounded-xl border bg-card p-4 space-y-3 h-fit lg:sticky lg:top-20">
             <h2 className="font-semibold text-base">Configuração</h2>
-            <div><Label>Título</Label><Input value={config.titulo} onChange={(e) => setConfig({ ...config, titulo: e.target.value })} /></div>
+            <div><Label>Título</Label><Input aria-label="Título" value={config.titulo} onChange={(e) => setConfig({ ...config, titulo: e.target.value })} /></div>
             <div className="space-y-2 rounded-lg border p-3 bg-muted/30">
               <label className="flex items-start gap-2 cursor-pointer">
                 <Checkbox checked={config.modeloPas} onCheckedChange={(v) => setConfig({ ...config, modeloPas: !!v, modeloEnem: false, fontSize: !!v ? 10 : config.fontSize })} />
@@ -331,31 +331,31 @@ function Page() {
                 <div className="grid gap-2 pt-2">
                   <div>
                     <Label>Identificação menor</Label>
-                    <Input value={config.enemSubtitulo} onChange={(e) => setConfig({ ...config, enemSubtitulo: e.target.value })} />
+                    <Input aria-label="Identificação menor" value={config.enemSubtitulo} onChange={(e) => setConfig({ ...config, enemSubtitulo: e.target.value })} />
                   </div>
                   <div>
                     <Label>Caderno / área</Label>
-                    <Input value={config.enemCaderno} onChange={(e) => setConfig({ ...config, enemCaderno: e.target.value })} />
+                    <Input aria-label="Caderno / área" value={config.enemCaderno} onChange={(e) => setConfig({ ...config, enemCaderno: e.target.value })} />
                   </div>
                 </div>
               )}
             </div>
-            <div><Label>Instituição</Label><Input value={config.instituicao} onChange={(e) => setConfig({ ...config, instituicao: e.target.value })} disabled={config.modeloPas || config.modeloEnem} /></div>
+            <div><Label>Instituição</Label><Input aria-label="Instituição" value={config.instituicao} onChange={(e) => setConfig({ ...config, instituicao: e.target.value })} disabled={config.modeloPas || config.modeloEnem} /></div>
             <div className="grid grid-cols-2 gap-2">
-              <div><Label>Disciplina</Label><Input value={config.disciplina} onChange={(e) => setConfig({ ...config, disciplina: e.target.value })} disabled={config.modeloPas || config.modeloEnem} /></div>
-              <div><Label>Professor</Label><Input value={config.professor} onChange={(e) => setConfig({ ...config, professor: e.target.value })} disabled={config.modeloPas || config.modeloEnem} /></div>
-              <div><Label>Turma</Label><Input value={config.turma} onChange={(e) => setConfig({ ...config, turma: e.target.value })} disabled={config.modeloPas || config.modeloEnem} /></div>
-              <div><Label>Data</Label><Input value={config.data} onChange={(e) => setConfig({ ...config, data: e.target.value })} disabled={config.modeloPas || config.modeloEnem} /></div>
+              <div><Label>Disciplina</Label><Input aria-label="Disciplina" value={config.disciplina} onChange={(e) => setConfig({ ...config, disciplina: e.target.value })} disabled={config.modeloPas || config.modeloEnem} /></div>
+              <div><Label>Professor</Label><Input aria-label="Professor" value={config.professor} onChange={(e) => setConfig({ ...config, professor: e.target.value })} disabled={config.modeloPas || config.modeloEnem} /></div>
+              <div><Label>Turma</Label><Input aria-label="Turma" value={config.turma} onChange={(e) => setConfig({ ...config, turma: e.target.value })} disabled={config.modeloPas || config.modeloEnem} /></div>
+              <div><Label>Data</Label><Input aria-label="Data" value={config.data} onChange={(e) => setConfig({ ...config, data: e.target.value })} disabled={config.modeloPas || config.modeloEnem} /></div>
             </div>
-            <div><Label>Instruções</Label><Textarea rows={3} value={config.instrucoes} onChange={(e) => setConfig({ ...config, instrucoes: e.target.value })} disabled={config.modeloPas || config.modeloEnem} /></div>
+            <div><Label>Instruções</Label><Textarea aria-label="Instruções" rows={3} value={config.instrucoes} onChange={(e) => setConfig({ ...config, instrucoes: e.target.value })} disabled={config.modeloPas || config.modeloEnem} /></div>
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <Label>Fonte (pt)</Label>
-                <Input type="number" min={9} max={18} value={config.fontSize} onChange={(e) => setConfig({ ...config, fontSize: +e.target.value || 12 })} disabled={config.modeloPas || config.modeloEnem} />
+                <Input aria-label="Fonte (pt)" type="number" min={9} max={18} value={config.fontSize} onChange={(e) => setConfig({ ...config, fontSize: +e.target.value || 12 })} disabled={config.modeloPas || config.modeloEnem} />
               </div>
               <div>
                 <Label>Espaço entre questões</Label>
-                <Input type="number" min={120} max={600} step={40} value={config.espacamentoQuestoes} onChange={(e) => setConfig({ ...config, espacamentoQuestoes: +e.target.value || 240 })} disabled={config.modeloPas || config.modeloEnem} />
+                <Input aria-label="Espaço entre questões" type="number" min={120} max={600} step={40} value={config.espacamentoQuestoes} onChange={(e) => setConfig({ ...config, espacamentoQuestoes: +e.target.value || 240 })} disabled={config.modeloPas || config.modeloEnem} />
               </div>
             </div>
             <div className="space-y-2 border-t pt-3">
