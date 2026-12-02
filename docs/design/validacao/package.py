@@ -31,7 +31,7 @@ def git(*args):
 
 technical = jread("03-testes/technical.json")
 proto = jread("03-testes/prototype-audit.json")
-gate = jread("03-testes/gate-audit.json")
+gate = jread("03-testes/fixture-audit.json")
 changed = git("diff", "--name-only", base, head).splitlines()
 allowed = all(p.startswith("docs/design/") or p == ".github/workflows/wd01-validation.yml" for p in changed)
 write("00-identificacao/commit.txt", f"baseline={base}\nhead_testado={head}\n")
@@ -48,15 +48,17 @@ for label in ("baseline","wd01"):
         p=out / f"03-testes/{name}-{label}.txt"
         if not p.exists():
             write(f"03-testes/{name}-{label}.txt","BLOCKED: etapa sem log; consultar technical.json e GitHub Actions.\n")
-for name,data in (("technical",technical),("prototype-audit",proto),("gate-audit",gate)):
+for name,data in (("technical",technical),("prototype-audit",proto),("fixture-audit",gate)):
     if not (out/f"03-testes/{name}.json").exists():
         write(f"03-testes/{name}.json",json.dumps(data,ensure_ascii=False,indent=2))
 rows = proto.get("cases", [])
 gate_rows = gate.get("cases", [])
-write("03-testes/browser-audit.json",json.dumps({"prototypes":proto.get("status"),"prototype_cases":len(rows),"gate":gate.get("status"),"gate_cases":len(gate_rows),"full_module_captures":0},indent=2))
-write("03-testes/acessibilidade.json",json.dumps({"status":"PARTIAL","scope":"protótipos desktop; axe não certifica WCAG","cases":[{k:r.get(k) for k in ("variant","theme","screen","accessibility")} for r in rows if "accessibility" in r],"application":"BLOCKED"},ensure_ascii=False,indent=2))
-write("03-testes/testes-funcionais.md","Bloqueados: não há configuração de banco isolada autorizada. Testes de seletores do protótipo e do gate não são testes de negócio.\n")
-write("03-testes/testes-visuais.md",f"Protótipos: {len(rows)} casos executados; {sum(r.get('status')=='PASS' for r in rows)} PASS. Capturas do gate: {sum(bool(r.get('screenshot')) for r in gate_rows)}. Capturas completas de módulos: 0.\n")
+functions = gate.get("functional", [])
+full_captures = sum(bool(r.get("screenshot")) for r in gate_rows)
+write("03-testes/browser-audit.json",json.dumps({"prototypes":proto.get("status"),"prototype_cases":len(rows),"fixture":gate.get("status"),"fixture_cases":len(gate_rows),"full_module_captures":full_captures,"functional":functions},ensure_ascii=False,indent=2))
+write("03-testes/acessibilidade.json",json.dumps({"status":"PARTIAL","scope":"protótipos desktop; axe e contraste de tokens não certificam WCAG","cases":[{k:r.get(k) for k in ("variant","theme","screen","accessibility","contrast")} for r in rows if "accessibility" in r],"application":"NOT_RUN"},ensure_ascii=False,indent=2))
+write("03-testes/testes-funcionais.md", "Cenários com fixture local; não certificam integração real.\n"+json.dumps(functions,ensure_ascii=False,indent=2))
+write("03-testes/testes-visuais.md",f"Protótipos: {len(rows)} casos; {sum(r.get('status')=='PASS' for r in rows)} PASS. Capturas de módulos com fixture: {full_captures}/70. Integração real não testada.\n")
 # Every planned module capture is marked blocked; gate captures are stored separately.
 routes=["/","/revisar","/questoes","/revisao-interna","/catalogos","/analise-provas","/documento"]
 sizes=[(1920,1080),(1440,900),(1366,768),(768,1024),(390,844)]
@@ -68,37 +70,44 @@ with p.open("w",encoding="utf-8",newline="") as f:
     for route in routes:
         for theme in themes:
             for width,height in sizes:
-                w.writerow([route,theme,width,height,base,"BLOCKED","Banco externo isolado não configurado"])
+                if not any(r.get("route")==route and r.get("theme")==theme and r.get("width")==width and r.get("height")==height and r.get("screenshot") for r in gate_rows):
+                    w.writerow([route,theme,width,height,base,"BLOCKED","Captura com fixture não obtida; consultar fixture-audit.json"])
 with (p.parent/"metadados-capturas.csv").open("w",encoding="utf-8",newline="") as f:
     w=csv.writer(f);w.writerow(["category","path","sha","screen_or_route","variant","theme","width","height","browser","zoom","fixture","scrollX","scrollY","status"])
-    for category,report in (("prototype",proto),("gate",gate)):
+    for category,report in (("prototype",proto),("fixture",gate)):
         for r in report.get("cases",[]):
             if r.get("screenshot"):
                 m=r.get("metrics",{})
                 w.writerow([category,r["screenshot"],head if category=="prototype" else base,r.get("screen",r.get("route")),r.get("variant",""),r["theme"],r["width"],r["height"],report.get("browser"),m.get("zoom"),r.get("fixture"),m.get("scrollX"),m.get("scrollY"),r["status"]])
-# Preserve IDs. Mark untested operations explicitly; no fabricated functional PASS.
+# Preserve IDs and distinguish subset coverage.
 with (doc/"08-matriz-preservacao-funcional.csv").open(encoding="utf-8",newline="") as f:
     reader=csv.DictReader(f); matrix=list(reader); fields=list(reader.fieldnames or [])
 extra=["pre_condicao","resultado_observado","metodo_verificacao","status_reteste"]
 target=out/"04-preservacao-funcional/matriz-funcional.csv"
 target.parent.mkdir(parents=True,exist_ok=True)
+exact={"F001","F014","F027","F029","F055","F084"}
+indexed={r["id"]:r for r in functions}
 with target.open("w",encoding="utf-8",newline="") as f:
     writer=csv.DictWriter(f,fieldnames=fields+[x for x in extra if x not in fields]);writer.writeheader()
     for row in matrix:
-        row.update(pre_condicao="Ambiente isolado com dados sintéticos autorizado",resultado_observado="Não validado em execução",metodo_verificacao="Inventário estático anterior; exige teste de negócio",status_reteste="BLOCKED")
+        test=indexed.get(row["id"])
+        status="NOT_RUN"
+        if test: status=("PASS" if row["id"] in exact else "PARTIAL") if test["status"]=="PASS" else "FAIL"
+        if row["id"]=="F040": status="NOT_APPLICABLE_ROUTE"
+        row.update(pre_condicao="Fixture local sintética; integração real não testada",resultado_observado=json.dumps(test,ensure_ascii=False) if test else "Não validado em execução",metodo_verificacao="Playwright com fixture local" if test else "Inventário estático",status_reteste=status)
         writer.writerow(row)
-write("04-preservacao-funcional/regressao.md",f"Diff estático: {'PASS' if allowed else 'FAIL'}.\nRegressão funcional: BLOCKED. {len(matrix)} operações originais preservadas na matriz, não certificadas.\n")
-write("04-preservacao-funcional/funcionalidades-preservadas.md","Preservação de escopo é estática. Nenhuma operação de negócio aprovada por esta rotina.\n")
-write("05-auditoria/checklist.md",f"Escopo estático: {'PASS' if allowed else 'FAIL'}\nProtótipos: {proto.get('status')} ({len(rows)}/150)\nGate: {gate.get('status')}\nOperações de negócio: BLOCKED\nMerge: não autorizado\n")
-write("05-auditoria/limitacoes.md","Sem banco de teste autorizado, módulos completos, exportação e operações reais ficam bloqueados. Capturas do gate não substituem a aplicação carregada. Resultados automatizados não equivalem a auditoria independente.\n")
-write("05-auditoria/pendencias.md","Completar inventário manual, capturas reais com fixtures autorizadas, testes de negócio, avaliação visual humana, análise WCAG manual e aprovação explícita.\n")
-write("05-auditoria/divergencias.md",(doc/"04-diagnostico-ui-ux.md").read_text(encoding="utf-8")+"\nOcorrências da aplicação não confirmadas em runtime por este fluxo.\n")
+write("04-preservacao-funcional/regressao.md",f"Diff estático: {'PASS' if allowed else 'FAIL'}.\nCenários com fixture: {len(functions)}, PASS: {sum(r.get('status')=='PASS' for r in functions)}. {len(matrix)} operações inventariadas; cobertura parcial. Não há certificação da integração real.\n")
+write("04-preservacao-funcional/funcionalidades-preservadas.md","Código de produção inalterado. Testes de interface com fixture não validam infraestrutura, triggers, permissões ou IA reais.\n")
+write("05-auditoria/checklist.md",f"Escopo estático: {'PASS' if allowed else 'FAIL'}\nProtótipos: {proto.get('status')} ({len(rows)}/150)\nFixture: {gate.get('status')} ({full_captures}/70)\nCenários funcionais: {len(functions)}\nMerge: não autorizado\n")
+write("05-auditoria/limitacoes.md","Fixture PostgREST parcial em memória; sem acesso a banco real, IA ou integrações. Apenas a cópia descartável do baseline recebe adaptador de loopback. Contraste de tokens e axe são verificações parciais. Consultar logs para falhas e omissões.\n")
+write("05-auditoria/pendencias.md","Conferir resultados, complementar operações não cobertas, revisar imagens e contraste manualmente, obter aprovação explícita.\n")
+write("05-auditoria/divergencias.md",(doc/"04-diagnostico-ui-ux.md").read_text(encoding="utf-8")+"\n"+(doc/"evidencias/wd01-reteste-02.md").read_text(encoding="utf-8"))
 write("05-auditoria/criterios-a01-a15.md",(doc/"07-criterios-de-auditoria.md").read_text(encoding="utf-8")+"\nSem pontuação independente atribuída.\n")
 (out/"06-prototipos").mkdir(exist_ok=True)
 shutil.copyfile(doc/"prototipos/index.html",out/"06-prototipos/index.html")
 write("06-prototipos/validacao.md",f"Casos planejados: 150; registrados: {len(rows)}; PASS: {sum(r.get('status')=='PASS' for r in rows)}; FAIL: {sum(r.get('status')=='FAIL' for r in rows)}. Ver prototype-audit.json.\n")
 write("06-prototipos/comparacao.md",(doc/"06-prototipos.md").read_text(encoding="utf-8")+"\nAvaliação estética comparativa humana pendente.\n")
-write("README.md",f"# WD-01 — Reteste 01 (evidências automatizadas parciais)\nBaseline: {base}\nHead: {head}\nNenhum merge autorizado. Banco de teste indisponível; não usar capturas do gate como capturas completas de módulos.\n")
+write("README.md",f"# WD-01 — Reteste 02 (evidências automatizadas parciais)\nBaseline: {base}\nHead: {head}\nNenhum merge autorizado. Capturas da aplicação com fixture local, sem infraestrutura real. Consulte relatórios e distinção de escopo.\n")
 files=sorted(p for p in out.rglob("*") if p.is_file())
 manifest={"baseline":base,"head_testado":head,"run_id":os.getenv("GITHUB_RUN_ID"),"status":"PARTIAL","entries":[{"path":p.relative_to(out).as_posix(),"bytes":p.stat().st_size,"sha256":hashlib.sha256(p.read_bytes()).hexdigest(),"purpose":p.relative_to(out).parts[0]} for p in files]}
 write("00-identificacao/manifest.json",json.dumps(manifest,ensure_ascii=False,indent=2))
@@ -106,11 +115,11 @@ dest=Path(os.environ["WD_ZIP"])
 with zipfile.ZipFile(dest,"w",compression=zipfile.ZIP_DEFLATED,compresslevel=6) as z:
     for p in sorted(out.rglob("*")):
         if p.is_file():
-            z.write(p,"digitalizador-wd01-reteste-01/"+p.relative_to(out).as_posix())
+            z.write(p,"digitalizador-wd01-reteste-02/"+p.relative_to(out).as_posix())
 with zipfile.ZipFile(dest) as z:
     assert z.testzip() is None
     for r in manifest["entries"]:
-        data=z.read("digitalizador-wd01-reteste-01/"+r["path"])
+        data=z.read("digitalizador-wd01-reteste-02/"+r["path"])
         assert len(data)==r["bytes"] and hashlib.sha256(data).hexdigest()==r["sha256"]
 print(f"ZIP verified: {dest.name}; {len(manifest['entries'])+1} entries; {dest.stat().st_size} bytes")
 if not allowed:

@@ -5,3 +5,6 @@ A — Soft Blue: sidebar expandida, cards com superfícies claras, lista/tabela 
 B — Neutral Productivity: navegação compacta, menos bordas, maior densidade, ferramentas em linhas.
 C — Refined Teal: navegação lateral acadêmica, superfícies quentes, composição editorial com agrupamentos.
 Temas claro/escuro para cada alternativa. As propostas diferem em largura de navegação, densidade, raio, organização dos agrupamentos e superfícies. Todas são hipóteses, não Design System aprovado. Fonte local do sistema para permitir abrir offline; Inter proposta para WD-03, não incorporada. Protótipos sem testes de navegador nesta etapa. Avaliar separadamente do runtime real.
+
+## Reteste 02
+A: sidebar e painel de detalhes lateral. B: navegação horizontal compacta e detalhes abaixo da tabela (não ocultos). C: sidebar editorial, propriedades em faixa abaixo do editor e resumo acima da lista; adaptação móvel em coluna. Somente protótipos isolados, nenhuma decisão de identidade aprovada. A rotina mede dez pares de tokens por combinação desktop (contraste sRGB/WCAG 4,5:1), além de axe. Contraste de sobreposições e estados não abrangidos exige revisão humana. Não se declara WCAG integral.

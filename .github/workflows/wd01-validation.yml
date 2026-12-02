@@ -1,4 +1,4 @@
-name: WD-01 - Validacao isolada
+name: WD-01 - Reteste 02 isolado
 on:
   push:
     branches: [codex/wd-01-auditoria-baseline]
@@ -29,7 +29,7 @@ jobs:
           echo "WD_OUT=$RUNNER_TEMP/wd01-evidence" >> "$GITHUB_ENV"
           echo "WD_CHECKOUTS=$RUNNER_TEMP/wd01-checkouts" >> "$GITHUB_ENV"
           echo "WD_BROWSER=$RUNNER_TEMP/wd01-browser" >> "$GITHUB_ENV"
-          echo "WD_ZIP=$RUNNER_TEMP/digitalizador-wd01-reteste-01.zip" >> "$GITHUB_ENV"
+          echo "WD_ZIP=$RUNNER_TEMP/digitalizador-wd01-reteste-02.zip" >> "$GITHUB_ENV"
           mkdir -p "$RUNNER_TEMP/wd01-evidence/03-testes" "$RUNNER_TEMP/wd01-browser"
       - uses: actions/setup-node@v4
         with:
@@ -46,20 +46,28 @@ jobs:
         run: |
           mkdir -p "$WD_OUT/03-testes" "$WD_BROWSER"
           set +e
-          npm --prefix "$WD_BROWSER" install --no-save --package-lock=false playwright@1.51.1 axe-core@4.10.3 > "$WD_OUT/03-testes/browser-install.txt" 2>&1
+          python3 -m venv "$WD_BROWSER/venv" > "$WD_OUT/03-testes/browser-install.txt" 2>&1
           rc=$?
           if [ "$rc" -eq 0 ]; then
-            node "$WD_BROWSER/node_modules/playwright/cli.js" install --with-deps chromium >> "$WD_OUT/03-testes/browser-install.txt" 2>&1
+            "$WD_BROWSER/venv/bin/pip" install playwright==1.51.0 >> "$WD_OUT/03-testes/browser-install.txt" 2>&1
+            rc=$?
+          fi
+          if [ "$rc" -eq 0 ]; then
+            "$WD_BROWSER/venv/bin/python" -m playwright install --with-deps chromium >> "$WD_OUT/03-testes/browser-install.txt" 2>&1
+            rc=$?
+          fi
+          if [ "$rc" -eq 0 ]; then
+            npm --prefix "$WD_BROWSER" install --no-save --package-lock=false axe-core@4.10.3 >> "$WD_OUT/03-testes/browser-install.txt" 2>&1
             rc=$?
           fi
           printf '\nEXIT_CODE=%s\n' "$rc" >> "$WD_OUT/03-testes/browser-install.txt"
           exit "$rc"
-      - name: Verificar prototipos HTML
+      - name: Validar prototipos e contrastes
         if: always()
         run: |
-          node --check docs/design/validacao/browser.mjs
-          node docs/design/validacao/browser.mjs prototypes
-      - name: Executar aplicacao sem banco em namespace de rede isolado
+          python3 -m py_compile docs/design/validacao/browser.py docs/design/validacao/fixture.py
+          "$WD_BROWSER/venv/bin/python" docs/design/validacao/browser.py prototypes
+      - name: Capturar baseline com fixture local em namespace isolado
         if: always()
         shell: bash
         run: |
@@ -68,8 +76,8 @@ jobs:
           sudo unshare --net -- bash -c '
             set -eu
             ip link set lo up
-            exec runuser -u "$1" -- env -i HOME="$2" PATH="$3" CI=true LANG=C.UTF-8 WD_OUT="$4" WD_CHECKOUTS="$5" WD_BROWSER="$6" WD_BASE="$7" GITHUB_SHA="$8" node "$9" gate
-          ' wd01 "$(id -un)" "$HOME" "$PATH" "$WD_OUT" "$WD_CHECKOUTS" "$WD_BROWSER" "$WD_BASE" "$GITHUB_SHA" "$GITHUB_WORKSPACE/docs/design/validacao/browser.mjs" > "$WD_OUT/03-testes/runtime-isolado.txt" 2>&1
+            exec runuser -u "$1" -- env -i HOME="$2" PATH="$3" CI=true LANG=C.UTF-8 WD_OUT="$4" WD_CHECKOUTS="$5" WD_BROWSER="$6" WD_BASE="$7" GITHUB_SHA="$8" timeout 20m "$6/venv/bin/python" "$9" fixture
+          ' wd01 "$(id -un)" "$HOME" "$PATH" "$WD_OUT" "$WD_CHECKOUTS" "$WD_BROWSER" "$WD_BASE" "$GITHUB_SHA" "$GITHUB_WORKSPACE/docs/design/validacao/browser.py" > "$WD_OUT/03-testes/runtime-isolado.txt" 2>&1
           rc=$?
           printf '\nEXIT_CODE=%s\n' "$rc" >> "$WD_OUT/03-testes/runtime-isolado.txt"
           exit "$rc"
@@ -80,7 +88,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: digitalizador-wd01-reteste-01
-          path: ${{ runner.temp }}/digitalizador-wd01-reteste-01.zip
+          name: digitalizador-wd01-reteste-02
+          path: ${{ runner.temp }}/digitalizador-wd01-reteste-02.zip
           if-no-files-found: error
           retention-days: 14

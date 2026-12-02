@@ -1,0 +1,252 @@
+"""WD-01 Reteste 02: Playwright screenshots, checks and loopback fixture UI."""
+import csv
+import json
+import os
+import pathlib
+import signal
+import subprocess
+import sys
+import time
+import urllib.request
+from playwright.sync_api import sync_playwright, expect
+from fixture import Fixture, IDS
+
+OUT=pathlib.Path(os.environ["WD_OUT"])
+LOGS=OUT/"03-testes"
+LOGS.mkdir(parents=True,exist_ok=True)
+SIZES=[(1920,1080),(1440,900),(1366,768),(768,1024),(390,844)]
+THEMES=["light","dark"]
+VARIANTS=["blue","neutral","teal"]
+SCREENS={"navigation":"Área de trabalho","library":"Banco de questões","editor":"Revisar digitalização","review":"Revisão interna","analytics":"Análise de provas"}
+ROUTES={"/":"Digitalizar questão","/revisar":"Revisar digitalização","/questoes":"Questões salvas","/revisao-interna":"Revisão de questões","/catalogos":"Catálogos","/analise-provas":"Análise de Provas","/documento":"Criar documento"}
+SHA=os.environ["GITHUB_SHA"]
+BASE=os.environ["WD_BASE"]
+MODE=sys.argv[1]
+REPORT={"mode":MODE,"sha":SHA,"baseline":BASE,"status":"NOT_RUN","cases":[]}
+NAME="prototype-audit.json" if MODE=="prototypes" else "fixture-audit.json"
+def save():
+    (LOGS/NAME).write_text(json.dumps(REPORT,ensure_ascii=False,indent=2),encoding="utf-8")
+def capture(page,rel):
+    p=OUT/rel;p.parent.mkdir(parents=True,exist_ok=True)
+    page.screenshot(path=str(p),animations="disabled")
+    return rel
+def measure(page):
+    return page.evaluate("""()=>({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,horizontalOverflow:document.documentElement.scrollWidth>innerWidth+1,heading:document.querySelector('h1')?.textContent?.trim(),zoom:devicePixelRatio,scrollX,scrollY})""")
+def context_for(browser,w,h):
+    return browser.new_context(viewport={"width":w,"height":h},device_scale_factor=1,reduced_motion="reduce",service_workers="block",accept_downloads=True)
+def contrast(page):
+    return page.evaluate("""()=>{
+      const root=document.querySelector('#frame'), s=getComputedStyle(root);
+      function rgb(k){let v=s.getPropertyValue(k).trim();if(!/^#[0-9a-f]{6}$/i.test(v))throw Error('unexpected token '+k);return [1,3,5].map(i=>parseInt(v.slice(i,i+2),16)/255)}
+      function l(k){return rgb(k).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0)}
+      return [['--ink','--bg'],['--ink','--surface'],['--muted','--surface'],['--muted','--side'],['--muted','--bg'],['--on','--accent'],['--accent','--soft'],['--good','--surface'],['--warn','--surface'],['--bad','--surface']].map(([fg,bg])=>{let a=l(fg),b=l(bg),r=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);return {fg,bg,ratio:r,pass:r>=4.5}})
+    }""")
+def prototype(browser):
+    url=(pathlib.Path.cwd()/"docs/design/prototipos/index.html").as_uri()
+    axe=pathlib.Path(os.environ["WD_BROWSER"])/"node_modules/axe-core/axe.min.js"
+    for variant in VARIANTS:
+      for theme in THEMES:
+       for screen,title in SCREENS.items():
+        for w,h in SIZES:
+         row={"variant":variant,"theme":theme,"screen":screen,"width":w,"height":h,"fixture":"synthetic prototype","status":"FAIL","checks":{},"errors":[],"externalRequests":[]}
+         try:
+          with context_for(browser,w,h) as ctx:
+           page=ctx.new_page()
+           page.on("pageerror",lambda e:row["errors"].append(str(e)))
+           def route_handler(r):
+               if r.request.url==url or r.request.url.startswith("data:"):r.continue_()
+               else:row["externalRequests"].append(r.request.url.split(":")[0]);r.abort()
+           page.route("**/*",route_handler)
+           page.goto(url);page.locator("#variant").select_option(variant);page.locator("#theme").select_option(theme);page.locator("#page").select_option(screen)
+           expect(page.locator("h1")).to_have_text(title)
+           row["metrics"]=measure(page)
+           checks=row["checks"]
+           checks["heading"]=row["metrics"]["heading"]==title
+           checks["variant"]=page.locator("#frame").get_attribute("data-variant")==variant
+           checks["theme"]=page.locator("#frame").get_attribute("data-theme")==theme
+           checks["navigation"]=page.locator(".navitem[aria-current=page]").get_attribute("data-page")==screen
+           checks["reflow"]=not row["metrics"]["horizontalOverflow"]
+           row["screenshot"]=capture(page,f"06-prototipos/{variant}/{theme}/{screen}__{w}x{h}.png")
+           page.locator("#variant").focus()
+           checks["focus"]=page.evaluate("()=>document.activeElement.id==='variant' && getComputedStyle(document.activeElement).outlineStyle!=='none'")
+           page.keyboard.press("Tab")
+           checks["keyboard"]=page.evaluate("()=>document.activeElement.id==='theme'")
+           other=next(k for k in SCREENS if k!=screen)
+           page.locator(f'.navitem[data-page="{other}"]').click()
+           checks["navClick"]=page.locator("#page").input_value()==other
+           page.locator("#page").select_option(screen)
+           if w==1440:
+            row["contrast"]=contrast(page)
+            checks["tokenContrast"]=all(x["pass"] for x in row["contrast"])
+            page.add_script_tag(path=str(axe))
+            row["accessibility"]=page.evaluate("""async()=>{const a=await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}});return {version:a.testEngine.version,violations:a.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))})),incomplete:a.incomplete.map(v=>({id:v.id,nodes:v.nodes.length}))}}""")
+           checks["noJsErrors"]=not row["errors"]
+           checks["noExternalRequests"]=not row["externalRequests"]
+           row["status"]="PASS" if all(checks.values()) else "FAIL"
+         except Exception as e:row["errors"].append(str(e))
+         REPORT["cases"].append(row);save()
+    REPORT["status"]="PASS" if len(REPORT["cases"])==150 and all(r["status"]=="PASS" for r in REPORT["cases"]) else "FAIL"
+
+def run_fixture(browser):
+    # Fail closed: require the outer namespace to have no non-loopback interfaces.
+    if set(os.listdir("/sys/class/net"))!={"lo"}:
+        raise RuntimeError("Network namespace must contain only loopback.")
+    cwd=pathlib.Path(os.environ["WD_CHECKOUTS"])/"baseline"
+    config=cwd/"src/lib/external-database-config.ts"
+    original=config.read_text(encoding="utf-8")
+    import re,difflib
+    modified,n=re.subn(r'export const EXTERNAL_DATABASE_HOST = "[^"]+";', 'export const EXTERNAL_DATABASE_HOST = "127.0.0.1:4174";', original)
+    modified,n2=re.subn(r'parsed.protocol !== "https:"','parsed.protocol !== "http:"',modified)
+    if n!=1 or n2!=1:raise RuntimeError("Fixture adapter not applied: unexpected baseline config.")
+    config.write_text(modified,encoding="utf-8")
+    (LOGS/"fixture-adapter.diff").write_text("".join(difflib.unified_diff(original.splitlines(True),modified.splitlines(True),fromfile="baseline/original",tofile="disposable/loopback-only")),encoding="utf-8")
+    fixture=Fixture()
+    server=None
+    url="http://127.0.0.1:4173"
+    env={**os.environ,"EXTERNAL_SUPABASE_URL":"http://127.0.0.1:4174","EXTERNAL_SUPABASE_PUBLISHABLE_KEY":"wd01-fictitious-public","DIGITALIZADOR_SUPABASE_SECRET_KEY":"wd01-fictitious-admin"}
+    REPORT["fixture"]="in-memory PostgREST subset; only disposable config adapter changed; no real Supabase or AI"
+    REPORT["functional"]=[]
+    def check(page,identifier,label,fn):
+        r={"id":identifier,"test":label,"status":"FAIL","scope":"synthetic fixture UI"}
+        try:
+            fn()
+            r["status"]="PASS"
+        except Exception as e:r["error"]=str(e)
+        REPORT["functional"].append(r);save()
+    def prepare(page,route):
+        page.goto(url+("/" if route=="/revisar" else route),wait_until="domcontentloaded")
+        if route=="/revisar":
+            expect(page.get_by_role("heading",name=ROUTES["/"],exact=True)).to_be_visible(timeout=30000)
+            page.get_by_role("button",name=re.compile("Manual")).click()
+        expect(page.get_by_role("heading",name=ROUTES[route],exact=True)).to_be_visible(timeout=30000)
+        if route=="/questoes":expect(page.get_by_text("WD01 SINTÉTICA — Um móvel percorre 20 m em 5 s.",exact=True)).to_be_visible(timeout=10000)
+        if route=="/catalogos":expect(page.get_by_text("Mecânica",exact=True).first).to_be_visible(timeout=10000)
+        if route=="/analise-provas":
+            page.get_by_role("button",name="Analisar",exact=True).click()
+            expect(page.get_by_role("tab",name="Panorama")).to_be_visible(timeout=15000)
+        if route=="/revisao-interna":expect(page.get_by_text("Pendentes (3)",exact=True)).to_be_visible(timeout=15000)
+        if route=="/documento":expect(page.get_by_role("heading",name="Questões (2)",exact=True)).to_be_visible(timeout=15000)
+    def make_context(w,h,theme):
+        ctx=context_for(browser,w,h)
+        ctx.add_init_script("localStorage.setItem('digitalizador.theme',"+json.dumps(theme)+");localStorage.setItem('digitalizador.selecionadas',"+json.dumps(json.dumps(IDS[:2]))+");")
+        ctx.route("**/*",lambda r:r.continue_() if r.request.url.startswith((url+"/","http://127.0.0.1:4174/","data:","blob:")) else r.abort())
+        return ctx
+    try:
+      with (LOGS/"app-dev-baseline.txt").open("w") as log:
+        server=subprocess.Popen(["bun","run","dev","--host","127.0.0.1","--port","4173","--strictPort"],cwd=cwd,env=env,stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
+        for _ in range(90):
+            try:
+                with urllib.request.urlopen(url,timeout=2):break
+            except Exception:time.sleep(1)
+        else:raise RuntimeError("Local fixture server did not start")
+        for route,title in ROUTES.items():
+          for theme in THEMES:
+           for w,h in SIZES:
+            row={"route":route,"theme":theme,"width":w,"height":h,"fixture":"WD01 synthetic 4 questions","status":"FAIL","errors":[]}
+            try:
+             with make_context(w,h,theme) as ctx:
+              page=ctx.new_page();page.on("pageerror",lambda e:row["errors"].append(str(e)))
+              prepare(page,route)
+              row["metrics"]=measure(page)
+              row["actualTheme"]=page.evaluate("()=>document.documentElement.classList.contains('dark')?'dark':'light'")
+              row["screenshot"]=capture(page,f"02-evidencias-visuais/baseline-fixture/{route.strip('/') or 'digitalizar'}__{theme}__{w}x{h}.png")
+              row["status"]="PASS" if row["actualTheme"]==theme and not row["errors"] else "FAIL"
+            except Exception as e:row["errors"].append(str(e))
+            REPORT["cases"].append(row);save()
+        # Separate functional checks with fresh browser state. A pass supports only the stated operation.
+        with make_context(1440,900,"light") as ctx:
+            page=ctx.new_page()
+            def origins():
+                prepare(page,"/")
+                for name in ("PDF","Imagens"):
+                    page.get_by_role("button",name=re.compile("^"+name)).click()
+                page.get_by_role("button",name=re.compile("Manual")).click()
+                expect(page.get_by_role("heading",name=ROUTES["/revisar"])).to_be_visible()
+            check(page,"F001","Alternar PDF/imagem e abrir manual",origins)
+            def add_item():
+                prepare(page,"/revisar")
+                page.get_by_role("button",name="Adicionar item").click()
+                expect(page.get_by_text("Itens da referência (2)",exact=True)).to_be_visible()
+                page.get_by_role("button",name="Excluir item").click()
+                expect(page.get_by_text("Itens da referência (1)",exact=True)).to_be_visible()
+            check(page,"F014","Adicionar/remover item no rascunho",add_item)
+            def search():
+                prepare(page,"/questoes")
+                page.get_by_placeholder("Pesquisar por palavra ou trecho da questão...").fill("espelho")
+                expect(page.get_by_text("1 questão encontrada",exact=True)).to_be_visible()
+                expect(page.get_by_text("WD01 SINTÉTICA — Um raio incide no espelho.",exact=True)).to_be_visible()
+                page.get_by_placeholder("Pesquisar por palavra ou trecho da questão...").fill("semcorrespondencia")
+                expect(page.get_by_text("Nenhuma questão encontrada",exact=True)).to_be_visible()
+            check(page,"F027","Pesquisa com resultado e estado vazio",search)
+            def filters():
+                prepare(page,"/questoes")
+                page.get_by_role("button",name="Filtro avançado").click()
+                expect(page.get_by_role("dialog")).to_be_visible()
+                page.get_by_role("button",name="Limpar filtros").click()
+                page.get_by_role("button",name="Aplicar filtros").click()
+                expect(page.get_by_role("dialog")).not_to_be_visible()
+            check(page,"F028","Abrir, limpar e aplicar filtro avançado (sem validar seleção específica)",filters)
+            def details():
+                prepare(page,"/questoes")
+                page.get_by_role("button",name="Detalhes",exact=True).first.click()
+                expect(page.get_by_role("dialog")).to_be_visible()
+                page.get_by_role("button",name="Fechar",exact=True).first.click()
+                expect(page.get_by_role("dialog")).not_to_be_visible()
+            check(page,"F032","Abrir e fechar detalhes",details)
+            def selection():
+                prepare(page,"/questoes")
+                box=page.get_by_role("checkbox").first
+                before=box.get_attribute("aria-checked");box.click()
+                expect(box).to_have_attribute("aria-checked","false" if before=="true" else "true")
+            check(page,"F029","Alternar seleção individual",selection)
+            def tree():
+                prepare(page,"/catalogos")
+                page.get_by_role("button",name="Recolher tudo").click()
+                expect(page.get_by_role("button",name="Expandir Mecânica")).to_be_visible()
+                page.get_by_role("button",name="Expandir tudo").click()
+                expect(page.get_by_text("Cinemática",exact=True).first).to_be_visible()
+            check(page,"F055","Expandir/recolher árvore",tree)
+            def analytics():
+                prepare(page,"/analise-provas")
+                for t in ("Áreas e conteúdos","Comparar períodos","Resolução","Padrões","Textos-base","Qualidade da base","Panorama"):
+                    tab=page.get_by_role("tab",name=t,exact=True);tab.click();expect(tab).to_have_attribute("aria-selected","true")
+            check(page,"F068","Analisar conjunto sintético e navegar pelas sete abas",analytics)
+            def review():
+                prepare(page,"/revisao-interna")
+                page.get_by_role("button",name="Todas (4)").click()
+                expect(page.get_by_text("Todas as questões do recorte, em qualquer estado da revisão.",exact=True)).to_be_visible()
+            check(page,"F041","Alternar fila da revisão interna",review)
+            def docx():
+                prepare(page,"/documento")
+                with page.expect_download(timeout=30000) as download:
+                    page.get_by_role("button",name=re.compile("Gerar")).first.click()
+                d=download.value
+                target=OUT/"04-preservacao-funcional/documento-fixture.docx";target.parent.mkdir(parents=True,exist_ok=True);d.save_as(str(target))
+                import zipfile
+                with zipfile.ZipFile(target) as z:
+                    assert z.testzip() is None and "word/document.xml" in z.namelist()
+                    assert "WD01 SINT" in z.read("word/document.xml").decode()
+            check(page,"F084","Exportar DOCX sintético e conferir texto no XML",docx)
+        REPORT["status"]="PASS" if len(REPORT["cases"])==70 and all(r["status"]=="PASS" for r in REPORT["cases"]) and all(r["status"]=="PASS" for r in REPORT["functional"]) else "PARTIAL"
+    finally:
+      REPORT["fixture_requests"]=fixture.events
+      REPORT["fixture_final_counts"]={k:len(v) for k,v in fixture.db.items()}
+      fixture.close()
+      if server and server.poll() is None:
+          os.killpg(server.pid,signal.SIGTERM)
+          try:server.wait(timeout=10)
+          except subprocess.TimeoutExpired:os.killpg(server.pid,signal.SIGKILL)
+      config.write_text(original,encoding="utf-8")
+      REPORT["adapter_restored"]=config.read_text(encoding="utf-8")==original
+
+try:
+ with sync_playwright() as p:
+    browser=p.chromium.launch(headless=True)
+    REPORT["browser"]=browser.version
+    if MODE=="prototypes":prototype(browser)
+    elif MODE=="fixture":run_fixture(browser)
+    else:raise ValueError("Unknown mode")
+    browser.close()
+except Exception as e:REPORT["status"]="BLOCKED";REPORT["error"]=str(e)
+finally:save()
+if REPORT["status"]!="PASS":sys.exit(1)

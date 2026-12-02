@@ -18,3 +18,6 @@ Rotas encontradas: /, /revisar, /questoes, /revisao-interna, /catalogos, /analis
 
 ## Oráculo de regressão
 Usar fixtures idênticas e resultados capturados no baseline: payloads e retornos, contagens e ordem, estados de seleção, validações, rascunhos, metadados, conteúdo matemático e imagens, critérios de revisão, estrutura/conteúdo DOCX (normalizar timestamps e IDs voláteis antes de comparar). Verificar acessibilidade sem mudar semântica. Registrar PASS/FAIL/BLOQUEADO/NÃO APLICÁVEL por ID; não inferir aprovação a partir do código.
+
+## Reteste 02 — aprofundamento estático
+Preservados F001–F103; adicionados F104–F128 com referência de componente e linhas do baseline. F040 revisado: ReviewGate permanece declarado, mas a rota usa ReviewWorkspace diretamente, portanto o fluxo de senha não é exposto no caminho atual. A matriz de execução gerada no ZIP distinguirá PASS, PARCIAL, FAIL, BLOQUEADO e NÃO EXECUTADO. Testes de interface com fixture local não validam o Supabase, IA, permissões, triggers ou integrações reais. O inventário ainda é passível de ampliação.
