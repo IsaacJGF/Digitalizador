@@ -1,0 +1,4 @@
+# Protocolo de captura e reteste
+Definir fixture sintética fixa: ENEM 2025 questão 114 Cinemática com texto, fórmula e imagem; PAS 1 questão 87 Dinâmica; ENEM 2024 questão 102 Óptica; referência compartilhada de pelo menos dois itens. Usar banco isolado autorizado. Registrar SHA, browser/versão, OS, viewport, zoom, tema, rota, fixture, estado, scroll e timestamp.
+Para cada rota: estado padrão, conteúdo, vazio, carregamento, erro seguro, seleção/filtro/diálogo quando aplicável. Resoluções 1920x1080, 1440x900, 1366x768, 768x1024, 390x844; temas claro e escuro. Arquivo: rota__estado__tema__larguraxaltura.png.
+Reprodução dos protótipos: salvar index.html, abrir localmente, alternar 3 direções × 5 telas × 2 temas; verificar reflow, ausência de requisições externas e foco dos seletores. Não usar essas imagens como baseline real.

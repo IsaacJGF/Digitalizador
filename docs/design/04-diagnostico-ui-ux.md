@@ -1,0 +1,19 @@
+# Diagnóstico preliminar de UI/UX
+Base 09caf585634eaaf5857e1d9e77f43db8a20792db; severidade de projeto provisória, não bugs reproduzidos em navegador. Não se atribui pontuação final.
+| ID | Gravidade | Evidência estática | Hipótese / ação a investigar | PR |
+|---|---|---|---|---|
+| WD01-D001 | Moderada | questoes.tsx 807–810: ações com opacity-0 group-hover:opacity-100 | Exibir ações por foco e toque, menu sempre acessível; confirmar teclado | 08/12/19 |
+| WD01-D002 | Moderada | AppLayout.tsx: setInterval(syncButton, 300), procura botão por texto e esconde original | Substituir por estado/handler compartilhado sem mudar salvamento, testar bloqueios | 11/18 |
+| WD01-D003 | Sugestão | AppLayout.tsx: nav horizontal, mobile overflow-x-auto | Sidebar retrátil, atalho direto para revisão interna, manter rotas | 06 |
+| WD01-D004 | Leve | styles.css: system-ui; títulos em rotas usam font-bold ou font-semibold e diferentes tamanhos | Escala tipográfica e ícones consistente | 03 |
+| WD01-D005 | Moderada | styles.css: tokens de success e destructive possuem combinações a verificar | Medir contraste sRGB de tokens e estados reais nos dois temas | 02/19 |
+| WD01-D006 | Sugestão | questoes.tsx 793: grade de cartões 1–4 colunas | Redesenhar cartões; lista/tabela somente se aprovada | 12 |
+| WD01-D007 | Moderada | revisar.tsx 417: grid lg:grid-cols-2; propriedades abaixo do editor | Estudar painéis ajustáveis com original e propriedades acessíveis, reflow mobile | 11 |
+| WD01-D008 | Sugestão | revisao-interna.tsx 1025: três colunas apenas XL | Preservar fila/questão/checklist, melhorar distribuição e scroll | 13 |
+| WD01-D009 | Leve | analise-provas.tsx 456–462: sete tabs e filtros em sheet | Cabeçalhos e navegação contextual consistentes; preservar métricas | 15 |
+| WD01-D010 | Sugestão | catalogos.tsx 344–415: árvore e ações em cada linha | Explorador com propriedades e ações contextuais | 14 |
+| WD01-D011 | Moderada | documento.tsx 260/274: setas de reordenação pequenas; 305: aside sticky | Verificar tamanho-alvo, teclado e agrupamentos de referência | 16/19 |
+| WD01-D012 | Moderada | RichTextEditor.tsx 193: botões size-7, title; QuestionEditDialog.tsx 260: modal com max-h e scroll | Rótulos, foco, tamanho-alvo e toolbar contextual; preservar formatação | 17/19 |
+
+## Comparação antes/depois
+Mesma rota, fixture, viewport (1920×1080, 1440×900, 1366×768, 768×1024, 390×844), zoom 100%, tema, estado e scroll. Capturar dados carregados, vazio, erro seguro, progresso, edição, seleção, filtros, diálogos e prévia conforme aplicável. Usar screenshots reais, preferir PNG, anexar metadados. Comparar alinhamento, densidade, legibilidade, semântica de cores, foco visível, teclado, quantidade de cliques e retenção de contexto. Não há capturas reais neste ambiente; não usar protótipos como antes/depois.
