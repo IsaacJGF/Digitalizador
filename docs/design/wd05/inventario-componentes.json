@@ -1,0 +1,598 @@
+{
+  "baseline": "cb01ce4308b1fa6c0cc47d12a27204b23fd30458",
+  "method": "13 targeted shared primitives; class/source observations, not rendered census.",
+  "files": [
+    {
+      "path": "src/components/ui/alert.tsx",
+      "changed": false,
+      "original": [
+        {
+          "line": 6,
+          "text": "const alertVariants = cva("
+        },
+        {
+          "line": 11,
+          "text": "default: \"bg-background text-foreground\","
+        },
+        {
+          "line": 13,
+          "text": "\"border-destructive/50 text-destructive dark:border-destructive [&>svg]:text-destructive\","
+        },
+        {
+          "line": 26,
+          "text": "<div ref={ref} role=\"alert\" className={cn(alertVariants({ variant }), className)} {...props} />"
+        },
+        {
+          "line": 34,
+          "text": "className={cn(\"mb-1 font-medium leading-none tracking-tight\", className)}"
+        },
+        {
+          "line": 45,
+          "text": "<div ref={ref} className={cn(\"text-sm [&_p]:leading-relaxed\", className)} {...props} />"
+        }
+      ],
+      "candidate": []
+    },
+    {
+      "path": "src/components/ui/badge.tsx",
+      "changed": true,
+      "original": [
+        {
+          "line": 6,
+          "text": "const badgeVariants = cva("
+        },
+        {
+          "line": 7,
+          "text": "\"inline-flex items-center rounded-md border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2\","
+        },
+        {
+          "line": 11,
+          "text": "default: \"border-transparent bg-primary text-primary-foreground shadow hover:bg-primary/80\","
+        },
+        {
+          "line": 13,
+          "text": "\"border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/80\","
+        },
+        {
+          "line": 15,
+          "text": "\"border-transparent bg-destructive text-destructive-foreground shadow hover:bg-destructive/80\","
+        },
+        {
+          "line": 41,
+          "text": "return <div className={resolved} data-wd-meta-badge={metadata ? \"true\" : undefined} {...props} />;"
+        }
+      ],
+      "candidate": [
+        {
+          "line": 6,
+          "text": "const badgeVariants = cva("
+        },
+        {
+          "line": 7,
+          "text": "\"inline-flex items-center rounded-md border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2\","
+        },
+        {
+          "line": 11,
+          "text": "default: \"border-transparent bg-primary text-primary-foreground shadow\","
+        },
+        {
+          "line": 13,
+          "text": "\"border-transparent bg-secondary text-secondary-foreground\","
+        },
+        {
+          "line": 15,
+          "text": "\"border-transparent bg-destructive text-destructive-foreground shadow\","
+        },
+        {
+          "line": 17,
+          "text": "success: \"border-success bg-success-surface text-success\","
+        },
+        {
+          "line": 18,
+          "text": "warning: \"border-warning bg-warning-surface text-warning\","
+        },
+        {
+          "line": 19,
+          "text": "info: \"border-info bg-info-surface text-info\","
+        },
+        {
+          "line": 44,
+          "text": "return <div className={resolved} data-wd-meta-badge={metadata ? \"true\" : undefined} {...props} />;"
+        }
+      ]
+    },
+    {
+      "path": "src/components/ui/button.tsx",
+      "changed": true,
+      "original": [
+        {
+          "line": 7,
+          "text": "const buttonVariants = cva("
+        },
+        {
+          "line": 8,
+          "text": "\"inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0\","
+        },
+        {
+          "line": 12,
+          "text": "default: \"bg-primary text-primary-foreground shadow hover:bg-primary/90\","
+        },
+        {
+          "line": 13,
+          "text": "destructive: \"bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90\","
+        },
+        {
+          "line": 15,
+          "text": "\"border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground\","
+        },
+        {
+          "line": 16,
+          "text": "secondary: \"bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80\","
+        },
+        {
+          "line": 17,
+          "text": "ghost: \"hover:bg-accent hover:text-accent-foreground\","
+        },
+        {
+          "line": 43,
+          "text": "<Comp className={cn(buttonVariants({ variant, size, className }))} ref={ref} {...props} />"
+        }
+      ],
+      "candidate": [
+        {
+          "line": 7,
+          "text": "const buttonVariants = cva("
+        },
+        {
+          "line": 8,
+          "text": "\"inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed aria-busy:cursor-wait active:shadow-none [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0\","
+        },
+        {
+          "line": 12,
+          "text": "default: \"bg-primary text-primary-foreground shadow hover:shadow-md\","
+        },
+        {
+          "line": 13,
+          "text": "destructive: \"bg-destructive text-destructive-foreground shadow-sm hover:shadow-md\","
+        },
+        {
+          "line": 15,
+          "text": "\"border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground\","
+        },
+        {
+          "line": 16,
+          "text": "secondary: \"bg-secondary text-secondary-foreground shadow-sm hover:bg-accent hover:text-accent-foreground\","
+        },
+        {
+          "line": 17,
+          "text": "ghost: \"hover:bg-accent hover:text-accent-foreground\","
+        },
+        {
+          "line": 43,
+          "text": "<Comp className={cn(buttonVariants({ variant, size, className }))} ref={ref} {...props} />"
+        }
+      ]
+    },
+    {
+      "path": "src/components/ui/card.tsx",
+      "changed": true,
+      "original": [
+        {
+          "line": 9,
+          "text": "className={cn(\"rounded-xl border bg-card text-card-foreground shadow\", className)}"
+        },
+        {
+          "line": 18,
+          "text": "<div ref={ref} className={cn(\"flex flex-col space-y-1.5 p-6\", className)} {...props} />"
+        },
+        {
+          "line": 27,
+          "text": "className={cn(\"font-semibold leading-none tracking-tight\", className)}"
+        },
+        {
+          "line": 36,
+          "text": "<div ref={ref} className={cn(\"text-sm text-muted-foreground\", className)} {...props} />"
+        },
+        {
+          "line": 43,
+          "text": "<div ref={ref} className={cn(\"p-6 pt-0\", className)} {...props} />"
+        },
+        {
+          "line": 50,
+          "text": "<div ref={ref} className={cn(\"flex items-center p-6 pt-0\", className)} {...props} />"
+        }
+      ],
+      "candidate": [
+        {
+          "line": 9,
+          "text": "className={cn(\"rounded-xl border bg-card text-card-foreground shadow-sm\", className)}"
+        },
+        {
+          "line": 18,
+          "text": "<div ref={ref} className={cn(\"flex flex-col space-y-1.5 p-6\", className)} {...props} />"
+        },
+        {
+          "line": 27,
+          "text": "className={cn(\"font-semibold leading-none tracking-tight\", className)}"
+        },
+        {
+          "line": 36,
+          "text": "<div ref={ref} className={cn(\"text-sm text-muted-foreground\", className)} {...props} />"
+        },
+        {
+          "line": 43,
+          "text": "<div ref={ref} className={cn(\"p-6 pt-0\", className)} {...props} />"
+        },
+        {
+          "line": 50,
+          "text": "<div ref={ref} className={cn(\"flex items-center p-6 pt-0\", className)} {...props} />"
+        }
+      ]
+    },
+    {
+      "path": "src/components/ui/checkbox.tsx",
+      "changed": true,
+      "original": [
+        {
+          "line": 13,
+          "text": "className={cn("
+        },
+        {
+          "line": 14,
+          "text": "\"grid place-content-center peer h-4 w-4 shrink-0 rounded-sm border border-primary shadow cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground\","
+        },
+        {
+          "line": 19,
+          "text": "<CheckboxPrimitive.Indicator className={cn(\"grid place-content-center text-current\")}>"
+        },
+        {
+          "line": 20,
+          "text": "<Check className=\"h-4 w-4\" />"
+        }
+      ],
+      "candidate": [
+        {
+          "line": 13,
+          "text": "className={cn("
+        },
+        {
+          "line": 14,
+          "text": "\"grid place-content-center peer h-4 w-4 shrink-0 rounded-sm border border-primary shadow cursor-pointer hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground\","
+        },
+        {
+          "line": 19,
+          "text": "<CheckboxPrimitive.Indicator className={cn(\"grid place-content-center text-current\")}>"
+        },
+        {
+          "line": 20,
+          "text": "<Check className=\"h-4 w-4\" />"
+        }
+      ]
+    },
+    {
+      "path": "src/components/ui/form.tsx",
+      "changed": false,
+      "original": [
+        {
+          "line": 79,
+          "text": "<div ref={ref} className={cn(\"space-y-2\", className)} {...props} />"
+        },
+        {
+          "line": 95,
+          "text": "className={cn(error && \"text-destructive\", className)}"
+        },
+        {
+          "line": 131,
+          "text": "className={cn(\"text-[0.8rem] text-muted-foreground\", className)}"
+        },
+        {
+          "line": 153,
+          "text": "className={cn(\"text-[0.8rem] font-medium text-destructive\", className)}"
+        }
+      ],
+      "candidate": []
+    },
+    {
+      "path": "src/components/ui/input.tsx",
+      "changed": true,
+      "original": [
+        {
+          "line": 10,
+          "text": "className={cn("
+        },
+        {
+          "line": 11,
+          "text": "\"flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 md:text-sm\","
+        }
+      ],
+      "candidate": [
+        {
+          "line": 10,
+          "text": "className={cn("
+        },
+        {
+          "line": 11,
+          "text": "\"flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background aria-invalid:border-destructive disabled:cursor-not-allowed disabled:opacity-50 md:text-sm\","
+        }
+      ]
+    },
+    {
+      "path": "src/components/ui/label.tsx",
+      "changed": false,
+      "original": [
+        {
+          "line": 9,
+          "text": "const labelVariants = cva("
+        },
+        {
+          "line": 10,
+          "text": "\"text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70\","
+        },
+        {
+          "line": 17,
+          "text": "<LabelPrimitive.Root ref={ref} className={cn(labelVariants(), className)} {...props} />"
+        }
+      ],
+      "candidate": []
+    },
+    {
+      "path": "src/components/ui/radio-group.tsx",
+      "changed": true,
+      "original": [
+        {
+          "line": 11,
+          "text": "return <RadioGroupPrimitive.Root className={cn(\"grid gap-2\", className)} {...props} ref={ref} />;"
+        },
+        {
+          "line": 22,
+          "text": "className={cn("
+        },
+        {
+          "line": 23,
+          "text": "\"aspect-square h-4 w-4 rounded-full border border-primary text-primary shadow cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50\","
+        },
+        {
+          "line": 28,
+          "text": "<RadioGroupPrimitive.Indicator className=\"flex items-center justify-center\">"
+        },
+        {
+          "line": 29,
+          "text": "<Circle className=\"h-3.5 w-3.5 fill-primary\" />"
+        }
+      ],
+      "candidate": [
+        {
+          "line": 11,
+          "text": "return <RadioGroupPrimitive.Root className={cn(\"grid gap-2\", className)} {...props} ref={ref} />;"
+        },
+        {
+          "line": 22,
+          "text": "className={cn("
+        },
+        {
+          "line": 23,
+          "text": "\"aspect-square h-4 w-4 rounded-full border border-primary text-primary shadow cursor-pointer hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50\","
+        },
+        {
+          "line": 28,
+          "text": "<RadioGroupPrimitive.Indicator className=\"flex items-center justify-center\">"
+        },
+        {
+          "line": 29,
+          "text": "<Circle className=\"h-3.5 w-3.5 fill-primary\" />"
+        }
+      ]
+    },
+    {
+      "path": "src/components/ui/select.tsx",
+      "changed": true,
+      "original": [
+        {
+          "line": 21,
+          "text": "className={cn("
+        },
+        {
+          "line": 22,
+          "text": "\"flex h-9 w-full items-center justify-between whitespace-nowrap rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm ring-offset-background cursor-pointer data-[placeholder]:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1\","
+        },
+        {
+          "line": 29,
+          "text": "<ChevronDown className=\"size-4 opacity-50\" />"
+        },
+        {
+          "line": 41,
+          "text": "className={cn(\"flex cursor-default items-center justify-center py-1\", className)}"
+        },
+        {
+          "line": 44,
+          "text": "<ChevronUp className=\"size-4\" />"
+        },
+        {
+          "line": 55,
+          "text": "className={cn(\"flex cursor-default items-center justify-center py-1\", className)}"
+        },
+        {
+          "line": 58,
+          "text": "<ChevronDown className=\"size-4\" />"
+        },
+        {
+          "line": 70,
+          "text": "className={cn("
+        },
+        {
+          "line": 71,
+          "text": "\"relative z-50 max-h-(--radix-select-content-available-height) min-w-[8rem] overflow-y-auto overflow-x-hidden rounded-md border bg-popover text-popover-foreground shadow-md data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 origin-(--radix-select-content-transform-origin)\","
+        },
+        {
+          "line": 81,
+          "text": "className={cn("
+        },
+        {
+          "line": 101,
+          "text": "className={cn(\"px-2 py-1.5 text-sm font-semibold\", className)}"
+        },
+        {
+          "line": 113,
+          "text": "className={cn("
+        },
+        {
+          "line": 114,
+          "text": "\"relative flex w-full cursor-default select-none items-center rounded-sm py-1.5 pl-2 pr-8 text-sm outline-none focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50\","
+        },
+        {
+          "line": 119,
+          "text": "<span className=\"absolute right-2 flex h-3.5 w-3.5 items-center justify-center\">"
+        },
+        {
+          "line": 121,
+          "text": "<Check className=\"size-4\" />"
+        },
+        {
+          "line": 135,
+          "text": "className={cn(\"-mx-1 my-1 h-px bg-muted\", className)}"
+        }
+      ],
+      "candidate": [
+        {
+          "line": 21,
+          "text": "className={cn("
+        },
+        {
+          "line": 22,
+          "text": "\"flex h-9 w-full items-center justify-between whitespace-nowrap rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm ring-offset-background cursor-pointer data-[placeholder]:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background aria-invalid:border-destructive disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1\","
+        },
+        {
+          "line": 29,
+          "text": "<ChevronDown className=\"size-4 opacity-50\" />"
+        },
+        {
+          "line": 41,
+          "text": "className={cn(\"flex cursor-default items-center justify-center py-1\", className)}"
+        },
+        {
+          "line": 44,
+          "text": "<ChevronUp className=\"size-4\" />"
+        },
+        {
+          "line": 55,
+          "text": "className={cn(\"flex cursor-default items-center justify-center py-1\", className)}"
+        },
+        {
+          "line": 58,
+          "text": "<ChevronDown className=\"size-4\" />"
+        },
+        {
+          "line": 70,
+          "text": "className={cn("
+        },
+        {
+          "line": 71,
+          "text": "\"relative z-50 max-h-(--radix-select-content-available-height) min-w-[8rem] overflow-y-auto overflow-x-hidden rounded-md border bg-popover text-popover-foreground shadow-md data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 origin-(--radix-select-content-transform-origin)\","
+        },
+        {
+          "line": 81,
+          "text": "className={cn("
+        },
+        {
+          "line": 101,
+          "text": "className={cn(\"px-2 py-1.5 text-sm font-semibold\", className)}"
+        },
+        {
+          "line": 113,
+          "text": "className={cn("
+        },
+        {
+          "line": 114,
+          "text": "\"relative flex w-full cursor-default select-none items-center rounded-sm py-1.5 pl-2 pr-8 text-sm outline-none focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50\","
+        },
+        {
+          "line": 119,
+          "text": "<span className=\"absolute right-2 flex h-3.5 w-3.5 items-center justify-center\">"
+        },
+        {
+          "line": 121,
+          "text": "<Check className=\"size-4\" />"
+        },
+        {
+          "line": 135,
+          "text": "className={cn(\"-mx-1 my-1 h-px bg-muted\", className)}"
+        }
+      ]
+    },
+    {
+      "path": "src/components/ui/skeleton.tsx",
+      "changed": false,
+      "original": [
+        {
+          "line": 4,
+          "text": "return <div className={cn(\"animate-pulse rounded-md bg-primary/10\", className)} {...props} />;"
+        }
+      ],
+      "candidate": []
+    },
+    {
+      "path": "src/components/ui/switch.tsx",
+      "changed": true,
+      "original": [
+        {
+          "line": 11,
+          "text": "className={cn("
+        },
+        {
+          "line": 12,
+          "text": "\"peer inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-primary data-[state=unchecked]:bg-input\","
+        },
+        {
+          "line": 19,
+          "text": "className={cn("
+        },
+        {
+          "line": 20,
+          "text": "\"pointer-events-none block h-4 w-4 rounded-full bg-background shadow-lg ring-0 transition-transform data-[state=checked]:translate-x-4 data-[state=unchecked]:translate-x-0\","
+        }
+      ],
+      "candidate": [
+        {
+          "line": 11,
+          "text": "className={cn("
+        },
+        {
+          "line": 12,
+          "text": "\"peer inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent shadow-sm hover:shadow-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-primary data-[state=unchecked]:bg-input\","
+        },
+        {
+          "line": 19,
+          "text": "className={cn("
+        },
+        {
+          "line": 20,
+          "text": "\"pointer-events-none block h-4 w-4 rounded-full bg-background shadow-lg ring-0 transition-transform data-[state=checked]:translate-x-4 data-[state=unchecked]:translate-x-0\","
+        }
+      ]
+    },
+    {
+      "path": "src/components/ui/textarea.tsx",
+      "changed": true,
+      "original": [
+        {
+          "line": 9,
+          "text": "className={cn("
+        },
+        {
+          "line": 10,
+          "text": "\"flex min-h-[60px] w-full rounded-md border border-input bg-transparent px-3 py-2 text-base shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 md:text-sm\","
+        }
+      ],
+      "candidate": [
+        {
+          "line": 9,
+          "text": "className={cn("
+        },
+        {
+          "line": 10,
+          "text": "\"flex min-h-[60px] w-full rounded-md border border-input bg-transparent px-3 py-2 text-base shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background aria-invalid:border-destructive disabled:cursor-not-allowed disabled:opacity-50 md:text-sm\","
+        }
+      ]
+    }
+  ]
+}

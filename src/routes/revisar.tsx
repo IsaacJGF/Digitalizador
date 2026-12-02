@@ -478,7 +478,7 @@ function Page() {
             <div>
               <Label>Tipo</Label>
               <Select value={active.tipo} onValueChange={(v) => update("tipo", v as DraftQuestion["tipo"])}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label="Tipo"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="multipla_escolha">Múltipla escolha</SelectItem>
                   <SelectItem value="certo_errado">Certo ou errado</SelectItem>
@@ -551,7 +551,7 @@ function Page() {
                   {active.alternativas.map((a, i) => (
                     <div key={i} className="flex gap-2 items-start rounded-md border bg-background p-2">
                       <GripVertical className="size-4 mt-3 text-muted-foreground" />
-                      <Input className="w-14 text-center font-bold" value={a.letra} onChange={(e) => updateAlt(i, "letra", e.target.value)} />
+                      <Input aria-label={`Letra da alternativa ${i + 1}`} className="w-14 text-center font-bold" value={a.letra} onChange={(e) => updateAlt(i, "letra", e.target.value)} />
                       <div className="flex-1 space-y-2">
                         <RichTextEditor
                           value={a.texto}
@@ -578,7 +578,7 @@ function Page() {
                           </Button>
                         )}
                       </div>
-                      <Button type="button" variant="ghost" size="icon" onClick={() => removeAlt(i)}><Trash2 className="size-4" /></Button>
+                      <Button type="button" variant="ghost" size="icon" aria-label={`Remover alternativa ${a.letra}`} onClick={() => removeAlt(i)}><Trash2 className="size-4" /></Button>
                     </div>
                   ))}
                 </div>
@@ -588,6 +588,7 @@ function Page() {
             <div>
               <Label>Resposta / Gabarito</Label>
               <Input
+                aria-label="Resposta / Gabarito"
                 value={active.resposta ?? ""}
                 onChange={(e) => update("resposta", e.target.value)}
                 placeholder={
@@ -611,6 +612,7 @@ function Page() {
                   <div>
                     <Label>Área geral *</Label>
                     <CatalogSelect
+                      ariaLabel="Área geral"
                       value={active.area_geral ?? ""}
                       onChange={updateArea}
                       options={areas}
@@ -619,6 +621,7 @@ function Page() {
                   <div>
                     <Label>Conteúdo principal *</Label>
                     <CatalogSelect
+                      ariaLabel="Conteúdo principal"
                       value={active.conteudo_principal ?? ""}
                       onChange={updateMainContent}
                       options={conteudoOptions}
@@ -629,6 +632,7 @@ function Page() {
                   <div>
                     <Label>Subconteúdo principal *</Label>
                     <CatalogSelect
+                      ariaLabel="Subconteúdo principal"
                       value={active.subconteudo_principal ?? ""}
                       onChange={(v) => update("subconteudo_principal", v)}
                       options={subOptions}
@@ -663,11 +667,12 @@ function Page() {
                 <div className="grid sm:grid-cols-3 gap-2">
                   <div>
                     <Label>Ano</Label>
-                    <Input value={active.ano ?? ""} onChange={(e) => updateSharedMetadata("ano", e.target.value)} placeholder="2023" />
+                    <Input aria-label="Ano" value={active.ano ?? ""} onChange={(e) => updateSharedMetadata("ano", e.target.value)} placeholder="2023" />
                   </div>
                   <div>
                     <Label>Prova</Label>
                     <CatalogSelect
+                      ariaLabel="Prova"
                       value={active.prova ?? ""}
                       onChange={(v) => updateSharedMetadata("prova", v)}
                       options={provas}
@@ -676,6 +681,7 @@ function Page() {
                   <div>
                     <Label>Instituição</Label>
                     <CatalogSelect
+                      ariaLabel="Instituição"
                       value={active.instituicao ?? ""}
                       onChange={(v) => updateSharedMetadata("instituicao", v)}
                       options={instituicoes}

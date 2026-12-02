@@ -1,0 +1,106 @@
+name: WD-05 - Basic components
+on:
+  push:
+    branches: [codex/wd-05-componentes-basicos]
+permissions:
+  contents: read
+concurrency:
+  group: wd05-validation
+  cancel-in-progress: true
+jobs:
+  validation:
+    if: github.repository == 'IsaacJGF/Digitalizador' && github.ref == 'refs/heads/codex/wd-05-componentes-basicos'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      WD_BASE: cb01ce4308b1fa6c0cc47d12a27204b23fd30458
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Initialize disposable audit
+        run: |
+          echo "WD_OUT=$RUNNER_TEMP/wd05-evidence" >> "$GITHUB_ENV"
+          echo "WD_CHECKOUTS=$RUNNER_TEMP/wd05-checkouts" >> "$GITHUB_ENV"
+          echo "WD_BROWSER=$RUNNER_TEMP/wd05-browser" >> "$GITHUB_ENV"
+          echo "WD_ZIP=$RUNNER_TEMP/digitalizador-wd05-evidencias.zip" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/wd05-evidence/03-testes" "$RUNNER_TEMP/wd05-browser"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.3.5'
+      - name: Compare technical checks in secret-free archives
+        run: python3 docs/design/validacao/technical.py
+      - name: Prepare browser
+        if: always()
+        run: |
+          python3 -m venv "$WD_BROWSER/venv"
+          "$WD_BROWSER/venv/bin/pip" install playwright==1.51.0
+          "$WD_BROWSER/venv/bin/python" -m playwright install --with-deps chromium
+          npm --prefix "$WD_BROWSER" install --no-save --package-lock=false axe-core@4.10.3
+          python3 -m py_compile docs/design/wd04/runtime.py docs/design/wd05/package.py docs/design/wd05/component_probe.py
+      - name: Repeat certified prototypes
+        if: always()
+        run: |
+          sudo unshare --net -- bash -c '
+            set -eu
+            ip link set lo up
+            exec runuser -u "$1" -- env -i HOME="$2" PATH="$3" CI=true LANG=C.UTF-8 WD_OUT="$4" WD_BROWSER="$5" WD_BASE="$6" GITHUB_SHA="$7" timeout 15m "$5/venv/bin/python" "$8" prototypes
+          ' wd05 "$(id -un)" "$HOME" "$PATH" "$WD_OUT" "$WD_BROWSER" "$WD_BASE" "$GITHUB_SHA" "$GITHUB_WORKSPACE/docs/design/validacao/browser.py"
+      - name: Baseline and candidate in separate loopback-only namespaces
+        if: always()
+        shell: bash
+        run: |
+          set +e
+          overall=0
+          for label in baseline candidate; do
+            variant=baseline
+            sha="$WD_BASE"
+            if [ "$label" = candidate ]; then variant=wd01; sha="$GITHUB_SHA"; fi
+            mkdir -p "$WD_OUT/$label/03-testes"
+            sudo unshare --net -- bash -c '
+              set -eu
+              ip link set lo up
+              exec runuser -u "$1" -- env -i HOME="$2" PATH="$3" CI=true LANG=C.UTF-8 WD_OUT="$4" WD_CHECKOUTS="$5" WD_BROWSER="$6" WD_BASE="$7" GITHUB_SHA="$8" WD_PARENT_NET="${10}" WD_VARIANT="${11}" timeout 40m "$6/venv/bin/python" "$9"
+            ' wd05 "$(id -un)" "$HOME" "$PATH" "$WD_OUT/$label" "$WD_CHECKOUTS" "$WD_BROWSER" "$WD_BASE" "$sha" "$GITHUB_WORKSPACE/docs/design/wd04/runtime.py" "$(readlink /proc/self/ns/net)" "$variant" > "$WD_OUT/$label/03-testes/runtime-isolado.txt" 2>&1
+            rc=$?
+            printf '\nEXIT_CODE=%s\n' "$rc" >> "$WD_OUT/$label/03-testes/runtime-isolado.txt"
+            if [ "$rc" -ne 0 ]; then overall=1; fi
+          done
+          exit "$overall"
+      - name: Real shared component probes in separate loopback-only namespaces
+        if: always()
+        shell: bash
+        run: |
+          set +e
+          overall=0
+          for label in baseline candidate; do
+            variant=baseline
+            sha="$WD_BASE"
+            if [ "$label" = candidate ]; then variant=wd01; sha="$GITHUB_SHA"; fi
+            mkdir -p "$WD_OUT/$label/03-testes"
+            sudo unshare --net -- bash -c '
+              set -eu
+              ip link set lo up
+              exec runuser -u "$1" -- env -i HOME="$2" PATH="$3" CI=true LANG=C.UTF-8 WD_OUT="$4" WD_CHECKOUTS="$5" WD_BROWSER="$6" GITHUB_SHA="$7" WD_PARENT_NET="$8" WD_VARIANT="$9" timeout 15m "$6/venv/bin/python" "${10}"
+            ' wd05 "$(id -un)" "$HOME" "$PATH" "$WD_OUT/$label" "$WD_CHECKOUTS" "$WD_BROWSER" "$sha" "$(readlink /proc/self/ns/net)" "$variant" "$GITHUB_WORKSPACE/docs/design/wd05/component_probe.py" > "$WD_OUT/$label/03-testes/component-probe-runtime.txt" 2>&1
+            rc=$?
+            printf '\nEXIT_CODE=%s\n' "$rc" >> "$WD_OUT/$label/03-testes/component-probe-runtime.txt"
+            if [ "$rc" -ne 0 ]; then overall=1; fi
+          done
+          exit "$overall"
+      - name: Compare reports and verify ZIP
+        if: always()
+        run: python3 docs/design/wd05/package.py
+      - name: Upload audit evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: digitalizador-wd05-evidencias
+          path: ${{ runner.temp }}/digitalizador-wd05-evidencias.zip
+          if-no-files-found: error
+          retention-days: 14

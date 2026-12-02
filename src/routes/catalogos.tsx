@@ -462,7 +462,7 @@ function CatalogTreeManager() {
               <div className="space-y-1.5">
                 <Label>{parentLabel(addingKind)}</Label>
                 <Select value={newParentId} onValueChange={setNewParentId}>
-                  <SelectTrigger><SelectValue placeholder="Selecionar" /></SelectTrigger>
+                  <SelectTrigger aria-label="Item superior"><SelectValue placeholder="Selecionar" /></SelectTrigger>
                   <SelectContent>
                     {addParentChoices.map((parent) => <SelectItem key={parent.id} value={parent.id}>{parent.nome}</SelectItem>)}
                   </SelectContent>
@@ -471,7 +471,7 @@ function CatalogTreeManager() {
             )}
             <div className="space-y-1.5">
               <Label>Nome</Label>
-              <Input value={newName} onChange={(event) => setNewName(event.target.value)} placeholder="Nome do item" autoFocus />
+              <Input aria-label="Nome" value={newName} onChange={(event) => setNewName(event.target.value)} placeholder="Nome do item" autoFocus />
             </div>
           </div>
           <DialogFooter>
@@ -492,7 +492,7 @@ function CatalogTreeManager() {
               <div className="space-y-1.5">
                 <Label>{parentLabel(editing.kind)}</Label>
                 <Select value={editParentId} onValueChange={setEditParentId}>
-                  <SelectTrigger><SelectValue placeholder="Selecionar" /></SelectTrigger>
+                  <SelectTrigger aria-label="Item superior"><SelectValue placeholder="Selecionar" /></SelectTrigger>
                   <SelectContent>
                     {editParentChoices.map((parent) => <SelectItem key={parent.id} value={parent.id}>{parent.nome}</SelectItem>)}
                   </SelectContent>
@@ -501,7 +501,7 @@ function CatalogTreeManager() {
             )}
             <div className="space-y-1.5">
               <Label>Nome</Label>
-              <Input value={editName} onChange={(event) => setEditName(event.target.value)} autoFocus />
+              <Input aria-label="Nome" value={editName} onChange={(event) => setEditName(event.target.value)} autoFocus />
             </div>
           </div>
           <DialogFooter>
@@ -522,7 +522,7 @@ function CatalogTreeManager() {
           <div className="space-y-1.5">
             <Label>Mesclar em</Label>
             <Select value={mergeTargetId} onValueChange={setMergeTargetId}>
-              <SelectTrigger><SelectValue placeholder="Escolher destino" /></SelectTrigger>
+              <SelectTrigger aria-label="Mesclar em"><SelectValue placeholder="Escolher destino" /></SelectTrigger>
               <SelectContent>
                 {mergeOptions.map((item) => <SelectItem key={item.id} value={item.id}>{item.nome}</SelectItem>)}
               </SelectContent>
@@ -723,7 +723,7 @@ function CatalogManager({ kind }: { kind: CatalogKind }) {
       <div className="flex flex-wrap gap-2 items-center">
         <div className="relative flex-1 min-w-[200px]">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-          <Input className="pl-9" placeholder="Pesquisar…" value={query} onChange={(e) => setQuery(e.target.value)} />
+          <Input aria-label="Pesquisar catálogo" className="pl-9" placeholder="Pesquisar…" value={query} onChange={(e) => setQuery(e.target.value)} />
         </div>
         <Button onClick={() => setAdding(true)} className="gap-1"><Plus className="size-4" /> Adicionar</Button>
       </div>
@@ -756,7 +756,7 @@ function CatalogManager({ kind }: { kind: CatalogKind }) {
                 </div>
                 <div className="flex items-center gap-2">
                   <Label className="text-xs flex items-center gap-2">
-                    <Switch checked={it.ativo} onCheckedChange={(v) => onToggleAtivo(it, v)} />
+                    <Switch aria-label={"Ativar " + it.nome} checked={it.ativo} onCheckedChange={(v) => onToggleAtivo(it, v)} />
                     {it.ativo ? "Ativo" : "Inativo"}
                   </Label>
                   <Button size="sm" variant="outline" onClick={() => startEdit(it)} className="gap-1">
@@ -784,7 +784,7 @@ function CatalogManager({ kind }: { kind: CatalogKind }) {
               <div>
                 <Label>{parentLabel}</Label>
                 <Select value={newParentId} onValueChange={setNewParentId}>
-                  <SelectTrigger><SelectValue placeholder="Selecionar" /></SelectTrigger>
+                  <SelectTrigger aria-label="Item superior"><SelectValue placeholder="Selecionar" /></SelectTrigger>
                   <SelectContent>
                     {parents.map((p) => <SelectItem key={p.id} value={p.id}>{p.nome}</SelectItem>)}
                   </SelectContent>
@@ -798,7 +798,7 @@ function CatalogManager({ kind }: { kind: CatalogKind }) {
             )}
             <div>
               <Label>Nome</Label>
-              <Input value={newNome} onChange={(e) => setNewNome(e.target.value)} placeholder="Ex.: Cinemática" autoFocus />
+              <Input aria-label="Nome" value={newNome} onChange={(e) => setNewNome(e.target.value)} placeholder="Ex.: Cinemática" autoFocus />
             </div>
           </div>
           <DialogFooter>
@@ -820,7 +820,7 @@ function CatalogManager({ kind }: { kind: CatalogKind }) {
               <div>
                 <Label>{parentLabel}</Label>
                 <Select value={editParentId} onValueChange={setEditParentId}>
-                  <SelectTrigger><SelectValue placeholder="Selecionar" /></SelectTrigger>
+                  <SelectTrigger aria-label="Item superior"><SelectValue placeholder="Selecionar" /></SelectTrigger>
                   <SelectContent>
                     {parents.map((p) => <SelectItem key={p.id} value={p.id}>{p.nome}</SelectItem>)}
                   </SelectContent>
@@ -829,7 +829,7 @@ function CatalogManager({ kind }: { kind: CatalogKind }) {
             )}
             <div>
               <Label>Nome</Label>
-              <Input value={editNome} onChange={(e) => setEditNome(e.target.value)} autoFocus />
+              <Input aria-label="Nome" value={editNome} onChange={(e) => setEditNome(e.target.value)} autoFocus />
             </div>
           </div>
           <DialogFooter>
@@ -851,7 +851,7 @@ function CatalogManager({ kind }: { kind: CatalogKind }) {
           <div>
             <Label>Mesclar em</Label>
             <Select value={mergeTargetId} onValueChange={setMergeTargetId}>
-              <SelectTrigger><SelectValue placeholder="Escolher destino" /></SelectTrigger>
+              <SelectTrigger aria-label="Mesclar em"><SelectValue placeholder="Escolher destino" /></SelectTrigger>
               <SelectContent>
                 {items.filter((i) => i.id !== merging?.id).map((i) => (
                   <SelectItem key={i.id} value={i.id}>{i.nome}</SelectItem>
