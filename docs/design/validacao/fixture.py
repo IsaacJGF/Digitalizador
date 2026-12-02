@@ -89,6 +89,7 @@ class Fixture:
         self.db=initial()
         self.events=[]
         self.lock=threading.RLock()
+        self.case_id="baseline"
         owner=self
         class Handler(BaseHTTPRequestHandler):
             def log_message(self,*args): pass
@@ -115,7 +116,7 @@ class Fixture:
             def handle_request(self):
                 u=urlsplit(self.path)
                 table=u.path.removeprefix("/rest/v1/")
-                event={"method":self.command,"resource":table,"status":500}
+                event={"method":self.command,"resource":table,"status":500,"case_id":owner.case_id}
                 with owner.lock:
                     try:
                         if not u.path.startswith("/rest/v1/"):
@@ -174,6 +175,13 @@ class Fixture:
                     finally: owner.events.append(event)
         self.server=ThreadingHTTPServer(("127.0.0.1",4174),Handler)
         threading.Thread(target=self.server.serve_forever,daemon=True).start()
+    def reset(self, case_id):
+        with self.lock:
+            self.db=initial()
+            self.case_id=case_id
+    def snapshot(self):
+        with self.lock:
+            return json.loads(json.dumps(self.db))
     def close(self):
         self.server.shutdown()
         self.server.server_close()

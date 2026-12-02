@@ -1,4 +1,4 @@
-"""WD-01 Reteste 03: Playwright screenshots, checks and loopback fixture UI."""
+"""WD-01 Reteste 04: Playwright screenshots, checks and loopback fixture UI."""
 import csv
 import json
 import os
@@ -119,9 +119,18 @@ def run_fixture(browser):
     env={**os.environ,"EXTERNAL_SUPABASE_URL":"http://127.0.0.1:4174","EXTERNAL_SUPABASE_PUBLISHABLE_KEY":"wd01-fictitious-public","DIGITALIZADOR_SUPABASE_SECRET_KEY":"wd01-fictitious-admin"}
     REPORT["fixture"]="in-memory PostgREST subset; only disposable config adapter changed; no real Supabase or AI"
     REPORT["functional"]=[]
+    current_case=None
+    def snap(page,label):
+        if current_case is None:raise RuntimeError("No active case")
+        path=capture(page,f"02-evidencias-visuais/estados-especificos/{current_case['id']}__{label}.png")
+        current_case.setdefault("states",[]).append({"path":path,"url":page.url,"label":label,"width":1440,"height":900,"theme":"light"})
     def check(_page,identifier,label,fn):
-        nonlocal page
+        nonlocal page,current_case
         r={"id":identifier,"test":label,"status":"FAIL","scope":"synthetic fixture UI","errors":[]}
+        current_case=r
+        fixture.reset(identifier)
+        before=fixture.snapshot()
+        event_start=len(fixture.events)
         try:
             with make_context(1440,900,"light") as test_ctx:
                 page=test_ctx.new_page()
@@ -138,7 +147,10 @@ def run_fixture(browser):
                 except Exception as exc:
                     r["screenshot_error"]=str(exc)
         except Exception as e:r["error"]=str(e)
-        REPORT["functional"].append(r);save()
+        after=fixture.snapshot()
+        r["fixture_changes"]={table:{"before":before[table],"after":after[table]} for table in before if before[table]!=after[table]}
+        r["fixture_requests"]=[e for e in fixture.events[event_start:] if e["method"] in ("POST","PATCH","DELETE")]
+        REPORT["functional"].append(r);current_case=None;save()
     def prepare(page,route):
         page.goto(url+("/" if route=="/revisar" else route),wait_until="domcontentloaded",timeout=15000)
         if route=="/revisar":
@@ -222,16 +234,26 @@ def run_fixture(browser):
                 prepare(page,"/questoes")
                 page.get_by_role("button",name="Filtro avançado").click()
                 expect(page.get_by_role("dialog")).to_be_visible()
+                snap(page,"filtro-avancado")
                 page.locator("#filtro-area").click()
                 page.get_by_role("option",name="Óptica",exact=True).click()
                 page.get_by_role("button",name="Aplicar filtros").click()
                 expect(page.get_by_role("dialog")).not_to_be_visible()
                 expect(page.get_by_text(re.compile(r"^1 questão encontrada(?: ·|$)"))).to_be_visible()
                 expect(page.get_by_text("WD01 SINTÉTICA — Um raio incide no espelho.",exact=True)).to_be_visible()
+                snap(page,"filtro-optica-aplicado")
                 page.get_by_role("button",name=re.compile("Filtro avançado")).click()
                 page.get_by_role("button",name="Limpar filtros").click()
                 page.get_by_role("button",name="Aplicar filtros").click()
-                expect(page.get_by_text(re.compile(r"^4 questões encontradas(?: ·|$)"))).to_be_visible()
+                expect(page.get_by_text("Nenhum filtro avançado selecionado.",exact=True)).to_be_visible()
+                from scenarios_r04 import TEXTS
+                cards=page.locator("div.group.relative").filter(has=page.get_by_role("button",name="Detalhes",exact=True))
+                expect(cards).to_have_count(4)
+                for text in TEXTS:expect(cards.get_by_text(text,exact=True)).to_have_count(1)
+                counter=page.get_by_text(re.compile(r"^4 quest.* encontradas(?: ·|$)")).first
+                expect(counter).to_be_visible()
+                REPORT["known_text_defect"]={"id":"WD01-D019","expected":"4 questões encontradas","observed":counter.inner_text(),"functional_oracle":"four distinct cards plus cleared filter state"}
+                snap(page,"filtros-limpos-d019")
             check(page,"F028","Filtrar Óptica e limpar, conferindo 1 e 4 resultados",filters)
             def details():
                 prepare(page,"/questoes")
@@ -380,7 +402,10 @@ def run_fixture(browser):
                 page.get_by_role("link",name="Revisão interna",exact=True).click()
                 expect(page.get_by_role("heading",name=ROUTES["/revisao-interna"],exact=True)).to_be_visible(timeout=12000)
             check(page,"F087","Acessar revisão interna pela biblioteca",review_link)
-        REPORT["status"]="PASS" if len(REPORT["cases"])==70 and all(r["status"]=="PASS" for r in REPORT["cases"]) and all(r["status"]=="PASS" for r in REPORT["functional"]) else "PARTIAL"
+        from scenarios_r04 import run_extra
+        run_extra(check,lambda:page,prepare,fixture,OUT,snap)
+        REPORT["planned_functional_minimum"]=60
+        REPORT["status"]="PASS" if len(REPORT["functional"])>=60 and len(REPORT["cases"])==70 and all(r["status"]=="PASS" for r in REPORT["cases"]) and all(r["status"]=="PASS" for r in REPORT["functional"]) else "PARTIAL"
     finally:
       if fixture is not None:
           REPORT["fixture_requests"]=fixture.events

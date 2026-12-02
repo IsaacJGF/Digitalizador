@@ -24,3 +24,6 @@ Preservados F001–F103; adicionados F104–F128 com referência de componente e
 
 ## Reteste 03 — rastreabilidade de cenários
 Mantidos os 128 identificadores. 22 operações tiveram ação e oráculo refinados para cenário de navegador com fixture local. Não acrescentamos IDs redundantes. Cenários de múltiplas páginas, IA, RLS, integrações e estados não exercitados permanecem pendentes; não inferir cobertura da matriz a partir do número de capturas. Resultados no JSON, capturas individuais e matriz do ZIP.
+
+## Reteste 04
+128 IDs mantidos. Suite ampliada em scenarios_r04.py (45 novos cenários e 22 anteriores), vinculados aos IDs existentes. O pacote distingue PASS, PARTIAL, FAIL, NOT_RUN e NOT_APPLICABLE_ROUTE; traz oráculo específico, evidência visual, resultado de escrita e diferenças sintéticas. D019 e D020 registrados em 04-diagnostico-ui-ux.md. Não confundir cenário parcial com validação integral, nem execução em fixture com integração real.

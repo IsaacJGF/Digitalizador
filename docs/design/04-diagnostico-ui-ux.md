@@ -17,3 +17,10 @@ Base 09caf585634eaaf5857e1d9e77f43db8a20792db; severidade de projeto provisória
 
 ## Comparação antes/depois
 Mesma rota, fixture, viewport (1920×1080, 1440×900, 1366×768, 768×1024, 390×844), zoom 100%, tema, estado e scroll. Capturar dados carregados, vazio, erro seguro, progresso, edição, seleção, filtros, diálogos e prévia conforme aplicável. Usar screenshots reais, preferir PNG, anexar metadados. Comparar alinhamento, densidade, legibilidade, semântica de cores, foco visível, teclado, quantidade de cliques e retenção de contexto. Não há capturas reais neste ambiente; não usar protótipos como antes/depois.
+
+## Ocorrências do Reteste 03 (registradas no Reteste 04)
+| ID | Gravidade | Evidência anterior | Ação futura | PR |
+|---|---|---|---|---|
+| WD01-D019 | Leve | F028, captura da execução 46923230525: plural incorreto no contador; quatro cartões e filtros limpos | Corrigir flexão de questão/questões; não confundir com falha funcional | WD-12 |
+| WD01-D020 | Moderada | 14 capturas baseline 768×1024 (7 módulos × 2 temas): overflow horizontal de 15 px | Investigar reflow e comparar com baseline | WD-19 |
+Ambas preexistentes; nenhuma correção em src neste PR. O Reteste 04 registra a contagem de cartões e o texto exibido separadamente, além de repetir as medições de overflow.

@@ -57,6 +57,8 @@ functions = gate.get("functional", [])
 full_captures = sum(bool(r.get("screenshot")) for r in gate_rows)
 write("03-testes/browser-audit.json",json.dumps({"network_isolation":gate.get("network_isolation"),"prototypes":proto.get("status"),"prototype_cases":len(rows),"fixture":gate.get("status"),"fixture_cases":len(gate_rows),"full_module_captures":full_captures,"functional":functions},ensure_ascii=False,indent=2))
 write("03-testes/acessibilidade.json",json.dumps({"status":"PARTIAL","scope":"protótipos desktop; axe e contraste de tokens não certificam WCAG","cases":[{k:r.get(k) for k in ("variant","theme","screen","accessibility","contrast")} for r in rows if "accessibility" in r],"application":"NOT_RUN"},ensure_ascii=False,indent=2))
+write("03-testes/estados-especificos.json",json.dumps([{"id":r["id"],"states":r.get("states",[]),"final":r.get("screenshot")} for r in functions],ensure_ascii=False,indent=2))
+write("03-testes/defeitos-preexistentes.json",json.dumps({"D019":gate.get("known_text_defect"),"D020":[r for r in gate_rows if r.get("metrics",{}).get("horizontalOverflow")]},ensure_ascii=False,indent=2))
 write("03-testes/testes-funcionais.md", "Cenários com fixture local; não certificam integração real.\n"+json.dumps(functions,ensure_ascii=False,indent=2))
 write("03-testes/testes-visuais.md",f"Protótipos: {len(rows)} casos; {sum(r.get('status')=='PASS' for r in rows)} PASS. Capturas de módulos com fixture: {full_captures}/70. Integração real não testada.\n")
 # Every planned module capture is marked blocked; gate captures are stored separately.
@@ -85,7 +87,7 @@ with (doc/"08-matriz-preservacao-funcional.csv").open(encoding="utf-8",newline="
 extra=["pre_condicao","resultado_observado","metodo_verificacao","status_reteste"]
 target=out/"04-preservacao-funcional/matriz-funcional.csv"
 target.parent.mkdir(parents=True,exist_ok=True)
-exact={"F001","F011","F014","F024","F027","F029","F032","F037","F044","F055","F064","F075","F076","F084","F085","F086","F087"}
+exact={"F001","F011","F013","F014","F016","F023","F024","F025","F026","F027","F028","F029","F032","F033","F034","F035","F037","F038","F039","F043","F044","F048","F051","F052","F055","F058","F064","F075","F076","F079","F084","F085","F086","F087","F113","F118","F127"}
 indexed={r["id"]:r for r in functions}
 with target.open("w",encoding="utf-8",newline="") as f:
     writer=csv.DictWriter(f,fieldnames=fields+[x for x in extra if x not in fields]);writer.writeheader()
@@ -102,13 +104,13 @@ write("04-preservacao-funcional/funcionalidades-preservadas.md","Código de prod
 write("05-auditoria/checklist.md",f"Escopo estático: {'PASS' if allowed else 'FAIL'}\nProtótipos: {proto.get('status')} ({len(rows)}/150)\nFixture: {gate.get('status')} ({full_captures}/70)\nCenários funcionais: {len(functions)}\nMerge: não autorizado\n")
 write("05-auditoria/limitacoes.md","Fixture PostgREST parcial em memória; sem acesso a banco real, IA ou integrações. Apenas a cópia descartável do baseline recebe adaptador de loopback. Contraste de tokens e axe são verificações parciais. Consultar logs para falhas e omissões.\n")
 write("05-auditoria/pendencias.md","Conferir resultados, complementar operações não cobertas, revisar imagens e contraste manualmente, obter aprovação explícita.\n")
-write("05-auditoria/divergencias.md",(doc/"04-diagnostico-ui-ux.md").read_text(encoding="utf-8")+"\n"+(doc/"evidencias/wd01-reteste-02.md").read_text(encoding="utf-8")+"\n"+(doc/"evidencias/wd01-reteste-03.md").read_text(encoding="utf-8"))
+write("05-auditoria/divergencias.md",(doc/"04-diagnostico-ui-ux.md").read_text(encoding="utf-8")+"\n"+(doc/"evidencias/wd01-reteste-02.md").read_text(encoding="utf-8")+"\n"+(doc/"evidencias/wd01-reteste-03.md").read_text(encoding="utf-8")+"\n"+(doc/"evidencias/wd01-reteste-04.md").read_text(encoding="utf-8"))
 write("05-auditoria/criterios-a01-a15.md",(doc/"07-criterios-de-auditoria.md").read_text(encoding="utf-8")+"\nSem pontuação independente atribuída.\n")
 (out/"06-prototipos").mkdir(exist_ok=True)
 shutil.copyfile(doc/"prototipos/index.html",out/"06-prototipos/index.html")
 write("06-prototipos/validacao.md",f"Casos planejados: 150; registrados: {len(rows)}; PASS: {sum(r.get('status')=='PASS' for r in rows)}; FAIL: {sum(r.get('status')=='FAIL' for r in rows)}. Ver prototype-audit.json.\n")
 write("06-prototipos/comparacao.md",(doc/"06-prototipos.md").read_text(encoding="utf-8")+"\nAvaliação estética comparativa humana pendente.\n")
-write("README.md",f"# WD-01 — Reteste 03 (evidências automatizadas parciais)\nBaseline: {base}\nHead: {head}\nNenhum merge autorizado. Capturas da aplicação com fixture local, sem infraestrutura real. Consulte relatórios e distinção de escopo.\n")
+write("README.md",f"# WD-01 — Reteste 04 (evidências automatizadas parciais)\nBaseline: {base}\nHead: {head}\nNenhum merge autorizado. Capturas da aplicação com fixture local, sem infraestrutura real. Consulte relatórios e distinção de escopo.\n")
 files=sorted(p for p in out.rglob("*") if p.is_file())
 manifest={"baseline":base,"head_testado":head,"run_id":os.getenv("GITHUB_RUN_ID"),"status":"PARTIAL","entries":[{"path":p.relative_to(out).as_posix(),"bytes":p.stat().st_size,"sha256":hashlib.sha256(p.read_bytes()).hexdigest(),"purpose":p.relative_to(out).parts[0]} for p in files]}
 write("00-identificacao/manifest.json",json.dumps(manifest,ensure_ascii=False,indent=2))
@@ -116,11 +118,11 @@ dest=Path(os.environ["WD_ZIP"])
 with zipfile.ZipFile(dest,"w",compression=zipfile.ZIP_DEFLATED,compresslevel=6) as z:
     for p in sorted(out.rglob("*")):
         if p.is_file():
-            z.write(p,"digitalizador-wd01-reteste-03/"+p.relative_to(out).as_posix())
+            z.write(p,"digitalizador-wd01-reteste-04/"+p.relative_to(out).as_posix())
 with zipfile.ZipFile(dest) as z:
     assert z.testzip() is None
     for r in manifest["entries"]:
-        data=z.read("digitalizador-wd01-reteste-03/"+r["path"])
+        data=z.read("digitalizador-wd01-reteste-04/"+r["path"])
         assert len(data)==r["bytes"] and hashlib.sha256(data).hexdigest()==r["sha256"]
 print(f"ZIP verified: {dest.name}; {len(manifest['entries'])+1} entries; {dest.stat().st_size} bytes")
 if not allowed:
