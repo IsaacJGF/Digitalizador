@@ -1,9 +1,9 @@
 # Controle cumulativo
-Estado: 1/20 aprovados (5%); 0/20 integrados. WD-01 encerrado documentalmente, PR #283 em rascunho, merge pendente de autorização específica. WD-02 a WD-20 aguardam.
+Estado atual: 2/20 aprovados (10%); 1/20 integrado (5%). WD-01 integrado pelo PR #283; WD-02 aprovado e encerrado documentalmente, PR #284 em rascunho, merge pendente de autorização específica. WD-03 a WD-20 aguardam.
 | PR | Estado |
 |---|---|
-| WD-01 — Auditoria inicial e prototipação | Aprovado e encerrado documentalmente — 97/100; 71/71; Refined Teal; merge não autorizado |
-| WD-02 — Cores, temas e superfícies | Aguardando |
+| WD-01 — Auditoria inicial e prototipação | Aprovado e integrado — 97/100; 71/71; Refined Teal; merge 88e3f913aa3617a73a4f617187f252844d18f5fb |
+| WD-02 — Cores, temas e superfícies | Aprovado e encerrado documentalmente — 98/100; 142/142; 12/12; 40/40; 15/15; merge não autorizado |
 | WD-03 — Tipografia e iconografia | Aguardando |
 | WD-04 — Espaçamentos e composição | Aguardando |
 | WD-05 — Componentes básicos | Aguardando |
@@ -37,3 +37,6 @@ Execução inicial 46960321806: 142/142 cenários, 12/12 contratos, 140 capturas
 
 ## WD-02 — Reteste 02 autorizado
 Reteste 01 (46963575009): 94/100, 142/142 cenários, 12/12 contratos, 14/15 gates. D001 resolvida, D002 pendente de certificação dinâmica, D003 manutenção. D004/D005 registradas e tratadas pontualmente no teste e na transição do ModeButton; D006 para WD-05/WD-19. [Protocolo R02](wd02/04-reteste-02.md). Aguardando execução e auditoria; sem merge ou WD-03.
+
+## Encerramento documental WD-02 — 02/12/2026
+Aprovação expressa: 98/100 (R01 94/100), 142/142 cenários, 12/12 contratos, 40/40 comparativos dinâmicos, 15/15 critérios, execução 46968310642. Matriz 128 IDs e limitações preservadas; D001/D002/D004/D005 resolvidas no escopo, D003 manutenção, D006 WD-05/19. Intercorrência HTTP 400 F001 somente baseline registrada. [Relatório definitivo](wd02/05-relatorio-definitivo.md), [matriz WD-02](wd02/matriz-wd02.csv), [divergências](wd02/06-divergencias-e-limitacoes.md) e [índice](wd02/07-indice-evidencias.md). 2/20 aprovados, 1/20 integrado. Não realizar merge, Reteste 03 ou WD-03 sem autorização específica.

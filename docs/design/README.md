@@ -7,3 +7,6 @@ Documentação e protótipos de preparação. Leia [plano](00-plano-diretor.md),
 
 ## WD-02 — Cores, temas e superfícies
 WD-01 integrado em 88e3f913aa3617a73a4f617187f252844d18f5fb. [Especificação Refined Teal](wd02/01-especificacao.md). Infraestrutura WD-02 isolada e independente do WD-01. Resultados aguardam execução e auditoria; nenhuma aprovação presumida.
+
+## Encerramento documental WD-02 — 02/12/2026
+**98/100, 142/142 cenários, 12/12 contratos, 40/40 comparativos dinâmicos, 15/15 critérios.** Refined Teal mantido. [Relatório definitivo](wd02/05-relatorio-definitivo.md), [matriz comparativa certificada](wd02/matriz-wd02.csv), [divergências e limitações](wd02/06-divergencias-e-limitacoes.md), [índice certificado](wd02/07-indice-evidencias.md). WD-01 integrado, WD-02 aprovado documentalmente, merge pendente de autorização específica, WD-03 não iniciado.
