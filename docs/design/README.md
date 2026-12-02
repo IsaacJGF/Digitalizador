@@ -16,3 +16,6 @@ WD-02 integrado em bf41a9b7b7084cb1fbf9242bdc8e5eee38980874. [Especificação](w
 
 ## Encerramento documental WD-03 — 02/12/2026
 **98/100, 21/21 critérios, 716/716 metadados, 267/267 badges, 40/40 estados, 320/320 checks, 142/142 cenários.** [Relatório definitivo](wd03/04-relatorio-definitivo.md) · [Certificação tipográfica/iconográfica](wd03/05-certificacao-tipografica-iconografica.md) · [Matriz](wd03/matriz-wd03.csv) · [Divergências e limitações](wd03/06-divergencias-e-limitacoes.md) · [Índice certificado](wd03/07-indice-evidencias.md). WD-01/02 integrados; WD-03 aprovado documentalmente; merge pendente; WD-04 não iniciado.
+
+## WD-04 — Espaçamentos e composição
+WD-03 integrado em b1e7618ba61175f1552a5e6169aee049d5a91f51. [Especificação](wd04/01-especificacao.md) · [Inventário](wd04/inventario-composicao.json) · [Contrato](wd04/composition-contract.json) · [Protocolo](wd04/02-protocolo-evidencias.md). Sem merge ou WD-05.

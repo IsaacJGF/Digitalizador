@@ -718,8 +718,8 @@ function Page() {
 
   return (
     <AppLayout>
-      <div className="mx-auto max-w-7xl px-4 py-6">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+      <div className="wd-page-frame max-w-7xl">
+        <div className="wd-region-after flex flex-wrap items-center justify-between gap-2">
           <div>
             <h1
               data-wd-type="page-title"
@@ -738,7 +738,7 @@ function Page() {
           </div>
         </div>
 
-        <div className="mb-3 rounded-xl border bg-card p-3">
+        <div className="wd-region-after rounded-xl border bg-card p-3">
           <div className="flex flex-col gap-2 sm:flex-row">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -795,7 +795,7 @@ function Page() {
             <p className="text-sm text-muted-foreground">Ajuste a pesquisa, limpe os filtros ou digitalize uma nova questão.</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+          <div className="grid grid-cols-1 wd-grid-card sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
             {items.map((it) => {
               const isSel = sel.has(it.id);
               const source = formatQuestionSource(it) || "Fonte não informada";

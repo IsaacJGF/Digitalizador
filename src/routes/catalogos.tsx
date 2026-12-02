@@ -38,8 +38,8 @@ function Page() {
   const [tab, setTab] = useState("estrutura");
   return (
     <AppLayout>
-      <div className="max-w-5xl mx-auto px-4 py-6">
-        <div className="mb-4">
+      <div className="wd-page-frame max-w-5xl">
+        <div className="wd-region-after">
           <h1
             data-wd-type="page-title"
             className="text-xl font-semibold tracking-tight sm:text-2xl"

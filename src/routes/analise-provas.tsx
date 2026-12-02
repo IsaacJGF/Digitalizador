@@ -240,9 +240,9 @@ function Page() {
 
   return (
     <AppLayout>
-      <div className="mx-auto max-w-6xl px-3 py-4 sm:px-4 sm:py-6">
+      <div className="wd-page-frame max-w-6xl">
         {/* Compact header */}
-        <div className="mb-4 flex flex-col gap-3 sm:mb-5 lg:flex-row lg:items-center lg:justify-between">
+        <div className="wd-region-after flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <h1
               data-wd-type="page-title"
@@ -428,10 +428,10 @@ function EmptyState({ text }: { text: string }) {
 function AnalysisSkeleton() {
   return (
     <div className="space-y-4">
-      <div className="grid gap-2 rounded-xl border bg-card p-2 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid wd-grid-compact rounded-xl border bg-card p-2 sm:grid-cols-2 lg:grid-cols-5">
         {Array.from({ length: 5 }).map((_, index) => <SkeletonBlock key={index} className="h-24" />)}
       </div>
-      <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
+      <div className="grid wd-grid-panel lg:grid-cols-[1fr_320px]">
         <SkeletonBlock className="h-72" />
         <SkeletonBlock className="h-72" />
       </div>
@@ -476,7 +476,7 @@ function AnalysisResult({ summary, filters }: { summary: ProvaAnalysisSummary; f
         </TabsList>
 
         <TabsContent value="geral" className="mt-4 space-y-4">
-          <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
+          <div className="grid wd-grid-panel lg:grid-cols-[1fr_320px]">
             <HorizontalBarChart
               title="Conteúdos mais cobrados"
               rows={summary.contentFrequency}
@@ -570,7 +570,7 @@ function SummaryStrip({ summary, period }: { summary: ProvaAnalysisSummary; peri
     },
   ];
   return (
-    <div className="grid gap-2 rounded-xl border bg-card p-2 sm:grid-cols-2 lg:grid-cols-5">
+    <div className="grid wd-grid-compact rounded-xl border bg-card p-2 sm:grid-cols-2 lg:grid-cols-5">
       {cards.map((s) => (
         <div key={s.label} className={`rounded-lg border px-3 py-2 ${metricToneClass(s.tone)}`}>
           <div className="flex items-center gap-1.5 text-meta font-medium uppercase tracking-wide text-muted-foreground">

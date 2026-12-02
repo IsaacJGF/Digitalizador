@@ -383,8 +383,8 @@ function Page() {
 
   return (
     <AppLayout>
-      <div className="max-w-7xl mx-auto px-4 py-6">
-        <div className="flex items-center justify-between mb-4 gap-2 flex-wrap">
+      <div className="wd-page-frame max-w-7xl">
+        <div className="wd-region-after flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
             <Button variant="ghost" size="sm" asChild>
               <Link to="/"><ArrowLeft className="size-4" /> Voltar</Link>

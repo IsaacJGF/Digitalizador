@@ -1,11 +1,11 @@
 # Controle cumulativo
-Estado atual: 3/20 aprovados (15%); 2/20 integrados (10%). WD-01 e WD-02 integrados pelos PRs #283 e #284; WD-03 aprovado e encerrado documentalmente, PR #285 em rascunho, merge pendente de autorização específica. WD-04 a WD-20 aguardam.
+Estado atual: 3/20 aprovados e integrados (15%). WD-01/02/03 integrados pelos PRs #283/#284/#285; WD-04 autorizado, implementação e validação; WD-05 a WD-20 aguardam.
 | PR | Estado |
 |---|---|
 | WD-01 — Auditoria inicial e prototipação | Aprovado e integrado — 97/100; 71/71; Refined Teal; merge 88e3f913aa3617a73a4f617187f252844d18f5fb |
 | WD-02 — Cores, temas e superfícies | Aprovado e integrado — 98/100; 142/142; 12/12; 40/40; 15/15; merge bf41a9b7b7084cb1fbf9242bdc8e5eee38980874 |
-| WD-03 — Tipografia e iconografia | Aprovado e encerrado documentalmente — 98/100; 21/21; 716/716; 267/267; 40/40; 320/320; 142/142; merge não autorizado |
-| WD-04 — Espaçamentos e composição | Aguardando |
+| WD-03 — Tipografia e iconografia | Aprovado e integrado — 98/100; 21/21; 716/716; 267/267; 40/40; 320/320; 142/142; merge b1e7618ba61175f1552a5e6169aee049d5a91f51 |
+| WD-04 — Espaçamentos e composição | Autorizado — implementação e validação |
 | WD-05 — Componentes básicos | Aguardando |
 | WD-06 — Navegação global | Aguardando |
 | WD-07 — Cabeçalhos e toolbars | Aguardando |
@@ -49,3 +49,6 @@ Primeira execução 46974465744: 93/100, 20/21 gates, 142/142 cenários, 12/12 c
 
 ## Encerramento documental WD-03 — 02/12/2026
 Aprovação expressa: 98/100 (inicial 93/100), 21/21 gates, 142/142 cenários, 12/12 contratos, 716/716 metadados, 267/267 badges, 40/40 estados, 320/320 verificações, 70/70 títulos, 4.353/4.353 ícones, 40/40 comparativos dinâmicos. Execução 46978757216. D001/D002 resolvidas; D003 WD-06/WD-19, 56 compressões preexistentes. Matriz 128 IDs e limitações preservadas. [Relatório](wd03/04-relatorio-definitivo.md), [certificação](wd03/05-certificacao-tipografica-iconografica.md), [matriz](wd03/matriz-wd03.csv), [divergências](wd03/06-divergencias-e-limitacoes.md), [índice](wd03/07-indice-evidencias.md). 3/20 aprovados, 2/20 integrados; sem Reteste 02, merge ou WD-04 até autorização específica.
+
+## Início autorizado WD-04
+WD-03 integrado no commit b1e7618ba61175f1552a5e6169aee049d5a91f51 (PR #285, 98/100). 3/20 integrados. WD-04 em validação, [especificação](wd04/01-especificacao.md). Sem aprovação presumida, merge ou WD-05.

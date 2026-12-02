@@ -838,7 +838,7 @@ function ReviewWorkspace() {
 
   return (
     <AppLayout>
-      <div className="mx-auto max-w-[1500px] space-y-4 px-4 py-6">
+      <div className="wd-page-frame max-w-[1500px] space-y-4">
         <header className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -860,7 +860,7 @@ function ReviewWorkspace() {
           </Button>
         </header>
 
-        <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Resumo das revisões">
+        <section className="grid wd-grid-card sm:grid-cols-2 xl:grid-cols-4" aria-label="Resumo das revisões">
           <ReviewStat label="Questões no recorte" value={stats.total} />
           <ReviewStat label="Conferidas por completo" value={stats.completed} />
           <ReviewStat label="Pendentes" value={stats.pending} />
@@ -1027,7 +1027,7 @@ function ReviewWorkspace() {
           </div>
         </section>
 
-        <div className="grid gap-4 xl:grid-cols-[minmax(250px,300px)_minmax(0,1.2fr)_minmax(320px,0.8fr)]">
+        <div className="grid wd-grid-panel xl:grid-cols-[minmax(250px,300px)_minmax(0,1.2fr)_minmax(320px,0.8fr)]">
           <aside className="flex min-h-[360px] flex-col overflow-hidden rounded-xl border bg-card">
             <div className="border-b px-4 py-3">
               <h2 className="font-semibold text-base">Fila</h2>

@@ -176,8 +176,8 @@ function Page() {
 
   return (
     <AppLayout>
-      <div className="max-w-6xl mx-auto px-4 py-6">
-        <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
+      <div className="wd-page-frame max-w-6xl">
+        <div className="wd-region-after flex items-center justify-between flex-wrap gap-2">
           <div className="flex items-center gap-2">
             <Button variant="ghost" size="sm" asChild><Link to="/questoes"><ArrowLeft className="size-4" /> Voltar</Link></Button>
             <h1
@@ -192,7 +192,7 @@ function Page() {
           </Button>
         </div>
 
-        <div className="grid lg:grid-cols-[1fr_360px] gap-4">
+        <div className="grid lg:grid-cols-[1fr_360px] wd-grid-panel">
           <div className="space-y-3">
             <div className="rounded-xl border bg-card p-4">
               <h2 className="font-semibold mb-2 text-base">Questões ({questions.length})</h2>
