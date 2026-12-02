@@ -6,6 +6,7 @@ import zipfile
 from xml.etree import ElementTree
 from playwright.sync_api import expect
 from fixture import IDS, GROUP
+import uuid
 
 TEXTS=[
     "WD01 SINTÉTICA — Um móvel percorre 20 m em 5 s.",
@@ -42,8 +43,32 @@ def run_extra(check, get_page, prepare, fixture, out, snap):
         return d
     def draft(page):
         return page.evaluate("()=>JSON.parse(sessionStorage.getItem('digitalizador.draft'))")
-    def draft_set(page,field,value,index=0):
-        assert draft(page)["questoes"][index].get(field)==value
+    def save_draft(page, expected, label):
+        before=rows("questions")
+        page.get_by_role("button",name=re.compile(r"^Salvar \d+ item")).click()
+        d=page.get_by_role("alertdialog")
+        expect(d).to_be_visible()
+        snap(page,label+"-antes-salvar")
+        d.get_by_role("button",name="Salvar mesmo assim").click()
+        expect(page.get_by_role("heading",name="Questões salvas",exact=True)).to_be_visible()
+        eventually(page,lambda:len(rows("questions"))==len(before)+1)
+        after=rows("questions")
+        assert all(next(x for x in after if x["id"]==original["id"])==original for original in before)
+        new=[x for x in after if x["id"] not in {r["id"] for r in before}]
+        assert len(new)==1
+        for key,value in expected.items():
+            assert new[0].get(key)==value, f"{key}: expected {value!r}, observed {new[0].get(key)!r}"
+        assert draft(page) is None
+        assert not any(e["status"]>=400 for e in fixture.events if e["case_id"]==fixture.case_id and e["resource"]=="questions" and e["method"]=="POST")
+        return new[0]
+    def preview(page, text, selector=None):
+        page.get_by_role("button",name="Pré-visualizar",exact=True).click()
+        d=page.get_by_role("dialog")
+        target=d.locator(selector).filter(has_text=text) if selector else d.get_by_text(text,exact=True)
+        expect(target.first).to_be_visible()
+        snap(page,"preview")
+        page.keyboard.press("Escape")
+        expect(d).not_to_be_visible()
     def field(page,label):
         return page.get_by_text(label,exact=True).locator("xpath=..").locator("input,textarea").first
     def confirm(page,locator,accept=True):
@@ -102,40 +127,64 @@ def run_extra(check, get_page, prepare, fixture, out, snap):
         prepare(page,"/revisar")
         e=page.get_by_placeholder("Enunciado",exact=True)
         e.fill(NEW);expect(e).to_have_value(NEW)
-        draft_set(page,"enunciado",NEW)
-    run("F016","Editar enunciado e conferir rascunho",draft_statement)
+        preview(page,NEW)
+        expect(e).to_have_value(NEW)
+        save_draft(page,{"enunciado":NEW},"enunciado")
+    run("F016","Editar enunciado, verificar prévia e registro salvo",draft_statement)
     def draft_alt(page):
         prepare(page,"/revisar")
-        e=page.get_by_placeholder("Texto da alternativa A")
-        e.fill("Alternativa WD04");expect(e).to_have_value("Alternativa WD04")
-        assert draft(page)["questoes"][0]["alternativas"][0]["texto"]=="Alternativa WD04"
-        count=len(draft(page)["questoes"][0]["alternativas"])
-        page.get_by_role("button",name="Adicionar",exact=True).click()
-        assert len(draft(page)["questoes"][0]["alternativas"])==count+1
-    run("F018","Editar e adicionar alternativa (remoção pendente)",draft_alt)
+        e=page.get_by_placeholder("Texto da alternativa A",exact=True)
+        expect(e).to_have_count(0)
+        add=page.get_by_role("button",name="Adicionar",exact=True)
+        add.click()
+        e.fill("Alternativa A WD05");expect(e).to_have_value("Alternativa A WD05")
+        add.click()
+        b=page.get_by_placeholder("Texto da alternativa B",exact=True)
+        b.fill("Alternativa B WD05");expect(b).to_have_value("Alternativa B WD05")
+        # The alternative row has a direct unlabeled trash button, distinct from the toolbar.
+        row=b.locator("xpath=ancestor::div[contains(@class,'items-start') and contains(@class,'rounded-md')][1]")
+        row.locator(":scope > button").click()
+        expect(b).to_have_count(0)
+        expect(e).to_have_value("Alternativa A WD05")
+        page.get_by_placeholder("Enunciado",exact=True).fill(NEW)
+        preview(page,"Alternativa A WD05")
+        saved=save_draft(page,{"enunciado":NEW},"alternativa")
+        assert len(saved["alternativas"])==1 and saved["alternativas"][0]["letra"]=="A" and saved["alternativas"][0]["texto"]=="Alternativa A WD05"
+    run("F018","Criar A e B, editar, remover B, verificar prévia e persistência de A",draft_alt)
     def draft_year(page):
         prepare(page,"/revisar")
-        page.get_by_placeholder("2023",exact=True).fill("2026")
-        draft_set(page,"ano","2026")
-    run("F021","Alterar ano (prova/instituição pendentes)",draft_year)
+        e=page.get_by_placeholder("2023",exact=True)
+        e.fill("2026");expect(e).to_have_value("2026")
+        page.get_by_placeholder("Enunciado",exact=True).fill(NEW)
+        page.get_by_role("button",name="Adicionar item").click()
+        expect(e).to_have_value("2026")
+        page.get_by_role("button",name="Item 1",exact=True).click()
+        expect(e).to_have_value("2026")
+        page.get_by_role("button",name="Item 2",exact=True).click()
+        confirm(page,page.get_by_role("button",name="Excluir item",exact=True))
+        save_draft(page,{"enunciado":NEW,"ano":"2026"},"ano")
+    run("F021","Alterar ano, verificar compartilhamento e registro salvo (prova/instituição pendentes)",draft_year)
     def draft_answer(page):
         prepare(page,"/revisar")
-        page.get_by_placeholder("Ex.: A",exact=True).fill("B")
-        page.get_by_placeholder("Observações, resolução ou comentário").fill(NOTE)
-        draft_set(page,"resposta","B");draft_set(page,"observacoes",NOTE)
-    run("F023","Editar resposta e observações; conferir persistência",draft_answer)
+        a=page.get_by_placeholder("Ex.: A",exact=True)
+        n=page.get_by_placeholder("Observações, resolução ou comentário")
+        a.fill("B");n.fill(NOTE)
+        expect(a).to_have_value("B");expect(n).to_have_value(NOTE)
+        page.get_by_placeholder("Enunciado",exact=True).fill(NEW)
+        save_draft(page,{"enunciado":NEW,"resposta":"B","observacoes":NOTE},"gabarito-observacao")
+    run("F023","Editar resposta e observações; conferir valores salvos",draft_answer)
     def save_manual(page):
         prepare(page,"/revisar")
         page.get_by_placeholder("Enunciado",exact=True).fill(NEW)
-        page.get_by_role("button",name="Salvar 1 item",exact=True).click()
-        d=page.get_by_role("alertdialog")
-        expect(d).to_be_visible()
-        snap(page,"classificacao-incompleta")
-        d.get_by_role("button",name="Salvar mesmo assim").click()
-        expect(page.get_by_role("heading",name="Questões salvas",exact=True)).to_be_visible()
-        eventually(page,lambda:len(rows("questions"))==5 and sum(x["enunciado"]==NEW for x in rows("questions"))==1)
+        page.get_by_placeholder("Ex.: A",exact=True).fill("B")
+        page.get_by_role("button",name="Adicionar",exact=True).click()
+        page.get_by_placeholder("Texto da alternativa A",exact=True).fill("Distrator WD05")
+        page.get_by_role("button",name="Adicionar",exact=True).click()
+        page.get_by_placeholder("Texto da alternativa B",exact=True).fill("Resposta WD05")
+        saved=save_draft(page,{"enunciado":NEW,"resposta":"B","tipo":"multipla_escolha"},"classificacao-incompleta")
         expect(page.get_by_text(NEW,exact=True)).to_be_visible()
-        assert all(any(x["id"]==qid for x in rows("questions")) for qid in IDS)
+        assert [(a["letra"],a["texto"]) for a in saved["alternativas"]]==[("A","Distrator WD05"),("B","Resposta WD05")]
+        assert saved["id"] not in IDS
     run("F025","Salvar questão manual e conferir registro novo",save_manual)
     def cancel_draft(page):
         prepare(page,"/revisar")
@@ -155,11 +204,19 @@ def run_extra(check, get_page, prepare, fixture, out, snap):
     run("F033","Editar questão salva e conferir ID original",edit_question)
     def duplicate(page):
         prepare(page,"/questoes")
+        before=rows("questions")
+        source=next(q for q in before if q["id"]==IDS[3])
         c=card(page);c.hover();c.get_by_title("Duplicar",exact=True).click()
         eventually(page,lambda:len(rows("questions"))==5)
-        copies=[x for x in rows("questions") if x["enunciado"]==TEXTS[3]]
+        after=rows("questions")
+        copies=[x for x in after if x["enunciado"]==TEXTS[3]]
         assert len(copies)==2 and len({x["id"] for x in copies})==2
-        assert {x["id"] for x in copies}.intersection(IDS)=={IDS[3]}
+        assert all(next(x for x in after if x["id"]==original["id"])==original for original in before)
+        copied=next(x for x in copies if x["id"] not in IDS)
+        assert copied["numero"]==source["numero"]+" cópia"
+        for key in ("enunciado","alternativas","resposta","tipo","fonte","ano","prova","instituicao","area_geral","conteudo_principal","subconteudo_principal","observacoes","tags_livres","conteudos_relacionados"):
+            assert copied.get(key)==source.get(key),key
+        assert not any(e["status"]>=400 for e in fixture.events if e["case_id"]==fixture.case_id and e["resource"]=="questions" and e["method"]=="POST")
         expect(page.get_by_text(TEXTS[3],exact=True)).to_have_count(2)
     run("F034","Duplicar questão e conferir novo ID",duplicate)
     def delete(page):
@@ -335,13 +392,30 @@ def run_extra(check, get_page, prepare, fixture, out, snap):
         prepare(page,"/documento")
         page.get_by_role("checkbox",name=re.compile("Modelo PAS")).check()
         expect(page.get_by_text("fora do PAS",exact=True)).to_have_count(2)
-        downloads=[]
+        downloads=[]; warnings=[]; requests=[]
         page.on("download",lambda d:downloads.append(d))
+        page.on("console",lambda m:warnings.append(m.text) if m.type=="warning" else None)
+        page.on("request",lambda r:requests.append({"method":r.method,"url":r.url}))
+        page.evaluate("""()=>{window.wd05Notices=[];const obs=new MutationObserver(()=>{for(const el of document.querySelectorAll('[data-sonner-toast]')){if(!window.wd05Notices.includes(el.innerText))window.wd05Notices.push(el.innerText)}});obs.observe(document.body,{subtree:true,childList:true,characterData:true});}""")
         page.get_by_role("button",name=re.compile("^Gerar")).first.click()
-        expect(page.get_by_text(re.compile("Modelo PAS é exclusivo para questões PAS"))).to_be_visible()
+        page.wait_for_timeout(3000)
+        notices=page.evaluate("()=>window.wd05Notices")
+        rejected=[m for m in warnings if "Questões incompatíveis com Modelo PAS" in m]
+        attempts=[r for r in requests if r["method"]=="POST" and r["url"].startswith("http://127.0.0.1:4173/")]
+        evidence={"warnings":warnings,"toasts":notices,"blocked_downloads":len(downloads),"app_post_requests":attempts,
+            "toast_observed":any("Modelo PAS é exclusivo para questões PAS" in x for x in notices),"observation_ms":3000}
         snap(page,"documento-pas-incompativel")
-        assert not downloads
-    run("F123","Impedir exportação PAS com questões ENEM",invalid_pas)
+        path=out/"03-testes"/"pas-blocking.json"
+        path.write_text(json.dumps(evidence,ensure_ascii=False,indent=2),encoding="utf-8")
+        assert rejected,"Expected original incompatibility branch console warning"
+        assert not downloads and not attempts,"Unexpected download or generation request"
+        # Positive control in the same browser: compatible model must actually download.
+        page.get_by_role("checkbox",name=re.compile("Modelo ENEM")).check()
+        download_doc(page,"pas-bloqueio-controle-enem",[TEXTS[0],TEXTS[1]])
+        evidence["positive_control"]="ENEM download and XML PASS"
+        path.write_text(json.dumps(evidence,ensure_ascii=False,indent=2),encoding="utf-8")
+        # Missing toast is reported, not silently interpreted as a pass for notification UX.
+    run("F123","Bloquear PAS incompatível, observar aviso e ausência de geração; controle ENEM positivo",invalid_pas)
     def remove_doc(page):
         prepare(page,"/documento")
         c=page.get_by_text(TEXTS[1],exact=True)
@@ -370,8 +444,10 @@ def run_extra(check, get_page, prepare, fixture, out, snap):
         wrapper=e.locator("xpath=ancestor::div[.//button[@title='Negrito']][1]")
         wrapper.get_by_title(tool,exact=True).click()
         expect(e).to_have_value(expected)
-        draft_set(page,"enunciado",expected)
+        preview(page,"WD04","strong" if tool=="Negrito" else "sup")
+        expect(e).to_have_value(expected)
         snap(page,"editor-formatacao")
+        save_draft(page,{"enunciado":expected},"formatacao")
     run("F091","Aplicar negrito (demais estilos pendentes)",lambda p:format_text(p,"Negrito","**WD04**"))
     run("F092","Aplicar sobrescrito (subscrito pendente)",lambda p:format_text(p,"Sobrescrito","<sup>WD04</sup>"))
     def table_dialog(page):
@@ -422,3 +498,82 @@ def run_extra(check, get_page, prepare, fixture, out, snap):
                 if name=="questoes":assert TEXTS[0] in "".join(ElementTree.fromstring(z.read("word/document.xml")).itertext())
         assert sum(d.suggested_filename.endswith("-gabarito.docx") for d in downloads)==1
     run("F125","Gerar dois DOCX: questões e gabarito separado",separate_answers)
+
+    def seed_many(page):
+        # Expand only this isolated case's initial dataset; no production traffic.
+        with fixture.lock:
+            source=fixture.db["questions"][3]
+            if fixture.case_id=="F110":
+                for q in fixture.db["questions"]:q["area_geral"]="Óptica"
+            for i in range(16):
+                q=json.loads(json.dumps(source))
+                q.update(id=str(uuid.uuid5(uuid.NAMESPACE_DNS,"wd05-page-"+str(i))),numero=str(200+i),
+                    enunciado=f"WD05 PAGINAÇÃO {i:02d}",grupo_id=None,area_geral="Óptica",
+                    created_at=f"2025-01-{i+2:02d}T00:00:00Z")
+                fixture.db["questions"].append(q)
+        prepare(page,"/questoes")
+        expect(page.get_by_text("Página 1 de 2",exact=True)).to_be_visible()
+    def pagination(page):
+        seed_many(page)
+        cards=page.locator("div.group.relative").filter(has=page.get_by_role("button",name="Detalhes",exact=True))
+        expect(cards).to_have_count(18)
+        first=set(cards.all_text_contents())
+        page.get_by_role("button",name="Próxima página",exact=True).click()
+        expect(page.get_by_text("Página 2 de 2",exact=True)).to_be_visible()
+        expect(cards).to_have_count(2)
+        assert not first.intersection(cards.all_text_contents())
+        expect(page.get_by_role("button",name="Próxima página",exact=True)).to_be_disabled()
+        snap(page,"pagina-final")
+        page.get_by_role("button",name="Página anterior",exact=True).click()
+        expect(cards).to_have_count(18)
+        assert set(cards.all_text_contents())==first
+    run("F031","Paginar 20 questões: 18 e 2, sem repetição, retorno ao início",pagination)
+    def select_across_pages(page):
+        seed_many(page)
+        page.get_by_role("button",name="Limpar",exact=True).click()
+        page.get_by_role("button",name="Filtro avançado").click()
+        page.locator("#filtro-area").click()
+        page.get_by_role("option",name="Óptica",exact=True).click()
+        page.get_by_role("button",name="Aplicar filtros").click()
+        expect(page.get_by_role("button",name=re.compile(r"Selecionar todas as 20 questões"))).to_be_enabled()
+        page.get_by_role("button",name=re.compile(r"Selecionar todas as 20 questões")).click()
+        expected={x["id"] for x in rows("questions")}
+        page.wait_for_function("(ids)=>{const got=JSON.parse(localStorage.getItem('digitalizador.selecionadas')||'[]');return got.length===ids.length&&ids.every(x=>got.includes(x))}",arg=list(expected))
+        snap(page,"selecao-multiplas-paginas")
+        page.get_by_role("button",name="Próxima página",exact=True).click()
+        expect(page.get_by_text("Página 2 de 2",exact=True)).to_be_visible()
+        boxes=page.locator("div.group.relative").filter(has=page.get_by_role("button",name="Detalhes",exact=True)).get_by_role("checkbox")
+        expect(boxes).to_have_count(2)
+        for box in boxes.all():expect(box).to_have_attribute("aria-checked","true")
+    run("F110","Selecionar todos os 20 resultados filtrados em duas páginas",select_across_pages)
+    def manual_hierarchy(page):
+        prepare(page,"/revisar")
+        def choose(label,value):
+            trigger=page.get_by_text(label,exact=True).locator("xpath=..").get_by_role("combobox")
+            trigger.click()
+            page.get_by_role("option",name=value,exact=True).click()
+        choose("Área geral *","Mecânica")
+        choose("Conteúdo principal *","Cinemática")
+        choose("Subconteúdo principal *","Movimento uniforme")
+        page.get_by_placeholder("Enunciado",exact=True).fill(NEW)
+        btn=page.get_by_role("button",name="Salvar 1 item",exact=True)
+        btn.click()
+        expect(page.get_by_role("heading",name="Questões salvas",exact=True)).to_be_visible()
+        eventually(page,lambda:len(rows("questions"))==5)
+        saved=next(q for q in rows("questions") if q["id"] not in IDS)
+        assert (saved["area_geral"],saved["conteudo_principal"],saved["subconteudo_principal"])==("Mecânica","Cinemática","Movimento uniforme")
+    run("F019","Classificar área, conteúdo e subconteúdo e salvar com classificação completa",manual_hierarchy)
+    def dock_cancel(page):
+        prepare(page,"/revisar")
+        page.get_by_placeholder("Enunciado",exact=True).fill(NEW)
+        btn=page.locator("[data-review-save-dock=true]")
+        expect(btn).to_have_text("Salvar 1 item")
+        btn.click()
+        d=page.get_by_role("alertdialog")
+        expect(d).to_be_visible()
+        d.get_by_role("button",name="Voltar e completar").click()
+        expect(page.get_by_placeholder("Enunciado",exact=True)).to_have_value(NEW)
+        assert len(rows("questions"))==4
+        saved=save_draft(page,{"enunciado":NEW},"dock-salvar")
+        assert saved["id"] not in IDS
+    run("F088","Dock de salvamento: cancelar alerta, manter rascunho e salvar",dock_cancel)

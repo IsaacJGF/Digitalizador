@@ -1,4 +1,4 @@
-"""WD-01 Reteste 04: Playwright screenshots, checks and loopback fixture UI."""
+"""WD-01 Reteste 05: Playwright screenshots, checks and loopback fixture UI."""
 import csv
 import json
 import os
@@ -136,6 +136,8 @@ def run_fixture(browser):
                 page=test_ctx.new_page()
                 page.set_default_timeout(10000)
                 page.on("pageerror",lambda e:r["errors"].append(str(e)))
+                r["console_diagnostics"]=[]
+                page.on("console",lambda m:r["console_diagnostics"].append({"type":m.type,"text":m.text[:3000]}) if m.type in ("error","warning") else None)
                 try:
                     fn()
                     if not r["errors"]:
@@ -150,6 +152,8 @@ def run_fixture(browser):
         after=fixture.snapshot()
         r["fixture_changes"]={table:{"before":before[table],"after":after[table]} for table in before if before[table]!=after[table]}
         r["fixture_requests"]=[e for e in fixture.events[event_start:] if e["method"] in ("POST","PATCH","DELETE")]
+        r["fixture_errors"]=[e for e in fixture.events[event_start:] if e["status"]>=400]
+        r["fixture_seed_note"]="20 synthetic records prepared within this case; changes include test setup, not solely UI writes" if identifier in ("F031","F110") else "standard four-record fixture"
         REPORT["functional"].append(r);current_case=None;save()
     def prepare(page,route):
         page.goto(url+("/" if route=="/revisar" else route),wait_until="domcontentloaded",timeout=15000)
@@ -178,8 +182,13 @@ def run_fixture(browser):
           assert response.headers["Content-Range"]=="0-3/4"
       with urllib.request.urlopen("http://127.0.0.1:4174/rest/v1/questions?enunciado=ilike.%25espelho%25",timeout=5) as response:
           assert len(json.load(response))==1
-      REPORT["fixture_preflight"]="PASS"
+      from fixture_contract_r05 import verify_contract
+      contract=verify_contract(fixture)
+      REPORT["fixture_contract"]=contract
+      (LOGS/"fixture-contract-r05.json").write_text(json.dumps(contract,ensure_ascii=False,indent=2),encoding="utf-8")
+      REPORT["fixture_preflight"]="PASS" if contract["status"]=="PASS" else "FAIL"
       save()
+      if contract["status"]!="PASS":raise RuntimeError("Local fixture HTTP contract failed; UI tests blocked.")
       with (LOGS/"app-dev-baseline.txt").open("w") as log:
         server=subprocess.Popen(["bun","run","dev","--host","127.0.0.1","--port","4173","--strictPort"],cwd=cwd,env=env,stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
         for _ in range(90):
@@ -404,11 +413,13 @@ def run_fixture(browser):
             check(page,"F087","Acessar revisão interna pela biblioteca",review_link)
         from scenarios_r04 import run_extra
         run_extra(check,lambda:page,prepare,fixture,OUT,snap)
-        REPORT["planned_functional_minimum"]=60
-        REPORT["status"]="PASS" if len(REPORT["functional"])>=60 and len(REPORT["cases"])==70 and all(r["status"]=="PASS" for r in REPORT["cases"]) and all(r["status"]=="PASS" for r in REPORT["functional"]) else "PARTIAL"
+        REPORT["planned_functional_minimum"]=71
+        REPORT["status"]="PASS" if len(REPORT["functional"])==71 and len({r["id"] for r in REPORT["functional"]})==71 and len(REPORT["cases"])==70 and all(r["status"]=="PASS" for r in REPORT["cases"]) and all(r["status"]=="PASS" for r in REPORT["functional"]) else "PARTIAL"
     finally:
       if fixture is not None:
           REPORT["fixture_requests"]=fixture.events
+          REPORT["fixture_last_case_counts"]={k:len(v) for k,v in fixture.db.items()}
+          fixture.reset("final-cleanup")
           REPORT["fixture_final_counts"]={k:len(v) for k,v in fixture.db.items()}
           fixture.close()
       if server and server.poll() is None:

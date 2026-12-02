@@ -1,4 +1,4 @@
-name: WD-01 - Reteste 04 isolado
+name: WD-01 - Reteste 05 isolado
 on:
   push:
     branches: [codex/wd-01-auditoria-baseline]
@@ -29,7 +29,7 @@ jobs:
           echo "WD_OUT=$RUNNER_TEMP/wd01-evidence" >> "$GITHUB_ENV"
           echo "WD_CHECKOUTS=$RUNNER_TEMP/wd01-checkouts" >> "$GITHUB_ENV"
           echo "WD_BROWSER=$RUNNER_TEMP/wd01-browser" >> "$GITHUB_ENV"
-          echo "WD_ZIP=$RUNNER_TEMP/digitalizador-wd01-reteste-04.zip" >> "$GITHUB_ENV"
+          echo "WD_ZIP=$RUNNER_TEMP/digitalizador-wd01-reteste-05.zip" >> "$GITHUB_ENV"
           mkdir -p "$RUNNER_TEMP/wd01-evidence/03-testes" "$RUNNER_TEMP/wd01-browser"
       - uses: actions/setup-node@v4
         with:
@@ -65,7 +65,7 @@ jobs:
       - name: Validar prototipos e contrastes
         if: always()
         run: |
-          python3 -m py_compile docs/design/validacao/browser.py docs/design/validacao/fixture.py docs/design/validacao/scenarios_r04.py
+          python3 -m py_compile docs/design/validacao/browser.py docs/design/validacao/fixture.py docs/design/validacao/scenarios_r04.py docs/design/validacao/fixture_contract_r05.py
           "$WD_BROWSER/venv/bin/python" docs/design/validacao/browser.py prototypes
       - name: Capturar baseline com fixture local em namespace isolado
         if: always()
@@ -88,7 +88,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: digitalizador-wd01-reteste-04
-          path: ${{ runner.temp }}/digitalizador-wd01-reteste-04.zip
+          name: digitalizador-wd01-reteste-05
+          path: ${{ runner.temp }}/digitalizador-wd01-reteste-05.zip
           if-no-files-found: error
           retention-days: 14

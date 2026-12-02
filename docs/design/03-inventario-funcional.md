@@ -27,3 +27,6 @@ Mantidos os 128 identificadores. 22 operações tiveram ação e oráculo refina
 
 ## Reteste 04
 128 IDs mantidos. Suite ampliada em scenarios_r04.py (45 novos cenários e 22 anteriores), vinculados aos IDs existentes. O pacote distingue PASS, PARTIAL, FAIL, NOT_RUN e NOT_APPLICABLE_ROUTE; traz oráculo específico, evidência visual, resultado de escrita e diferenças sintéticas. D019 e D020 registrados em 04-diagnostico-ui-ux.md. Não confundir cenário parcial com validação integral, nem execução em fixture com integração real.
+
+## Reteste 05
+128 IDs preservados, 13 oráculos atualizados. Reexecutar os 67 casos R04, adicionar F019/F031/F088/F110 (71 cenários UI), seis verificações HTTP separadas. F123 distingue aviso visível de bloqueio efetivo, não presume conformidade do toast ausente. F031/F110 usam fixture ampliada somente no caso correspondente; alterações de preparação não equivalem a escritas da UI. As integrações externas, IA e operações não exercitadas permanecem fora da certificação.

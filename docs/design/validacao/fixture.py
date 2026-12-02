@@ -1,6 +1,8 @@
 """Disposable, in-memory, loopback-only PostgREST subset. Never use production."""
 import json
 import re
+import csv
+import io
 import threading
 import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -76,7 +78,7 @@ def predicate(row, col, expression):
 
 def matches(row, params):
     for col, vals in params.items():
-        if col in {"select","order","limit","offset","on_conflict"}: continue
+        if col in {"select","order","limit","offset","on_conflict","columns"}: continue
         for val in vals:
             if col=="or":
                 clauses=val.strip("()").split(",")
@@ -116,11 +118,11 @@ class Fixture:
             def handle_request(self):
                 u=urlsplit(self.path)
                 table=u.path.removeprefix("/rest/v1/")
-                event={"method":self.command,"resource":table,"status":500,"case_id":owner.case_id}
+                event={"method":self.command,"resource":table,"status":500,"case_id":owner.case_id,"query":parse_qs(u.query)}
                 with owner.lock:
                     try:
                         if not u.path.startswith("/rest/v1/"):
-                            event["status"]=404; self.send(404,{"message":"fixture: unsupported endpoint"}); return
+                            event["status"]=404; event["response_error"]={"message":"fixture: unsupported endpoint"}; self.send(404,event["response_error"]); return
                         if table=="rpc/count_catalog_usage" and self.command=="POST":
                             payload=json.loads(self.rfile.read(int(self.headers.get("Content-Length","0"))))
                             columns={"area":"area_geral","conteudo":"conteudo_principal","subconteudo":"subconteudo_principal","relacionado":"conteudos_relacionados","tag":"tags_livres","prova":"prova","instituicao":"instituicao"}
@@ -131,19 +133,43 @@ class Fixture:
                         if table=="question_review_queue": data=queue(owner.db)
                         elif table in owner.db: data=owner.db[table]
                         else:
-                            event["status"]=404; self.send(404,{"message":"fixture: unsupported table"}); return
+                            event["status"]=404; event["response_error"]={"message":"fixture: unsupported table"}; self.send(404,event["response_error"]); return
                         p=parse_qs(u.query)
+                        if "columns" in p and self.command!="POST":
+                            raise ValueError("columns is only supported for insertion")
                         selected=[r for r in data if matches(r,p)]
                         if self.command in ("POST","PATCH","DELETE"):
                             if table=="question_review_queue": raise ValueError("read-only derived view")
                             if self.command=="POST":
                                 payload=json.loads(self.rfile.read(int(self.headers.get("Content-Length","0"))))
+                                incoming=payload if isinstance(payload,list) else [payload]
+                                event["payload"]=payload
+                                if not incoming or not all(isinstance(row,dict) for row in incoming):
+                                    raise ValueError("expected a nonempty object or array of objects")
+                                if "columns" in p:
+                                    if len(p["columns"])!=1:raise ValueError("expected a single columns parameter")
+                                    declared=next(csv.reader(io.StringIO(p["columns"][0])))
+                                    if not declared or any(not re.fullmatch(r"[a-z_][a-z0-9_]*",x) for x in declared):
+                                        raise ValueError("invalid columns parameter")
+                                    if len(set(declared))!=len(declared):raise ValueError("duplicate columns")
+                                    if set(declared)!=set().union(*(set(row) for row in incoming)):
+                                        raise ValueError("columns does not match payload keys")
                                 selected=[]
-                                for row in (payload if isinstance(payload,list) else [payload]):
+                                occupied={row.get("id") for row in data if row.get("id")}
+                                for row in incoming:
+                                    if table=="questions" and not isinstance(row.get("enunciado"),str):
+                                        raise ValueError("questions require a string enunciado")
                                     row={"id":str(uuid.uuid4()),"created_at":STAMP,"updated_at":STAMP,**row}
-                                    data.append(row);selected.append(row)
+                                    if not row["id"] or row["id"] in occupied:
+                                        raise ValueError("duplicate or empty fixture id")
+                                    occupied.add(row["id"])
+                                    selected.append(row)
+                                data.extend(selected)
+                                event["inserted_ids"]=[row["id"] for row in selected]
                             elif self.command=="PATCH":
                                 payload=json.loads(self.rfile.read(int(self.headers.get("Content-Length","0"))))
+                                event["payload"]=payload
+                                if not isinstance(payload,dict):raise ValueError("PATCH requires object")
                                 for row in selected: row.update(payload)
                             else:
                                 for row in selected: data.remove(row)
@@ -165,13 +191,14 @@ class Fixture:
                             selected=[{k:r.get(k) for k in columns.split(",")} for r in selected]
                         if "vnd.pgrst.object" in self.headers.get("Accept",""):
                             if len(selected)!=1:
-                                event["status"]=406;self.send(406,{"message":"fixture: expected one row"});return
+                                event["status"]=406;event["response_error"]={"message":"fixture: expected one row"};self.send(406,event["response_error"]);return
                             result=selected[0]
                         else: result=selected
                         event["status"]=200;self.send(200,result,count,offset)
                     except Exception as exc:
                         event["status"]=400
-                        self.send(400,{"message":"fixture: "+str(exc)})
+                        event["response_error"]={"message":"fixture: "+str(exc)}
+                        self.send(400,event["response_error"])
                     finally: owner.events.append(event)
         self.server=ThreadingHTTPServer(("127.0.0.1",4174),Handler)
         threading.Thread(target=self.server.serve_forever,daemon=True).start()

@@ -24,3 +24,12 @@ Mesma rota, fixture, viewport (1920×1080, 1440×900, 1366×768, 768×1024, 390�
 | WD01-D019 | Leve | F028, captura da execução 46923230525: plural incorreto no contador; quatro cartões e filtros limpos | Corrigir flexão de questão/questões; não confundir com falha funcional | WD-12 |
 | WD01-D020 | Moderada | 14 capturas baseline 768×1024 (7 módulos × 2 temas): overflow horizontal de 15 px | Investigar reflow e comparar com baseline | WD-19 |
 Ambas preexistentes; nenhuma correção em src neste PR. O Reteste 04 registra a contagem de cartões e o texto exibido separadamente, além de repetir as medições de overflow.
+
+## Reteste 04 — divergências da infraestrutura (registro R05)
+| ID | Gravidade | Evidência | Ação |
+|---|---|---|---|
+| WD01-D021 | Moderada | F016/F021/F023/F091/F092: sessionStorage não acompanha edição React | Conferir UI/prévia e persistência real na fixture, sem exigir autosave inexistente |
+| WD01-D022 | Leve | F018: rascunho inicia sem alternativas | Criar alternativas antes de editar e verificar remoção |
+| WD01-D023 | Grave | F025/F034: 54 respostas HTTP 400 em inserções; nenhuma persistida | Validar contrato columns de POST em lote, rejeição atômica e integridade de originais; registrar payload e corpo do erro |
+| WD01-D024 | Moderada | F123: marcadores exibidos, aviso não capturado, ausência de download inconclusiva | Observar ramo de bloqueio, toast, requisições e downloads; controle ENEM positivo |
+A origem de D023 deve ser confirmada pelos testes de contrato e pelo navegador. Nenhuma correção em código de produção. D019 e D020 continuam programadas para WD-12 e WD-19. Não registrar resolução antes da auditoria independente.

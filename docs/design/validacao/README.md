@@ -10,3 +10,6 @@ A verificação de isolamento passa a consultar socket.if_nameindex, ip -j link 
 
 ## Reteste 04
 Ampliação de 22 para 67 cenários em scenarios_r04.py e browser.py, casos independentes, estado da fixture reinicializado por caso, mudanças observáveis por tabela e evidências de escrita. Capturas específicas em 02-evidencias-visuais/estados-especificos. F028 verifica cartões e filtros, mantém defeito D019 registrado; D020 permanece no diagnóstico. Geração de DOCX e inspeção de XML em cenários selecionados. O workflow repete 150 protótipos, 70 capturas básicas e testes técnicos; gera digitalizador-wd01-reteste-04.zip. Cobertura parcial não equivale à validação de todas as 128 operações.
+
+## Reteste 05
+Correções D021–D024: estado React conferido por campos, prévia e gravação; alternativas criadas antes de edição; POST columns validado em lote e rejeitado atomicamente quando inválido; bloqueio PAS com controle positivo ENEM. Seis testes HTTP antes da aplicação, somente após prova de isolamento. Payloads sintéticos e respostas de erro são registrados; nenhuma credencial é capturada. 71 cenários UI previstos, 150 protótipos e 70 capturas básicas. O manifesto registra a execução, não certifica o produto. Artefato digitalizador-wd01-reteste-05.zip.

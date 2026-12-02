@@ -88,7 +88,10 @@ extra=["pre_condicao","resultado_observado","metodo_verificacao","status_reteste
 target=out/"04-preservacao-funcional/matriz-funcional.csv"
 target.parent.mkdir(parents=True,exist_ok=True)
 exact={"F001","F011","F013","F014","F016","F023","F024","F025","F026","F027","F028","F029","F032","F033","F034","F035","F037","F038","F039","F043","F044","F048","F051","F052","F055","F058","F064","F075","F076","F079","F084","F085","F086","F087","F113","F118","F127"}
+exact.update({"F018","F019","F031","F088","F110"})
 indexed={r["id"]:r for r in functions}
+write("03-testes/fixture-errors.json",json.dumps([e for e in gate.get("fixture_requests",[]) if e["status"]>=400],ensure_ascii=False,indent=2))
+write("03-testes/fixture-contract-summary.json",json.dumps(gate.get("fixture_contract",{"status":"NOT_RUN"}),ensure_ascii=False,indent=2))
 with target.open("w",encoding="utf-8",newline="") as f:
     writer=csv.DictWriter(f,fieldnames=fields+[x for x in extra if x not in fields]);writer.writeheader()
     for row in matrix:
@@ -104,13 +107,13 @@ write("04-preservacao-funcional/funcionalidades-preservadas.md","Código de prod
 write("05-auditoria/checklist.md",f"Escopo estático: {'PASS' if allowed else 'FAIL'}\nProtótipos: {proto.get('status')} ({len(rows)}/150)\nFixture: {gate.get('status')} ({full_captures}/70)\nCenários funcionais: {len(functions)}\nMerge: não autorizado\n")
 write("05-auditoria/limitacoes.md","Fixture PostgREST parcial em memória; sem acesso a banco real, IA ou integrações. Apenas a cópia descartável do baseline recebe adaptador de loopback. Contraste de tokens e axe são verificações parciais. Consultar logs para falhas e omissões.\n")
 write("05-auditoria/pendencias.md","Conferir resultados, complementar operações não cobertas, revisar imagens e contraste manualmente, obter aprovação explícita.\n")
-write("05-auditoria/divergencias.md",(doc/"04-diagnostico-ui-ux.md").read_text(encoding="utf-8")+"\n"+(doc/"evidencias/wd01-reteste-02.md").read_text(encoding="utf-8")+"\n"+(doc/"evidencias/wd01-reteste-03.md").read_text(encoding="utf-8")+"\n"+(doc/"evidencias/wd01-reteste-04.md").read_text(encoding="utf-8"))
+write("05-auditoria/divergencias.md",(doc/"04-diagnostico-ui-ux.md").read_text(encoding="utf-8")+"\n"+(doc/"evidencias/wd01-reteste-02.md").read_text(encoding="utf-8")+"\n"+(doc/"evidencias/wd01-reteste-03.md").read_text(encoding="utf-8")+"\n"+(doc/"evidencias/wd01-reteste-04.md").read_text(encoding="utf-8")+"\n"+(doc/"evidencias/wd01-reteste-05.md").read_text(encoding="utf-8"))
 write("05-auditoria/criterios-a01-a15.md",(doc/"07-criterios-de-auditoria.md").read_text(encoding="utf-8")+"\nSem pontuação independente atribuída.\n")
 (out/"06-prototipos").mkdir(exist_ok=True)
 shutil.copyfile(doc/"prototipos/index.html",out/"06-prototipos/index.html")
 write("06-prototipos/validacao.md",f"Casos planejados: 150; registrados: {len(rows)}; PASS: {sum(r.get('status')=='PASS' for r in rows)}; FAIL: {sum(r.get('status')=='FAIL' for r in rows)}. Ver prototype-audit.json.\n")
 write("06-prototipos/comparacao.md",(doc/"06-prototipos.md").read_text(encoding="utf-8")+"\nAvaliação estética comparativa humana pendente.\n")
-write("README.md",f"# WD-01 — Reteste 04 (evidências automatizadas parciais)\nBaseline: {base}\nHead: {head}\nNenhum merge autorizado. Capturas da aplicação com fixture local, sem infraestrutura real. Consulte relatórios e distinção de escopo.\n")
+write("README.md",f"# WD-01 — Reteste 05 (evidências automatizadas parciais)\nBaseline: {base}\nHead: {head}\nNenhum merge autorizado. Capturas da aplicação com fixture local, sem infraestrutura real. Consulte relatórios e distinção de escopo.\n")
 files=sorted(p for p in out.rglob("*") if p.is_file())
 manifest={"baseline":base,"head_testado":head,"run_id":os.getenv("GITHUB_RUN_ID"),"status":"PARTIAL","entries":[{"path":p.relative_to(out).as_posix(),"bytes":p.stat().st_size,"sha256":hashlib.sha256(p.read_bytes()).hexdigest(),"purpose":p.relative_to(out).parts[0]} for p in files]}
 write("00-identificacao/manifest.json",json.dumps(manifest,ensure_ascii=False,indent=2))
@@ -118,12 +121,14 @@ dest=Path(os.environ["WD_ZIP"])
 with zipfile.ZipFile(dest,"w",compression=zipfile.ZIP_DEFLATED,compresslevel=6) as z:
     for p in sorted(out.rglob("*")):
         if p.is_file():
-            z.write(p,"digitalizador-wd01-reteste-04/"+p.relative_to(out).as_posix())
+            z.write(p,"digitalizador-wd01-reteste-05/"+p.relative_to(out).as_posix())
 with zipfile.ZipFile(dest) as z:
     assert z.testzip() is None
     for r in manifest["entries"]:
-        data=z.read("digitalizador-wd01-reteste-04/"+r["path"])
+        data=z.read("digitalizador-wd01-reteste-05/"+r["path"])
         assert len(data)==r["bytes"] and hashlib.sha256(data).hexdigest()==r["sha256"]
 print(f"ZIP verified: {dest.name}; {len(manifest['entries'])+1} entries; {dest.stat().st_size} bytes")
 if not allowed:
     raise SystemExit("Disallowed changes detected")
+if len(matrix)!=128 or len({r["id"] for r in matrix})!=128:
+    raise SystemExit("Unexpected matrix cardinality")
