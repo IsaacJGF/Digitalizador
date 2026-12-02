@@ -51,3 +51,6 @@ Nenhum ajuste em código de produção. D028 não invalida F091 nem bloqueia enc
 
 ## Encerramento documental WD-02 — 02/12/2026
 WD01-D005: contraste semântico atendido no escopo de tokens/estados medidos, avaliação integral WD-19. WD02-D001/D002/D004/D005 resolvidas no escopo da execução 46968310642; WD02-D003 manutenção (Actions Node 20/24); WD02-D006 semântica preexistente (WD-05/WD-19). Intercorrência F001 baseline, HTTP 400 Connection reset by peer na fixture, não reproduzida no candidato. [Registro final de divergências e limitações](wd02/06-divergencias-e-limitacoes.md). Nenhuma correção de etapa posterior antecipada.
+
+## Encerramento documental WD-03 — 02/12/2026
+WD01-D004 atendida no escopo de escala/títulos e strokes medidos. WD03-D001 e D002 resolvidas na execução 46978757216: 716/716 metadados, 267/267 badges, 40/40 estados e 320/320 checks. WD03-D003 (leve, preexistente): 56 caixas comprimidas, scan-line 10,72×20, library 10,05×16, chart-column 7,66×16, file-text 11,42×16 px, 14 ocorrências por tipo. **WD-06** investigar flex shrink/distribuição de navegação; **WD-19** certificar reflow, dimensões e legibilidade. Não antecipar correção estrutural. [Registro final](wd03/06-divergencias-e-limitacoes.md). Demais ocorrências preservadas.
