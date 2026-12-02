@@ -647,7 +647,7 @@ export function DigitalizarPage() {
 
 function ModeButton({ active, icon, title, description, onClick }: { active: boolean; icon: ReactNode; title: string; description: string; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className={`rounded-lg border px-3 py-3 text-left transition ${active ? "border-primary bg-primary text-primary-foreground shadow-sm" : "bg-background hover:bg-muted"}`}>
+    <button type="button" onClick={onClick} className={`rounded-lg border px-3 py-3 text-left transition-shadow ${active ? "border-primary bg-primary text-primary-foreground shadow-sm" : "bg-background hover:bg-muted"}`}>
       <span className="flex items-center gap-2 font-semibold">{icon} {title}</span>
       <span className={`mt-1 block text-xs ${active ? "text-primary-foreground" : "text-muted-foreground"}`}>{description}</span>
     </button>

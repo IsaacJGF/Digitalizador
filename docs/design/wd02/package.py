@@ -64,17 +64,24 @@ for k in sorted(set(b)|set(a)):
         "new_axe_nodes":sorted(axe_nodes(y)-axe_nodes(x))})
 write("03-testes/visual-comparison.json",comparison)
 digitization=[]
+def trace_evidence(r,label):
+    path=r.get("screenshot")
+    return bool(path and (OUT/label/path).is_file() and r.get("trace_complete") and r.get("state_changed")
+                and r.get("stable") and r.get("capture_synchronized") and r.get("supported") and r.get("ratio") is not None
+                and r.get("frame_count",0)>=5)
 for k in sorted(set(b)|set(a)):
     if k[0]!="/":continue
-    old_modes={x["mode"]:x for x in b.get(k,{}).get("digitization_contrast",[])}
-    new_modes={x["mode"]:x for x in a.get(k,{}).get("digitization_contrast",[])}
-    for mode in ("pdf","image"):
-        x,y=old_modes.get(mode,{}),new_modes.get(mode,{})
-        files_ok=all(r.get("screenshot") and (OUT/label/r["screenshot"]).is_file() for label,r in (("baseline",x),("candidate",y)))
-        digitization.append({"theme":k[1],"width":k[2],"height":k[3],"mode":mode,"baseline":x,"candidate":y,
-          "evidence_complete":bool(files_ok),"gate":bool(files_ok and x.get("supported") and x.get("ratio") is not None and y.get("candidate_gate"))})
+    old_rows=b.get(k,{}).get("digitization_contrast",[])
+    new_rows=a.get(k,{}).get("digitization_contrast",[])
+    old_modes={(x["mode"],x["motion"]):x for x in old_rows}
+    new_modes={(x["mode"],x["motion"]):x for x in new_rows}
+    for motion in ("no-preference","reduce"):
+      for mode in ("pdf","image"):
+        x,y=old_modes.get((mode,motion),{}),new_modes.get((mode,motion),{})
+        complete=trace_evidence(x,"baseline") and trace_evidence(y,"candidate") and len(old_rows)==len(new_rows)==4
+        digitization.append({"theme":k[1],"width":k[2],"height":k[3],"mode":mode,"motion":motion,"baseline":x,"candidate":y,
+          "evidence_complete":complete,"gate":bool(complete and y.get("candidate_gate"))})
 write("03-testes/digitization-contrast-comparison.json",digitization)
-
 func=[{"id":k,"baseline":bf.get(k,{}).get("status","NOT_RUN"),"candidate":af.get(k,{}).get("status","NOT_RUN"),
        "same_oracle":bf.get(k,{}).get("test")==af.get(k,{}).get("test"),
        "before_evidence":bf.get(k,{}).get("screenshot"),"after_evidence":af.get(k,{}).get("screenshot")} for k in sorted(set(bf)|set(af))]
@@ -119,13 +126,13 @@ checks={
 "visual":len(comparison)==70 and len(b)==len(a)==70 and all(x["baseline"]==x["candidate"]=="PASS" and x["png_identical"] is not None and x["palette_gate"] for x in comparison),
 "no_new_overflow":len(comparison)==70 and all(not (x.get("candidate_metrics") or {}).get("horizontalOverflow") or (x.get("baseline_metrics") or {}).get("horizontalOverflow") for x in comparison),
 "axe_no_new_nodes":len(comparison)==70 and sum("accessibility" in r for r in a.values())==14 and sum("accessibility" in r for r in b.values())==14 and not any(x["new_axe_nodes"] for x in comparison),
-"digitization_description_contrast":len(digitization)==20 and len({(x["theme"],x["width"],x["height"],x["mode"]) for x in digitization})==20 and all(x["gate"] for x in digitization),
+"digitization_description_contrast":len(digitization)==40 and len({(x["theme"],x["width"],x["height"],x["mode"],x["motion"]) for x in digitization})==40 and all(x["gate"] for x in digitization),
 "matrix":len(rows)==len(ids)==128,
 "prototypes":prototype.get("status")=="PASS" and len(prototype.get("cases",[]))==150,
 }
 report={"baseline":BASE,"head":HEAD,"run":os.environ.get("GITHUB_RUN_ID"),"checks":checks,"status":"PASS" if all(checks.values()) else "PARTIAL",
         "changed_files":diff,"functional_counts":{"baseline":dict(collections.Counter(x["status"] for x in bf.values())),"candidate":dict(collections.Counter(x["status"] for x in af.values()))},
-        "digitization_contrast_counts":{"pairs":len(digitization),"passed":sum(x["gate"] for x in digitization)},
+        "digitization_contrast_counts":{"pairs":len(digitization),"passed":sum(x["gate"] for x in digitization),"stable_final_pass":sum(x["candidate"].get("status")=="PASS" for x in digitization),"transient_pass":sum(x["candidate"].get("transition_status")=="PASS" for x in digitization),"synchronized_pairs":sum(x["evidence_complete"] for x in digitization)},
         "visual_counts":{"baseline":len(b),"candidate":len(a)},"matrix_original_counts":dict(collections.Counter(r["situacao"] for r in rows)),
         "limitations":["No production database or external integrations.","Color contrast pairs are not whole-app WCAG compliance.","Axe results may be incomplete; inspect before/after screenshots manually.","Unexecuted and partially covered matrix rows stay as such.","No typography, layout or later PR scope."]}
 write("03-testes/summary.json",report)

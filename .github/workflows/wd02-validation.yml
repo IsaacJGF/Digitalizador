@@ -1,4 +1,4 @@
-name: WD-02 - Reteste 01 Refined Teal
+name: WD-02 - Reteste 02 Refined Teal
 on:
   push:
     branches: [codex/wd-02-cores-temas-superficies]
@@ -25,7 +25,7 @@ jobs:
           echo "WD_OUT=$RUNNER_TEMP/wd02-evidence" >> "$GITHUB_ENV"
           echo "WD_CHECKOUTS=$RUNNER_TEMP/wd02-checkouts" >> "$GITHUB_ENV"
           echo "WD_BROWSER=$RUNNER_TEMP/wd02-browser" >> "$GITHUB_ENV"
-          echo "WD_ZIP=$RUNNER_TEMP/digitalizador-wd02-reteste-01.zip" >> "$GITHUB_ENV"
+          echo "WD_ZIP=$RUNNER_TEMP/digitalizador-wd02-reteste-02.zip" >> "$GITHUB_ENV"
           mkdir -p "$RUNNER_TEMP/wd02-evidence/03-testes" "$RUNNER_TEMP/wd02-browser"
       - uses: actions/setup-node@v4
         with:
@@ -79,7 +79,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: digitalizador-wd02-reteste-01
-          path: ${{ runner.temp }}/digitalizador-wd02-reteste-01.zip
+          name: digitalizador-wd02-reteste-02
+          path: ${{ runner.temp }}/digitalizador-wd02-reteste-02.zip
           if-no-files-found: error
           retention-days: 14

@@ -34,3 +34,6 @@ WD-01 integrado: PR #283, commit 88e3f913aa3617a73a4f617187f252844d18f5fb, 97/10
 
 ## WD-02 — Reteste 01 autorizado
 Execução inicial 46960321806: 142/142 cenários, 12/12 contratos, 140 capturas, 3.220/3.220 pares no candidato; falha de lint (WD02-D001), contraste composto (WD02-D002), aviso Node 20 (WD02-D003). Correções pontuais e novo gate para D002; aguardando execução e auditoria. [Registro do reteste](wd02/03-reteste-01.md). Sem aprovação A01–A15, merge ou WD-03.
+
+## WD-02 — Reteste 02 autorizado
+Reteste 01 (46963575009): 94/100, 142/142 cenários, 12/12 contratos, 14/15 gates. D001 resolvida, D002 pendente de certificação dinâmica, D003 manutenção. D004/D005 registradas e tratadas pontualmente no teste e na transição do ModeButton; D006 para WD-05/WD-19. [Protocolo R02](wd02/04-reteste-02.md). Aguardando execução e auditoria; sem merge ou WD-03.
