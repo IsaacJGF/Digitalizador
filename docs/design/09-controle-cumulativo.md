@@ -1,8 +1,8 @@
 # Controle cumulativo
-Estado: 0/20 aprovados; WD-01 em implementação documental/rascunho; nenhum merge. WD-02 a WD-20 aguardam.
+Estado: 1/20 aprovados (5%); 0/20 integrados. WD-01 encerrado documentalmente, PR #283 em rascunho, merge pendente de autorização específica. WD-02 a WD-20 aguardam.
 | PR | Estado |
 |---|---|
-| WD-01 — Auditoria inicial e prototipação | Certificação complementar do Reteste 05 preparada; 96/100 nas duas auditorias anteriores; F091 e aprovação definitiva pendentes |
+| WD-01 — Auditoria inicial e prototipação | Aprovado e encerrado documentalmente — 97/100; 71/71; Refined Teal; merge não autorizado |
 | WD-02 — Cores, temas e superfícies | Aguardando |
 | WD-03 — Tipografia e iconografia | Aguardando |
 | WD-04 — Espaçamentos e composição | Aguardando |
@@ -24,4 +24,7 @@ Estado: 0/20 aprovados; WD-01 em implementação documental/rascunho; nenhum mer
 | WD-20 — Auditoria integral e encerramento | Aguardando |
 
 ## Controle WD-01 — Reteste 05
-R01 60/100; R02 66/100; R03 89/100; R04 93/100; R05 96/100 (execuções 46948085651 e 46948744067). 70/71 cenários e 6/6 contratos, matriz 128 IDs. D025/D026/D027 registrados; F091 complementar aguarda evidências e auditoria. Os 56 NOT_RUN e 28 PARTIAL anteriores permanecem rastreáveis; não promover automaticamente. 0/20 integrados; identidade visual e autorização final pendentes.
+R01 60/100; R02 66/100; R03 89/100; R04 93/100; R05 96/100 (execuções 46948085651 e 46948744067). 70/71 cenários e 6/6 contratos, matriz 128 IDs. Registro histórico anterior ao complemento: D025/D026/D027 registrados; 56 NOT_RUN e 28 PARTIAL. Consulte o estado final abaixo.
+
+## Encerramento definitivo — 02/12/2026
+Aprovação explícita da certificação complementar: 97/100, 71/71 cenários, 6/6 contratos, execução 46953684549. Refined Teal oficial. Matriz: 42 PASS, 29 PARTIAL, 56 NOT_RUN, 1 NOT_APPLICABLE_ROUTE, 0 FAIL. D025 resolvida, D028 registrada para WD-12/WD-17; demais destinos D019 WD-12, D020 WD-19, D026 WD-16, D027 WD-05. [Relatório definitivo](10-relatorio-final-wd01.md) e [índice de evidências](evidencias/indice-certificado-wd01.md). Não realizar merge nem iniciar WD-02 sem autorização específica.

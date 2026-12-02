@@ -1,8 +1,9 @@
-# Limitações e pendências reais
-- Clone local bloqueado por DNS; sem aplicação executável, sem acesso ao banco de teste. Nenhum dado real acessado para testes.
-- Sem screenshots reais da aplicação, sem build, lint, typecheck, testes automatizados/funcionais ou auditoria de navegador. Não executados, não falhas do app.
-- Inventário é estático e inicial: aprofundar caminhos condicionais, controles e componentes, confirmar cada ID.
-- Protótipos isolados são entregues em HTML; não são capturas do sistema nem validação de acessibilidade.
-- Git status de checkout indisponível; comparar refs e árvores via API. Verificar diff do PR final.
-- Pendente: ambiente isolado, capturas em cinco resoluções nos dois temas, teste de baseline e validação das alternativas.
-- Não realizar merge nem iniciar WD-02 até avaliação e aprovação explícita.
+# Limitações e pendências reais — estado final WD-01
+Atualizado em 02/12/2026 após certificação complementar 46953684549. Bloqueios iniciais de clone, execução, isolamento e capturas foram superados pelo Actions; permanecem no histórico dos retestes, não como bloqueios atuais.
+- 128 IDs: 42 PASS, 29 PARTIAL, 56 NOT_RUN, 1 NOT_APPLICABLE_ROUTE. Não certificar operações não exercitadas. A matriz e os oráculos determinam o escopo de cada PASS. F091 cobre negrito, não todos os estilos.
+- Fixture PostgREST parcial em memória, somente loopback. Não certifica Supabase real, RLS, triggers, permissões, armazenamento real, IA, serviços externos ou integrações. Não acessar banco de produção. Adaptador apenas em cópia descartável; sem alteração src.
+- Capturas e protótipos em cinco resoluções e dois temas; protótipos são representações não operacionais. Aprovação Refined Teal é de direção visual; implementação, estados, densidade, acessibilidade e revisão estética integral são posteriores. 30 auditorias axe sem violações detectadas mas contraste inconclusivo; não há conformidade WCAG integral. D020: 14 ocorrências de overflow de 15 px em tablet.
+- Lint com 3.319 erros e 14 avisos preexistentes em cada versão; zero novos. DOCX: integridade/conteúdo verificados no escopo, não homologação de paginação/diagramação. Análises e demais operações parciais não certificam todos os cálculos/estados.
+- D019 WD-12, D020 WD-19, D026 WD-16 (toast PAS não observado), D027 WD-05 (avisos Select), D028 WD-12/WD-17 (marcação literal em cartão, intencionalidade a investigar). Preservar D001–D012 e as evidências históricas.
+- Artefatos Actions têm retenção finita: preservar cópia externa original; [índice e hashes](indice-certificado-wd01.md). Manifesto automatizado PARTIAL permanece intocado; certificação humana 97/100 é do escopo preparatório.
+- WD-01 aprovado documentalmente. Sem merge, Reteste 06 ou WD-02 autorizado. Reconferir refs e diff antes de eventual merge explícito.

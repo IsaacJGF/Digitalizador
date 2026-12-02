@@ -41,3 +41,10 @@ A origem de D023 deve ser confirmada pelos testes de contrato e pelo navegador. 
 | WD01-D026 | Moderada — evidência inconclusiva | F123 bloqueou PAS incompatível, sem geração/download, controle ENEM positivo; toast não observado nas duas execuções | WD-16: verificar notificação visual e acessibilidade; não presumir ausência do aviso na aplicação |
 | WD01-D027 | Leve — diagnóstico | F019 registra três avisos React de transição de Select controlado/não controlado; classificação persistida | WD-05: investigar estado dos Select, preservar comportamento funcional |
 D019 e D020 mantidas para WD-12 e WD-19. D021 permanece parcial até certificação F091; D022/D023 e bloqueio funcional D024 aprovados no escopo sintético. Nenhuma alteração em src.
+
+## Encerramento WD-01 — 02/12/2026
+D025 e D021 resolvidas na execução 46953684549; F091 aprovou negrito computado e persistência, operação ampla permanece PARTIAL. D026 e D027 mantidas nos PRs destinados.
+| ID | Gravidade inicial | Evidência | Impacto / investigação e aceite | Destino |
+|---|---|---|---|---|
+| WD01-D028 | Leve — observação visual, a confirmar | Execução 46953684549, 02-evidencias-visuais/estados-especificos/F091__negrito-salvo.png: cartão exibe literalmente a marcação `**WD04**`, prévia renderiza peso 700 e GET confirma armazenamento | Determinar se exibição literal é intencional; comparar cartões, detalhes, prévia e editor. Caso inconsistente, alinhar renderização sem alterar texto armazenado, seleção, pesquisa ou exportação; retestar estilos, claro/escuro e casos sem marcação. Não declarar defeito funcional ou regressão comprovada. | WD-12 (cartões), WD-17 (renderizador/editor compartilhado) |
+Nenhum ajuste em código de produção. D028 não invalida F091 nem bloqueia encerramento.
