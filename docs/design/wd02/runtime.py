@@ -66,6 +66,47 @@ def inspect_page(page, theme, full=True):
     result["gate"]=VARIANT=="baseline" or (result["token_match"] and result["contrast_pass"] and result["body_match"] and result["theme"]==theme)
     return result
 
+def inspect_digitization_modes(page, theme, width, height):
+    """Check the actual selected origin description, including alpha compositing."""
+    rows=[]
+    for mode,description,heading in (
+        ("pdf","Selecione páginas, crie fila e revise em massa.","Etapa 2 — Enviar PDF"),
+        ("image","JPG, PNG ou WEBP em partes sequenciais.","Etapa 2 — Enviar imagem"),
+    ):
+        item=page.get_by_text(description,exact=True)
+        button=item.locator("xpath=..")
+        button.click()
+        expect(page.get_by_text(heading,exact=True)).to_be_visible()
+        expect(item).to_be_visible()
+        expect(button).to_have_class(re.compile(r"(?:^|\s)bg-primary(?:\s|$)"))
+        sample=item.evaluate("""el=>{
+          const button=el.closest('button'),style=getComputedStyle(el),bs=getComputedStyle(button);
+          const canvas=document.createElement('canvas');canvas.width=canvas.height=1;
+          const ctx=canvas.getContext('2d',{willReadFrequently:true});
+          function pixel(color,back=null){
+            ctx.clearRect(0,0,1,1);
+            if(back){ctx.fillStyle=back;ctx.fillRect(0,0,1,1);}
+            ctx.fillStyle=color;ctx.fillRect(0,0,1,1);
+            return Array.from(ctx.getImageData(0,0,1,1).data);
+          }
+          function lum(p){return p.slice(0,3).map(v=>v/255).reduce((sum,v,i)=>sum+(v<=.04045?v/12.92:((v+.055)/1.055)**2.4)*[.2126,.7152,.0722][i],0);}
+          const bg=pixel(bs.backgroundColor),raw=pixel(style.color),fg=pixel(style.color,bs.backgroundColor);
+          const token=getComputedStyle(document.documentElement).getPropertyValue('--primary-foreground').trim();
+          const expected=pixel(token);
+          let opacity=true;for(let p=el;p;p=p.parentElement){if(getComputedStyle(p).opacity!=='1')opacity=false;}
+          const supported=bg[3]===255&&fg[3]===255&&bs.backgroundImage==='none'&&style.backgroundImage==='none'&&getComputedStyle(el).backgroundColor==='rgba(0, 0, 0, 0)'&&opacity;
+          const a=lum(fg),b=lum(bg),ratio=supported?(Math.max(a,b)+.05)/(Math.min(a,b)+.05):null;
+          return {text:el.textContent,foreground:style.color,background:bs.backgroundColor,foregroundRGBA:raw,backgroundRGBA:bg,compositedRGBA:fg,
+            expectedRGBA:expected,opaque:raw[3]===255,token_match:JSON.stringify(raw)===JSON.stringify(expected),
+            ratio,supported,active:button.classList.contains('bg-primary')};
+        }""")
+        sample.update(mode=mode,theme=theme,width=width,height=height,minimum=4.5)
+        sample["status"]="PASS" if sample["supported"] and sample["active"] and sample["ratio"]>=4.5 else "FAIL"
+        sample["candidate_gate"]=sample["status"]=="PASS" and sample["opaque"] and sample["token_match"]
+        sample["screenshot"]=capture(page,f"02-evidencias-visuais/contraste-digitalizacao/{theme}__{width}x{height}__{mode}.png")
+        rows.append(sample)
+    return rows
+
 def axe_page(page):
     axe=pathlib.Path(os.environ["WD_BROWSER"])/"node_modules/axe-core/axe.min.js"
     page.add_script_tag(path=str(axe))
@@ -83,7 +124,7 @@ def replace(old,new):
 replace('cwd=pathlib.Path(os.environ["WD_CHECKOUTS"])/"baseline"',
         'cwd=pathlib.Path(os.environ["WD_CHECKOUTS"])/VARIANT\n    REPORT["executed_archive"]=VARIANT')
 replace('              row["status"]="PASS" if row["actualTheme"]==theme and not row["errors"] else "FAIL"',
-        '              row["palette"]=inspect_page(page,theme)\n              if w==1440:\n               row["accessibility"]=axe_page(page)\n              row["status"]="PASS" if row["actualTheme"]==theme and not row["errors"] and row["palette"]["gate"] else "FAIL"')
+        '              row["palette"]=inspect_page(page,theme)\n              if w==1440:\n               row["accessibility"]=axe_page(page)\n              if route=="/":\n               row["digitization_contrast"]=inspect_digitization_modes(page,theme,w,h)\n              row["status"]="PASS" if row["actualTheme"]==theme and not row["errors"] and row["palette"]["gate"] else "FAIL"')
 replace('        current_case.setdefault("states",[]).append({"path":path,"url":page.url,"label":label,"width":1440,"height":900,"theme":"light"})',
         '        current_case.setdefault("states",[]).append({"path":path,"url":page.url,"label":label,"width":1440,"height":900,"theme":"light"})\n        current_case.setdefault("color_states",[]).append({"label":label,"observations":inspect_page(page,"light",False)})')
 sys.argv=[str(ORIGINAL),"fixture"]

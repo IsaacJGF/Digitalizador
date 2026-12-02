@@ -95,7 +95,15 @@ const ANALYSIS_COLUMNS = [
   "referencia_imagem", "enunciado_imagem", "tem_imagem", "tem_equacao", "alternativas",
 ].join(",");
 
-const DONUT_COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)", "var(--chart-6)", "var(--chart-7)"];
+const DONUT_COLORS = [
+  "var(--chart-1)",
+  "var(--chart-2)",
+  "var(--chart-3)",
+  "var(--chart-4)",
+  "var(--chart-5)",
+  "var(--chart-6)",
+  "var(--chart-7)",
+];
 const FILTER_STORAGE_KEY = "paper-to-word-wiz.analysis.filters";
 const FREQUENCY_PAGE_SIZE = 12;
 const ANALYSIS_PAGE_SIZE = 500;

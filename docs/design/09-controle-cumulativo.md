@@ -31,3 +31,6 @@ Aprovação explícita da certificação complementar: 97/100, 71/71 cenários, 
 
 ## Início autorizado WD-02
 WD-01 integrado: PR #283, commit 88e3f913aa3617a73a4f617187f252844d18f5fb, 97/100. 1/20 PRs integrados. WD-02 em implementação/auditoria, identidade Refined Teal. Ver [especificação](wd02/01-especificacao.md). Não integrar WD-02 nem iniciar WD-03 sem aprovação explícita.
+
+## WD-02 — Reteste 01 autorizado
+Execução inicial 46960321806: 142/142 cenários, 12/12 contratos, 140 capturas, 3.220/3.220 pares no candidato; falha de lint (WD02-D001), contraste composto (WD02-D002), aviso Node 20 (WD02-D003). Correções pontuais e novo gate para D002; aguardando execução e auditoria. [Registro do reteste](wd02/03-reteste-01.md). Sem aprovação A01–A15, merge ou WD-03.
