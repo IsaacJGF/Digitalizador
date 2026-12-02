@@ -1,0 +1,10 @@
+# WD-01 — Validação automatizada (Reteste 01)
+PR #283, branch codex/wd-01-auditoria-baseline; baseline 09caf585634eaaf5857e1d9e77f43db8a20792db. A rotina é temporária, restrita à branch e utiliza permissões de leitura. Nenhuma alteração em src, banco, dependências ou workflows de importação. O novo workflow é a única exceção documental expressamente autorizada para a auditoria.
+
+## Execução
+O push de alterações na branch dispara `.github/workflows/wd01-validation.yml`. Checkout integral, cópias descartáveis via git archive e remoção de dotenv sem leitura de valores. Instalação por lockfile; quatro comandos em cada SHA. Playwright e axe-core instalados em diretório temporário, sem modificar package.json. O navegador verifica 3 direções × 5 telas × 2 temas × 5 resoluções (150 casos), com screenshots e 30 auditorias axe desktop. Verifica seletores, navegação, foco, teclado, reflow e erros. Isso não valida regras de negócio.
+A tentativa de executar o baseline usa namespace de rede separado com somente loopback e ambiente sem segredos. Caso o isolamento falhe, não iniciar a aplicação de outra forma. O gate de banco externo é testado sem contorná-lo. Capturas reais do gate são identificadas como tal; as 70 capturas completas das páginas continuam bloqueadas enquanto não existir infraestrutura de teste autorizada. Sem acesso, não se valida nenhuma das 103 operações de negócio. A rotina não configura nem modifica banco de dados.
+
+## Evidências
+O workflow publica o artefato `digitalizador-wd01-reteste-01`, contendo o arquivo `digitalizador-wd01-reteste-01.zip`. O manifesto contém SHA-256 e tamanho de cada arquivo (exceto o próprio manifesto); o ZIP é reaberto para conferência de CRC e hashes. Se os testes falharem, o passo de empacotamento ainda é executado, salvo cancelamento/timeout global do runner. Logs e JSON registram falhas e bloqueios; sucesso do job não equivale a aprovação funcional. O pacote não inclui dotenv nem credenciais. Verificar os logs antes de compartilhar se o ambiente for alterado.
+Esta etapa prepara a execução, não declara resultados antes do runner. Não mesclar e não iniciar WD-02.

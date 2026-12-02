@@ -1,0 +1,84 @@
+name: WD-01 - Validacao isolada
+on:
+  push:
+    branches: [codex/wd-01-auditoria-baseline]
+    paths:
+      - 'docs/design/**'
+      - '.github/workflows/wd01-validation.yml'
+permissions:
+  contents: read
+concurrency:
+  group: wd01-validation
+  cancel-in-progress: true
+jobs:
+  validation:
+    if: github.repository == 'IsaacJGF/Digitalizador' && github.ref == 'refs/heads/codex/wd-01-auditoria-baseline'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    env:
+      WD_BASE: 09caf585634eaaf5857e1d9e77f43db8a20792db
+      WD_OUT: ${{ runner.temp }}/wd01-evidence
+      WD_CHECKOUTS: ${{ runner.temp }}/wd01-checkouts
+      WD_BROWSER: ${{ runner.temp }}/wd01-browser
+      WD_ZIP: ${{ runner.temp }}/digitalizador-wd01-reteste-01.zip
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Inicializar evidencias
+        run: mkdir -p "$WD_OUT/03-testes" "$WD_BROWSER"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.3.5'
+      - name: Testes comparativos sem credenciais
+        if: always()
+        run: python3 docs/design/validacao/technical.py
+      - name: Preparar navegador em diretorio externo
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p "$WD_OUT/03-testes" "$WD_BROWSER"
+          set +e
+          npm --prefix "$WD_BROWSER" install --no-save --package-lock=false playwright@1.51.1 axe-core@4.10.3 > "$WD_OUT/03-testes/browser-install.txt" 2>&1
+          rc=$?
+          if [ "$rc" -eq 0 ]; then
+            node "$WD_BROWSER/node_modules/playwright/cli.js" install --with-deps chromium >> "$WD_OUT/03-testes/browser-install.txt" 2>&1
+            rc=$?
+          fi
+          printf '\nEXIT_CODE=%s\n' "$rc" >> "$WD_OUT/03-testes/browser-install.txt"
+          exit "$rc"
+      - name: Verificar prototipos HTML
+        if: always()
+        run: |
+          node --check docs/design/validacao/browser.mjs
+          node docs/design/validacao/browser.mjs prototypes
+      - name: Executar aplicacao sem banco em namespace de rede isolado
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p "$WD_OUT/03-testes"
+          set +e
+          sudo unshare --net -- bash -c '
+            set -eu
+            ip link set lo up
+            exec runuser -u "$1" -- env -i HOME="$2" PATH="$3" CI=true LANG=C.UTF-8 WD_OUT="$4" WD_CHECKOUTS="$5" WD_BROWSER="$6" WD_BASE="$7" GITHUB_SHA="$8" node "$9" gate
+          ' wd01 "$(id -un)" "$HOME" "$PATH" "$WD_OUT" "$WD_CHECKOUTS" "$WD_BROWSER" "$WD_BASE" "$GITHUB_SHA" "$GITHUB_WORKSPACE/docs/design/validacao/browser.mjs" > "$WD_OUT/03-testes/runtime-isolado.txt" 2>&1
+          rc=$?
+          printf '\nEXIT_CODE=%s\n' "$rc" >> "$WD_OUT/03-testes/runtime-isolado.txt"
+          exit "$rc"
+      - name: Consolidar evidencias e verificar ZIP
+        if: always()
+        run: python3 docs/design/validacao/package.py
+      - name: Publicar pacote para auditoria independente
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: digitalizador-wd01-reteste-01
+          path: ${{ runner.temp }}/digitalizador-wd01-reteste-01.zip
+          if-no-files-found: error
+          retention-days: 14
