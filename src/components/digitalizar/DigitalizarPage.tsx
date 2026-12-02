@@ -536,13 +536,18 @@ export function DigitalizarPage() {
     <AppLayout>
       <div className="mx-auto max-w-5xl px-4 py-8">
         <header className="mb-6">
-          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Digitalizar questão</h1>
+          <h1
+            data-wd-type="page-title"
+            className="text-xl font-semibold tracking-tight sm:text-2xl"
+          >
+            Digitalizar questão
+          </h1>
           <p className="mt-1 text-muted-foreground">Escolha a origem, envie o arquivo, selecione as partes e mande para revisão.</p>
         </header>
 
         <section className="mb-5 rounded-xl border bg-card p-4">
           <div className="mb-3">
-            <h2 className="font-semibold">Etapa 1 — Escolher origem</h2>
+            <h2 className="font-semibold text-base">Etapa 1 — Escolher origem</h2>
             <p className="text-sm text-muted-foreground">Use imagem para uma questão rápida ou PDF para provas maiores.</p>
           </div>
           <div className="grid gap-2 sm:grid-cols-3">

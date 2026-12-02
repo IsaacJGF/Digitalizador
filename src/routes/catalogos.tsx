@@ -40,7 +40,12 @@ function Page() {
     <AppLayout>
       <div className="max-w-5xl mx-auto px-4 py-6">
         <div className="mb-4">
-          <h1 className="text-2xl font-bold">Catálogos</h1>
+          <h1
+            data-wd-type="page-title"
+            className="text-xl font-semibold tracking-tight sm:text-2xl"
+          >
+            Catálogos
+          </h1>
           <p className="text-sm text-muted-foreground">
             Cadastre e organize as opções que aparecem nos campos de seleção do cadastro de questões.
           </p>
@@ -341,7 +346,7 @@ function CatalogTreeManager() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3 rounded-xl border bg-card p-4">
         <div>
-          <h2 className="font-semibold">Árvore de conteúdos</h2>
+          <h2 className="font-semibold text-base">Árvore de conteúdos</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Abra cada ramo para navegar pelas áreas, conteúdos principais e subconteúdos.
           </p>

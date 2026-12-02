@@ -40,3 +40,6 @@ Reteste 01 (46963575009): 94/100, 142/142 cenários, 12/12 contratos, 14/15 gate
 
 ## Encerramento documental WD-02 — 02/12/2026
 Aprovação expressa: 98/100 (R01 94/100), 142/142 cenários, 12/12 contratos, 40/40 comparativos dinâmicos, 15/15 critérios, execução 46968310642. Matriz 128 IDs e limitações preservadas; D001/D002/D004/D005 resolvidas no escopo, D003 manutenção, D006 WD-05/19. Intercorrência HTTP 400 F001 somente baseline registrada. [Relatório definitivo](wd02/05-relatorio-definitivo.md), [matriz WD-02](wd02/matriz-wd02.csv), [divergências](wd02/06-divergencias-e-limitacoes.md) e [índice](wd02/07-indice-evidencias.md). 2/20 aprovados, 1/20 integrado. Não realizar merge, Reteste 03 ou WD-03 sem autorização específica.
+
+## Início autorizado WD-03
+WD-01 integrado (97/100), WD-02 integrado (98/100) PR #284, merge bf41a9b7b7084cb1fbf9242bdc8e5eee38980874. 2/20 aprovados e integrados (10%). WD-03 tipografia/iconografia em implementação e validação; Refined Teal preservado. [Especificação](wd03/01-especificacao.md). Sem aprovação presumida, merge ou WD-04.

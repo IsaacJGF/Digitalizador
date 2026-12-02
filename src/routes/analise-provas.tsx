@@ -244,7 +244,12 @@ function Page() {
         {/* Compact header */}
         <div className="mb-4 flex flex-col gap-3 sm:mb-5 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight">Análise de Provas</h1>
+            <h1
+              data-wd-type="page-title"
+              className="text-xl font-semibold tracking-tight sm:text-2xl"
+            >
+              Análise de Provas
+            </h1>
             <p className="text-sm text-muted-foreground">Distribuição por área e conteúdo, comparação entre períodos e padrões observados nas questões salvas.</p>
           </div>
           <div className="flex w-full flex-wrap items-center gap-2 lg:w-auto lg:justify-end">
@@ -254,7 +259,7 @@ function Page() {
                   <Filter className="size-4" />
                   Filtros
                   {activeFilterCount > 0 && (
-                    <span className="ml-1 rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-semibold text-primary-foreground">
+                    <span className="ml-1 rounded-full bg-primary px-1.5 py-0.5 text-meta font-semibold text-primary-foreground">
                       {activeFilterCount}
                     </span>
                   )}
@@ -568,7 +573,7 @@ function SummaryStrip({ summary, period }: { summary: ProvaAnalysisSummary; peri
     <div className="grid gap-2 rounded-xl border bg-card p-2 sm:grid-cols-2 lg:grid-cols-5">
       {cards.map((s) => (
         <div key={s.label} className={`rounded-lg border px-3 py-2 ${metricToneClass(s.tone)}`}>
-          <div className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+          <div className="flex items-center gap-1.5 text-meta font-medium uppercase tracking-wide text-muted-foreground">
             {s.icon}
             {s.label}
           </div>
@@ -637,7 +642,7 @@ function VerticalBarChart({ title, rows }: { title: string; rows: Array<{ year: 
             <div key={row.year} className="flex min-w-10 flex-1 flex-col items-center justify-end gap-1.5">
               <span className="text-xs font-semibold tabular-nums">{row.count}</span>
               <div className="w-full rounded-t bg-primary/70" style={{ height: `${Math.max(6, max > 0 ? (row.count / max) * 160 : 0)}px` }} />
-              <span className="text-[11px] text-muted-foreground">{row.year}</span>
+              <span className="text-meta text-muted-foreground">{row.year}</span>
             </div>
           ))}
         </div>
@@ -656,7 +661,7 @@ function DonutChart({ title, rows, total }: { title: string; rows: FrequencyRow[
           <div className="relative mx-auto size-32 rounded-full" style={{ background: gradient }}>
             <div className="absolute inset-8 flex flex-col items-center justify-center rounded-full bg-card">
               <strong className="text-xl tabular-nums">{total}</strong>
-              <span className="text-[10px] text-muted-foreground">questões</span>
+              <span className="text-meta text-muted-foreground">questões</span>
             </div>
           </div>
           <div className="space-y-1.5">
@@ -746,7 +751,7 @@ function VisualFrequencyTable({ title, rows, total, emptyText = "Sem dados.", hi
             <button key={row.value} type="button" onClick={() => onRowClick?.(row)} className="group block w-full rounded-md p-1 text-left hover:bg-muted/50">
               <div className="mb-1 flex items-baseline justify-between gap-2 text-sm">
                 <span className="flex items-center gap-2 truncate">
-                  {highlightFirst && start + i === 0 && <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary">#1</span>}
+                  {highlightFirst && start + i === 0 && <span className="rounded bg-primary/10 px-1.5 py-0.5 text-meta font-medium text-primary">#1</span>}
                   <span className="truncate" title={row.value}>{row.value}</span>
                 </span>
                 <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{row.count} · {formatPercent(row.percent)}</span>
@@ -842,7 +847,7 @@ function DrilldownSheet({ request, onOpenChange }: { request: DrilldownRequest |
                       </div>
                       <div className="flex flex-wrap gap-1">
                         {questionMetadataChips(question).map((chip) => (
-                          <span key={chip} className="rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">{chip}</span>
+                          <span key={chip} className="rounded-full bg-muted px-2 py-0.5 text-meta text-muted-foreground">{chip}</span>
                         ))}
                       </div>
                     </div>

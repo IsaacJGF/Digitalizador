@@ -180,7 +180,12 @@ function Page() {
         <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
           <div className="flex items-center gap-2">
             <Button variant="ghost" size="sm" asChild><Link to="/questoes"><ArrowLeft className="size-4" /> Voltar</Link></Button>
-            <h1 className="text-2xl font-bold">Criar documento</h1>
+            <h1
+              data-wd-type="page-title"
+              className="text-xl font-semibold tracking-tight sm:text-2xl"
+            >
+              Criar documento
+            </h1>
           </div>
           <Button onClick={onGenerate} disabled={generating} className="gap-2" size="lg">
             {generating ? <><Loader2 className="size-4 animate-spin" /> Gerando…</> : <><Download className="size-4" /> Gerar Word (.docx)</>}
@@ -190,7 +195,7 @@ function Page() {
         <div className="grid lg:grid-cols-[1fr_360px] gap-4">
           <div className="space-y-3">
             <div className="rounded-xl border bg-card p-4">
-              <h2 className="font-semibold mb-2">Questões ({questions.length})</h2>
+              <h2 className="font-semibold mb-2 text-base">Questões ({questions.length})</h2>
               <p className="text-xs text-muted-foreground mb-3">
                 Arraste o ícone da questão para reordenar itens individuais. Arraste a faixa da referência para mover o bloco inteiro. Solte sobre um card para posicionar antes dele, ou no fim da lista para mandar para o final.
               </p>
@@ -303,7 +308,7 @@ function Page() {
           </div>
 
           <aside className="rounded-xl border bg-card p-4 space-y-3 h-fit lg:sticky lg:top-20">
-            <h2 className="font-semibold">Configuração</h2>
+            <h2 className="font-semibold text-base">Configuração</h2>
             <div><Label>Título</Label><Input value={config.titulo} onChange={(e) => setConfig({ ...config, titulo: e.target.value })} /></div>
             <div className="space-y-2 rounded-lg border p-3 bg-muted/30">
               <label className="flex items-start gap-2 cursor-pointer">

@@ -5,6 +5,21 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  /* WD-03 — explicit UI type scale. */
+  --text-meta: 0.6875rem;
+  --text-meta--line-height: calc(1 / 0.6875);
+  --text-xs: 0.75rem;
+  --text-xs--line-height: calc(1 / 0.75);
+  --text-sm: 0.875rem;
+  --text-sm--line-height: calc(1.25 / 0.875);
+  --text-base: 1rem;
+  --text-base--line-height: calc(1.5 / 1);
+  --text-lg: 1.125rem;
+  --text-lg--line-height: calc(1.75 / 1.125);
+  --text-xl: 1.25rem;
+  --text-xl--line-height: calc(1.75 / 1.25);
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: calc(2 / 1.5);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -62,6 +77,9 @@
 :root {
   color-scheme: light;
   --radius: 0.75rem;
+  --wd-ui-font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --wd-icon-stroke: 1.75;
+  --wd-icon-stroke-compact: 2;
   /* WD-02 — Refined Teal; geometry remains unchanged. */
   --background: #f7f5ef;
   --foreground: #24342f;
@@ -159,6 +177,16 @@
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
-    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-family: var(--wd-ui-font);
+  }
+}
+
+/* WD-03 — only default Lucide UI strokes; preserve compact strokes. */
+@layer base {
+  :where(svg.lucide[stroke-width="2"]) {
+    stroke-width: var(--wd-icon-stroke);
+  }
+  :where(svg.lucide[stroke-width="2"]:is(.size-3, .size-3\.5, .h-3, .h-3\.5)) {
+    stroke-width: var(--wd-icon-stroke-compact);
   }
 }

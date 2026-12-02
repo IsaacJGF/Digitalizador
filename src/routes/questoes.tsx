@@ -721,7 +721,12 @@ function Page() {
       <div className="mx-auto max-w-7xl px-4 py-6">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h1 className="text-2xl font-bold">Questões salvas</h1>
+            <h1
+              data-wd-type="page-title"
+              className="text-xl font-semibold tracking-tight sm:text-2xl"
+            >
+              Questões salvas
+            </h1>
             <p className="text-sm text-muted-foreground">
               {totalCount} questão{totalCount === 1 ? "" : "ões"} encontrada{totalCount === 1 ? "" : "s"}
               {sel.size > 0 ? ` · ${sel.size} selecionada${sel.size > 1 ? "s" : ""}` : ""}
@@ -813,7 +818,7 @@ function Page() {
 
                   {chips.length > 0 && (
                     <div className="mt-2 flex flex-wrap gap-1">
-                      {chips.map((chip) => <Badge key={chip} variant="secondary" className="px-1.5 py-0 text-[10px] font-normal">{chip}</Badge>)}
+                      {chips.map((chip) => <Badge key={chip} variant="secondary" className="px-1.5 py-0 text-meta font-normal">{chip}</Badge>)}
                     </div>
                   )}
 
@@ -821,7 +826,7 @@ function Page() {
 
                   {it.tem_equacao && (
                     <div className="mt-2 flex flex-wrap gap-1">
-                      <span title="Possui fórmula" className="inline-flex items-center gap-1 rounded-md bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground"><Sigma className="size-3" />Fórmula</span>
+                      <span title="Possui fórmula" className="inline-flex items-center gap-1 rounded-md bg-muted px-1.5 py-0.5 text-meta text-muted-foreground"><Sigma className="size-3" />Fórmula</span>
                     </div>
                   )}
 
@@ -839,7 +844,7 @@ function Page() {
                     </div>
                   )}
 
-                  <div className="mt-3 flex items-center justify-between border-t pt-3 text-[11px] text-muted-foreground">
+                  <div className="mt-3 flex items-center justify-between border-t pt-3 text-meta text-muted-foreground">
                     <span>{formatTipo(it.tipo)} · {safeDate(it.created_at)}</span>
                     <button type="button" onClick={() => openQuestionDetails(it)} className="inline-flex items-center gap-1 font-medium text-primary hover:underline">
                       Detalhes <ChevronDown className="size-3" />
@@ -1266,8 +1271,8 @@ function ReferenceGroupDialog({ group, selectedIds, assessmentIds, onToggle, onS
 
 function CompactPedagogicalInfo({ question }: { question: Q }) {
   const entries = getPedagogicalEntries(question).slice(0, 2);
-  if (entries.length === 0 && !question.resposta) return <Badge variant="destructive" className="px-1.5 py-0 text-[10px] font-normal">Sem conteúdo vinculado</Badge>;
-  return <div className="flex flex-wrap gap-1" title={metadataTooltip(question)}>{entries.map((entry) => <Badge key={`${entry.label}-${entry.value}`} variant="secondary" className="px-1.5 py-0 text-[10px] font-normal">{entry.value}</Badge>)}</div>;
+  if (entries.length === 0 && !question.resposta) return <Badge variant="destructive" className="px-1.5 py-0 text-meta font-normal">Sem conteúdo vinculado</Badge>;
+  return <div className="flex flex-wrap gap-1" title={metadataTooltip(question)}>{entries.map((entry) => <Badge key={`${entry.label}-${entry.value}`} variant="secondary" className="px-1.5 py-0 text-meta font-normal">{entry.value}</Badge>)}</div>;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

@@ -9,7 +9,7 @@ export function AnalysisLanguagePanel({ summary }: { summary: ProvaAnalysisSumma
       <div className="rounded-xl border bg-card p-4">
         <div className="mb-2 flex items-center gap-2">
           <TextSearch className="size-5 text-muted-foreground" />
-          <h2 className="font-semibold">Análise de termos e comandos</h2>
+          <h2 className="font-semibold text-base">Análise de termos e comandos</h2>
         </div>
         <p className="text-sm text-muted-foreground">
           Contagem feita em referência/texto-base, enunciado e alternativas. A análise ignora maiúsculas, minúsculas e acentos para encontrar padrões de linguagem da prova.
@@ -76,7 +76,7 @@ function TermExamples({ examples }: { examples: TermFrequencyRow["examples"] }) 
       <div className="mt-2 space-y-2">
         {examples.map((example) => (
           <div key={`${example.questionId}-${example.preview}`} className="rounded-md bg-card p-2">
-            <p className="mb-1 text-[11px] text-muted-foreground">
+            <p className="mb-1 text-meta text-muted-foreground">
               {example.prova || "Prova não informada"}{example.ano ? ` · ${example.ano}` : ""}{example.numero ? ` · Item ${example.numero}` : ""}
             </p>
             <p className="line-clamp-3">{example.preview}</p>

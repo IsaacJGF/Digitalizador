@@ -10,7 +10,7 @@ export function AnalysisReferencePanel({ summary }: { summary: ProvaAnalysisSumm
       <div className="rounded-xl border bg-card p-4">
         <div className="mb-2 flex items-center gap-2">
           <FileText className="size-5 text-muted-foreground" />
-          <h2 className="font-semibold">Análise de referências/textos-base</h2>
+          <h2 className="font-semibold text-base">Análise de referências/textos-base</h2>
         </div>
         <p className="text-sm text-muted-foreground">
           Agrupa itens que compartilham a mesma referência. Quando existe grupo_id, ele é usado como chave principal para não contar a mesma referência várias vezes.
@@ -83,8 +83,8 @@ function ReferenceTable({ rows }: { rows: ReferenceAnalysisRow[] }) {
             <tr key={row.key} className="border-b align-top last:border-0">
               <td className="max-w-md py-3 pr-3">
                 <div className="mb-1 flex flex-wrap items-center gap-1.5">
-                  {row.grupoId && <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary">grupo_id</span>}
-                  {row.hasImage && <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] text-muted-foreground">imagem</span>}
+                  {row.grupoId && <span className="rounded-full bg-primary/10 px-2 py-0.5 text-meta font-medium text-primary">grupo_id</span>}
+                  {row.hasImage && <span className="rounded-full bg-muted px-2 py-0.5 text-meta text-muted-foreground">imagem</span>}
                 </div>
                 <p className="line-clamp-3 text-sm">{row.preview}</p>
               </td>
