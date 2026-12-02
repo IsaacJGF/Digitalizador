@@ -24,7 +24,7 @@ export function AnalysisGeneralSummaryPanel({ summary, onEvidenceClick }: { summ
 
       <div className="space-y-4">
         {result.warning && (
-          <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
+          <div className="rounded-lg border border-warning bg-warning-surface p-3 text-sm text-warning">
             {result.warning}
           </div>
         )}

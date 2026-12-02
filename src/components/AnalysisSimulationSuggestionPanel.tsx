@@ -40,7 +40,7 @@ export function AnalysisSimulationSuggestionPanel({ summary }: { summary: ProvaA
       </div>
 
       {suggestion.sampleWarning && (
-        <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
+        <div className="rounded-lg border border-warning bg-warning-surface p-3 text-sm text-warning">
           {suggestion.sampleWarning}
         </div>
       )}

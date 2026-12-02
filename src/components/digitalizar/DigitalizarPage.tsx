@@ -585,7 +585,7 @@ export function DigitalizarPage() {
           <>
             {!pdfFile && pdfQueue.length > 0 && (
               <div className="mb-4 space-y-4">
-                <div className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
+                <div className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-warning bg-warning-surface p-4 text-sm text-warning">
                   <div>
                     <p className="font-semibold">Fila guardada com {pdfQueue.length} lote(s){savedPdfMeta ? ` do arquivo "${savedPdfMeta.fileName}"` : ""}.</p>
                     <p className="mt-1 text-xs">Você pode abrir as revisões dos lotes já concluídos abaixo. Para processar lotes pendentes ou reprocessar com erro, reenvie o mesmo PDF — a fila será mantida.</p>

@@ -28,3 +28,6 @@ R01 60/100; R02 66/100; R03 89/100; R04 93/100; R05 96/100 (execuções 46948085
 
 ## Encerramento definitivo — 02/12/2026
 Aprovação explícita da certificação complementar: 97/100, 71/71 cenários, 6/6 contratos, execução 46953684549. Refined Teal oficial. Matriz: 42 PASS, 29 PARTIAL, 56 NOT_RUN, 1 NOT_APPLICABLE_ROUTE, 0 FAIL. D025 resolvida, D028 registrada para WD-12/WD-17; demais destinos D019 WD-12, D020 WD-19, D026 WD-16, D027 WD-05. [Relatório definitivo](10-relatorio-final-wd01.md) e [índice de evidências](evidencias/indice-certificado-wd01.md). Não realizar merge nem iniciar WD-02 sem autorização específica.
+
+## Início autorizado WD-02
+WD-01 integrado: PR #283, commit 88e3f913aa3617a73a4f617187f252844d18f5fb, 97/100. 1/20 PRs integrados. WD-02 em implementação/auditoria, identidade Refined Teal. Ver [especificação](wd02/01-especificacao.md). Não integrar WD-02 nem iniciar WD-03 sem aprovação explícita.

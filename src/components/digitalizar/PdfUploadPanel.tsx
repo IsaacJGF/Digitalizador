@@ -149,7 +149,7 @@ export function PdfUploadPanel({
       {pdfInfo && (
         <>
           {pdfInfo.isOverPageLimit && (
-            <div className="flex gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+            <div className="flex gap-2 rounded-xl border border-warning bg-warning-surface px-4 py-3 text-sm text-warning">
               <AlertTriangle className="mt-0.5 size-4 shrink-0" />
               <span>O PDF tem {pdfInfo.pageCount} páginas. Para não travar o navegador, este fluxo prepara até {MAX_PDF_PAGES} páginas.</span>
             </div>
@@ -190,7 +190,7 @@ export function PdfUploadPanel({
             </div>
 
             {selectedCount > MAX_PDF_RENDER_PAGES && (
-              <div className="mt-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
+              <div className="mt-3 rounded-lg border border-warning bg-warning-surface p-3 text-sm text-warning">
                 Você selecionou {selectedCount} páginas. Para digitalizar direto, reduza para {MAX_PDF_RENDER_PAGES}. Para PDF maior, clique em <strong>Criar fila</strong>.
               </div>
             )}

@@ -45,9 +45,9 @@ export function AnalysisDataQualityPanel({ summary }: { summary: ProvaAnalysisSu
 
   return (
     <div className="space-y-4">
-      <div className={`rounded-xl border p-4 ${hasProblems ? "border-amber-300 bg-amber-50 text-amber-950" : "bg-card"}`}>
+      <div className={`rounded-xl border p-4 ${hasProblems ? "border-warning bg-warning-surface text-warning" : "bg-card"}`}>
         <div className="mb-2 flex items-center gap-2">
-          {hasProblems ? <AlertTriangle className="size-5" /> : <CheckCircle2 className="size-5 text-emerald-600" />}
+          {hasProblems ? <AlertTriangle className="size-5" /> : <CheckCircle2 className="size-5 text-success" />}
           <h2 className="font-semibold">Qualidade dos dados</h2>
         </div>
         <p className="text-sm">
@@ -121,7 +121,7 @@ function ProblemQuestionList({ questions }: { questions: ProblemQuestion[] }) {
           </div>
           <div className="flex flex-wrap gap-1.5">
             {issues.map((issue) => (
-              <span key={issue.key} title={issue.action} className="rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-900">
+              <span key={issue.key} title={issue.action} className="rounded-full bg-warning-surface px-2 py-0.5 text-xs text-warning">
                 {issue.label}
               </span>
             ))}

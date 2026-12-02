@@ -106,7 +106,7 @@ export function AnalysisDeepAIPanel({
       </div>
 
       {payload.amostra.usou_amostra_representativa && (
-        <div className="flex gap-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
+        <div className="flex gap-2 rounded-lg border border-warning bg-warning-surface p-3 text-sm text-warning">
           <AlertTriangle className="mt-0.5 size-4 shrink-0" />
           <span>{payload.amostra.aviso}</span>
         </div>
@@ -134,7 +134,7 @@ export function AnalysisDeepAIPanel({
         <div className="space-y-3">
           {model && <p className="text-xs text-muted-foreground">Modelo usado: {model}</p>}
           {report.aviso_amostra && (
-            <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
+            <div className="rounded-lg border border-warning bg-warning-surface p-3 text-sm text-warning">
               {report.aviso_amostra}
             </div>
           )}
@@ -218,9 +218,9 @@ function ListSection({ title, values, empty, onValueClick }: { title: string; va
 
 function ConfidenceBadge({ value }: { value: DeepPattern["nivel_confianca"] }) {
   const className = value === "alto"
-    ? "bg-emerald-100 text-emerald-800"
+    ? "bg-success-surface text-success"
     : value === "médio"
-      ? "bg-amber-100 text-amber-900"
+      ? "bg-warning-surface text-warning"
       : "bg-muted text-muted-foreground";
   return <span className={`rounded-full px-2 py-0.5 text-xs ${className}`}>confiança {value}</span>;
 }
