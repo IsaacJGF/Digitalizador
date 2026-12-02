@@ -22,12 +22,12 @@ export const Route = createFileRoute("/documento")({
 });
 
 const REFERENCE_GROUP_COLORS = [
-  { bar: "bg-sky-500", border: "border-sky-300", banner: "border-sky-300 bg-sky-50 text-sky-800", badge: "bg-sky-100 text-sky-800" },
-  { bar: "bg-emerald-500", border: "border-emerald-300", banner: "border-emerald-300 bg-emerald-50 text-emerald-800", badge: "bg-emerald-100 text-emerald-800" },
-  { bar: "bg-amber-500", border: "border-amber-300", banner: "border-amber-300 bg-amber-50 text-amber-800", badge: "bg-amber-100 text-amber-800" },
-  { bar: "bg-rose-500", border: "border-rose-300", banner: "border-rose-300 bg-rose-50 text-rose-800", badge: "bg-rose-100 text-rose-800" },
-  { bar: "bg-violet-500", border: "border-violet-300", banner: "border-violet-300 bg-violet-50 text-violet-800", badge: "bg-violet-100 text-violet-800" },
-  { bar: "bg-cyan-500", border: "border-cyan-300", banner: "border-cyan-300 bg-cyan-50 text-cyan-800", badge: "bg-cyan-100 text-cyan-800" },
+  { bar: "bg-group-1", border: "border-group-1", banner: "border-group-1 bg-group-1-surface text-group-1", badge: "bg-group-1-surface text-group-1" },
+  { bar: "bg-group-2", border: "border-group-2", banner: "border-group-2 bg-group-2-surface text-group-2", badge: "bg-group-2-surface text-group-2" },
+  { bar: "bg-group-3", border: "border-group-3", banner: "border-group-3 bg-group-3-surface text-group-3", badge: "bg-group-3-surface text-group-3" },
+  { bar: "bg-group-4", border: "border-group-4", banner: "border-group-4 bg-group-4-surface text-group-4", badge: "bg-group-4-surface text-group-4" },
+  { bar: "bg-group-5", border: "border-group-5", banner: "border-group-5 bg-group-5-surface text-group-5", badge: "bg-group-5-surface text-group-5" },
+  { bar: "bg-group-6", border: "border-group-6", banner: "border-group-6 bg-group-6-surface text-group-6", badge: "bg-group-6-surface text-group-6" },
 ] as const;
 
 type ReferenceGroupColor = typeof REFERENCE_GROUP_COLORS[number];
@@ -196,7 +196,7 @@ function Page() {
               </p>
 
               {splitReferenceGroups.length > 0 && (
-                <div className="mb-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900">
+                <div className="mb-3 rounded-lg border border-warning bg-warning-surface p-3 text-xs text-warning">
                   <strong>Atenção:</strong> há {splitReferenceGroups.length} grupo{splitReferenceGroups.length > 1 ? "s" : ""} de mesma referência separado{splitReferenceGroups.length > 1 ? "s" : ""}. Na exportação, o texto-base será repetido quando a referência aparecer novamente.
                 </div>
               )}

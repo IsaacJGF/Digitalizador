@@ -1070,7 +1070,7 @@ function ReviewWorkspace() {
                             <div className="mt-2 flex flex-wrap gap-1.5 text-[10px] text-muted-foreground">
                               <span>{item.completed_criteria}/{item.total_criteria} critérios concluídos</span>
                               {item.pending_criteria > 0 && <span>· {item.pending_criteria} pendentes</span>}
-                              {item.attention_criteria > 0 && <span className="text-amber-600 dark:text-amber-400">· {item.attention_criteria} precisam de atenção</span>}
+                              {item.attention_criteria > 0 && <span className="text-warning">· {item.attention_criteria} precisam de atenção</span>}
                               {item.adjustment_count > 0 && <span className="text-primary">· {item.adjustment_count} ajuste(s) após revisão</span>}
                             </div>
                           </button>

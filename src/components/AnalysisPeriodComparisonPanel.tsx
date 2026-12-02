@@ -121,7 +121,7 @@ export function AnalysisPeriodComparisonPanel({ summary }: { summary: ProvaAnaly
         </div>
 
         {rangeOverlaps && (
-          <p className="mt-3 rounded-md bg-amber-50 p-2 text-xs text-amber-900">
+          <p className="mt-3 rounded-md bg-warning-surface p-2 text-xs text-warning">
             Os períodos se sobrepõem. As questões dos anos em comum entram nos dois lados da comparação.
           </p>
         )}
@@ -138,7 +138,7 @@ export function AnalysisPeriodComparisonPanel({ summary }: { summary: ProvaAnaly
       </div>
 
       {(periodA.total < 10 || periodB.total < 10) && (
-        <p className="rounded-lg border-l-4 border-amber-400 bg-amber-50 px-3 py-2 text-sm text-amber-950">
+        <p className="rounded-lg border-l-4 border-warning bg-warning-surface px-3 py-2 text-sm text-warning">
           Um dos períodos tem menos de 10 questões. Use as diferenças como descrição desta amostra, não como tendência consolidada.
         </p>
       )}
@@ -252,7 +252,7 @@ function VariationCard({ title, row, direction }: { title: string; row?: Compari
   const Icon = direction === "up" ? ArrowUpRight : ArrowDownRight;
   return (
     <div className="flex gap-3 rounded-xl border bg-card p-4">
-      <Icon className={"mt-0.5 size-5 " + (direction === "up" ? "text-emerald-600" : "text-amber-600")} />
+      <Icon className={"mt-0.5 size-5 " + (direction === "up" ? "text-success" : "text-warning")} />
       <div>
         <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{title}</p>
         {row ? (
@@ -274,7 +274,7 @@ function ChangeValue({ value }: { value: number }) {
   }
   const positive = value > 0;
   return (
-    <span className={"inline-flex items-center gap-1 text-xs font-medium " + (positive ? "text-emerald-700" : "text-amber-700")}>
+    <span className={"inline-flex items-center gap-1 text-xs font-medium " + (positive ? "text-success" : "text-warning")}>
       {positive ? <ArrowUpRight className="size-3" /> : <ArrowDownRight className="size-3" />}
       {formatSigned(value)} p.p.
     </span>

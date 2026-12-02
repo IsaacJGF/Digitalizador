@@ -95,7 +95,15 @@ const ANALYSIS_COLUMNS = [
   "referencia_imagem", "enunciado_imagem", "tem_imagem", "tem_equacao", "alternativas",
 ].join(",");
 
-const DONUT_COLORS = ["#2563eb", "#16a34a", "#f59e0b", "#dc2626", "#7c3aed", "#0891b2", "#64748b"];
+const DONUT_COLORS = [
+  "var(--chart-1)",
+  "var(--chart-2)",
+  "var(--chart-3)",
+  "var(--chart-4)",
+  "var(--chart-5)",
+  "var(--chart-6)",
+  "var(--chart-7)",
+];
 const FILTER_STORAGE_KEY = "paper-to-word-wiz.analysis.filters";
 const FREQUENCY_PAGE_SIZE = 12;
 const ANALYSIS_PAGE_SIZE = 500;
@@ -444,7 +452,7 @@ function AnalysisResult({ summary, filters }: { summary: ProvaAnalysisSummary; f
   return (
     <div className="space-y-4">
       {summary.total < 10 && (
-        <div className="rounded-lg border-l-4 border-amber-400 bg-amber-50 px-3 py-2 text-sm text-amber-950">
+        <div className="rounded-lg border-l-4 border-warning bg-warning-surface px-3 py-2 text-sm text-warning">
           <strong>Amostra pequena ({summary.total}):</strong> as tendências podem não representar um padrão sólido.
         </div>
       )}
@@ -573,9 +581,9 @@ function SummaryStrip({ summary, period }: { summary: ProvaAnalysisSummary; peri
 }
 
 function metricToneClass(tone: string) {
-  if (tone === "critical") return "border-red-200 bg-red-50";
-  if (tone === "warning") return "border-amber-200 bg-amber-50";
-  if (tone === "good") return "border-emerald-200 bg-emerald-50";
+  if (tone === "critical") return "border-destructive bg-danger-surface";
+  if (tone === "warning") return "border-warning bg-warning-surface";
+  if (tone === "good") return "border-success bg-success-surface";
   return "bg-background";
 }
 
@@ -1128,7 +1136,7 @@ function buildDonutGradient(rows: FrequencyRow[], total: number) {
 function heatmapCellColor(value: number, max: number) {
   if (!value || !max) return "var(--muted)";
   const opacity = 0.15 + (value / max) * 0.65;
-  return `rgba(37, 99, 235, ${opacity})`;
+  return `color-mix(in srgb, var(--heatmap-strong) ${opacity * 100}%, var(--card))`;
 }
 
 function percentage(value: number, total: number) {

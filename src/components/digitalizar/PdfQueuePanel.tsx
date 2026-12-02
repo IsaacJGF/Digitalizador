@@ -66,7 +66,7 @@ export function PdfQueuePanel({ queue, activeQueueJobId, isBusy, canProcess, onP
                 <div className="flex flex-wrap items-center gap-2">
                   <strong className="text-sm">Lote {index + 1}</strong>
                   <StatusBadge status={job.status} />
-                  {job.reviewed && <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-medium text-emerald-800">revisão aberta</span>}
+                  {job.reviewed && <span className="rounded-full bg-success-surface px-2 py-0.5 text-[11px] font-medium text-success">revisão aberta</span>}
                   <span className="text-xs text-muted-foreground">Páginas {formatPages(job.pages)}</span>
                 </div>
                 {job.result && (
@@ -99,7 +99,7 @@ function StatusBadge({ status }: { status: PdfQueueStatus }) {
     error: "erro",
   };
   const className = status === "done"
-    ? "bg-emerald-100 text-emerald-800"
+    ? "bg-success-surface text-success"
     : status === "error"
       ? "bg-destructive/10 text-destructive"
       : status === "processing"

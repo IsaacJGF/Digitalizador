@@ -123,9 +123,9 @@ function getMatrixMax(rows: CrossMatrixRow[]) {
 }
 
 function matrixCellColor(value: number, max: number) {
-  if (!value || !max) return "hsl(var(--muted))";
+  if (!value || !max) return "var(--muted)";
   const opacity = 0.12 + (value / max) * 0.68;
-  return `rgba(37, 99, 235, ${opacity})`;
+  return `color-mix(in srgb, var(--heatmap-strong) ${opacity * 100}%, var(--card))`;
 }
 
 function formatPercent(value: number) {

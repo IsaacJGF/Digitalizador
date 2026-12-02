@@ -48,3 +48,6 @@ D025 e D021 resolvidas na execução 46953684549; F091 aprovou negrito computado
 |---|---|---|---|---|
 | WD01-D028 | Leve — observação visual, a confirmar | Execução 46953684549, 02-evidencias-visuais/estados-especificos/F091__negrito-salvo.png: cartão exibe literalmente a marcação `**WD04**`, prévia renderiza peso 700 e GET confirma armazenamento | Determinar se exibição literal é intencional; comparar cartões, detalhes, prévia e editor. Caso inconsistente, alinhar renderização sem alterar texto armazenado, seleção, pesquisa ou exportação; retestar estilos, claro/escuro e casos sem marcação. Não declarar defeito funcional ou regressão comprovada. | WD-12 (cartões), WD-17 (renderizador/editor compartilhado) |
 Nenhum ajuste em código de produção. D028 não invalida F091 nem bloqueia encerramento.
+
+## Encerramento documental WD-02 — 02/12/2026
+WD01-D005: contraste semântico atendido no escopo de tokens/estados medidos, avaliação integral WD-19. WD02-D001/D002/D004/D005 resolvidas no escopo da execução 46968310642; WD02-D003 manutenção (Actions Node 20/24); WD02-D006 semântica preexistente (WD-05/WD-19). Intercorrência F001 baseline, HTTP 400 Connection reset by peer na fixture, não reproduzida no candidato. [Registro final de divergências e limitações](wd02/06-divergencias-e-limitacoes.md). Nenhuma correção de etapa posterior antecipada.

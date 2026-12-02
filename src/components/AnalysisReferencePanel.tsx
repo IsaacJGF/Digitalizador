@@ -38,7 +38,7 @@ export function AnalysisReferencePanel({ summary }: { summary: ProvaAnalysisSumm
                 <p className="text-xs text-muted-foreground">Mostra quantos itens cada texto-base gerou e quais conteúdos aparecem nele.</p>
               </div>
               {analysis.referencesWithMixedContent > 0 && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-1 text-xs text-amber-900">
+                <span className="inline-flex items-center gap-1 rounded-full bg-warning-surface px-2 py-1 text-xs text-warning">
                   <Shuffle className="size-3" /> {analysis.referencesWithMixedContent} mistura{analysis.referencesWithMixedContent === 1 ? "" : "m"} conteúdos
                 </span>
               )}
@@ -96,7 +96,7 @@ function ReferenceTable({ rows }: { rows: ReferenceAnalysisRow[] }) {
               </td>
               <td className="py-3 pr-3 text-xs text-muted-foreground">{row.years.length > 0 ? row.years.join(", ") : "—"}</td>
               <td className="py-3">
-                <span className={`rounded-full px-2 py-1 text-xs ${row.mixedContent ? "bg-amber-100 text-amber-900" : "bg-muted text-muted-foreground"}`}>
+                <span className={`rounded-full px-2 py-1 text-xs ${row.mixedContent ? "bg-warning-surface text-warning" : "bg-muted text-muted-foreground"}`}>
                   {row.mixedContent ? "mistura conteúdos" : "conteúdo único"}
                 </span>
               </td>

@@ -1,9 +1,9 @@
 # Controle cumulativo
-Estado: 1/20 aprovados (5%); 0/20 integrados. WD-01 encerrado documentalmente, PR #283 em rascunho, merge pendente de autorização específica. WD-02 a WD-20 aguardam.
+Estado atual: 2/20 aprovados (10%); 1/20 integrado (5%). WD-01 integrado pelo PR #283; WD-02 aprovado e encerrado documentalmente, PR #284 em rascunho, merge pendente de autorização específica. WD-03 a WD-20 aguardam.
 | PR | Estado |
 |---|---|
-| WD-01 — Auditoria inicial e prototipação | Aprovado e encerrado documentalmente — 97/100; 71/71; Refined Teal; merge não autorizado |
-| WD-02 — Cores, temas e superfícies | Aguardando |
+| WD-01 — Auditoria inicial e prototipação | Aprovado e integrado — 97/100; 71/71; Refined Teal; merge 88e3f913aa3617a73a4f617187f252844d18f5fb |
+| WD-02 — Cores, temas e superfícies | Aprovado e encerrado documentalmente — 98/100; 142/142; 12/12; 40/40; 15/15; merge não autorizado |
 | WD-03 — Tipografia e iconografia | Aguardando |
 | WD-04 — Espaçamentos e composição | Aguardando |
 | WD-05 — Componentes básicos | Aguardando |
@@ -28,3 +28,15 @@ R01 60/100; R02 66/100; R03 89/100; R04 93/100; R05 96/100 (execuções 46948085
 
 ## Encerramento definitivo — 02/12/2026
 Aprovação explícita da certificação complementar: 97/100, 71/71 cenários, 6/6 contratos, execução 46953684549. Refined Teal oficial. Matriz: 42 PASS, 29 PARTIAL, 56 NOT_RUN, 1 NOT_APPLICABLE_ROUTE, 0 FAIL. D025 resolvida, D028 registrada para WD-12/WD-17; demais destinos D019 WD-12, D020 WD-19, D026 WD-16, D027 WD-05. [Relatório definitivo](10-relatorio-final-wd01.md) e [índice de evidências](evidencias/indice-certificado-wd01.md). Não realizar merge nem iniciar WD-02 sem autorização específica.
+
+## Início autorizado WD-02
+WD-01 integrado: PR #283, commit 88e3f913aa3617a73a4f617187f252844d18f5fb, 97/100. 1/20 PRs integrados. WD-02 em implementação/auditoria, identidade Refined Teal. Ver [especificação](wd02/01-especificacao.md). Não integrar WD-02 nem iniciar WD-03 sem aprovação explícita.
+
+## WD-02 — Reteste 01 autorizado
+Execução inicial 46960321806: 142/142 cenários, 12/12 contratos, 140 capturas, 3.220/3.220 pares no candidato; falha de lint (WD02-D001), contraste composto (WD02-D002), aviso Node 20 (WD02-D003). Correções pontuais e novo gate para D002; aguardando execução e auditoria. [Registro do reteste](wd02/03-reteste-01.md). Sem aprovação A01–A15, merge ou WD-03.
+
+## WD-02 — Reteste 02 autorizado
+Reteste 01 (46963575009): 94/100, 142/142 cenários, 12/12 contratos, 14/15 gates. D001 resolvida, D002 pendente de certificação dinâmica, D003 manutenção. D004/D005 registradas e tratadas pontualmente no teste e na transição do ModeButton; D006 para WD-05/WD-19. [Protocolo R02](wd02/04-reteste-02.md). Aguardando execução e auditoria; sem merge ou WD-03.
+
+## Encerramento documental WD-02 — 02/12/2026
+Aprovação expressa: 98/100 (R01 94/100), 142/142 cenários, 12/12 contratos, 40/40 comparativos dinâmicos, 15/15 critérios, execução 46968310642. Matriz 128 IDs e limitações preservadas; D001/D002/D004/D005 resolvidas no escopo, D003 manutenção, D006 WD-05/19. Intercorrência HTTP 400 F001 somente baseline registrada. [Relatório definitivo](wd02/05-relatorio-definitivo.md), [matriz WD-02](wd02/matriz-wd02.csv), [divergências](wd02/06-divergencias-e-limitacoes.md) e [índice](wd02/07-indice-evidencias.md). 2/20 aprovados, 1/20 integrado. Não realizar merge, Reteste 03 ou WD-03 sem autorização específica.
