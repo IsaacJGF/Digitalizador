@@ -1,0 +1,3 @@
+# WD-01 — Reteste 05 | Preparação
+PR #283; baseline 09caf585634eaaf5857e1d9e77f43db8a20792db; anterior bd94a71899c1e1e1b057ae6312f6e426f9214abf.
+R04: 93/100, 58/67 cenários, 9 falhas. D021–D024 registrados. Oráculos corrigidos sem modificar src, inclusão/duplicação comparadas aos registros originais; validação de contrato com casos positivos e negativos. F123 exige aviso do ramo original, ausência de geração/download e controle ENEM positivo; eventual ausência de toast permanece registrada. 67 cenários anteriores mantidos e 4 adicionais (F019/F031/F088/F110), total 71; seis testes HTTP independentes. Matriz de 128 IDs. Sem acesso ao banco real. Preservar protótipos e isolamento. Resultados aguardam runner e auditoria independente. Nenhum merge, nenhum WD-02.

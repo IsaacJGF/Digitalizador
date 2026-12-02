@@ -1,0 +1,92 @@
+name: WD-01 - Reteste 05 complementar isolado
+on:
+  push:
+    branches: [codex/wd-01-auditoria-baseline]
+    # Regularizacao R05: disparar em todo push somente nesta branch de auditoria.
+permissions:
+  contents: read
+concurrency:
+  group: wd01-validation
+  cancel-in-progress: true
+jobs:
+  validation:
+    if: github.repository == 'IsaacJGF/Digitalizador' && github.ref == 'refs/heads/codex/wd-01-auditoria-baseline'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    env:
+      WD_BASE: 09caf585634eaaf5857e1d9e77f43db8a20792db
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Inicializar evidencias
+        shell: bash
+        run: |
+          echo "WD_OUT=$RUNNER_TEMP/wd01-evidence" >> "$GITHUB_ENV"
+          echo "WD_CHECKOUTS=$RUNNER_TEMP/wd01-checkouts" >> "$GITHUB_ENV"
+          echo "WD_BROWSER=$RUNNER_TEMP/wd01-browser" >> "$GITHUB_ENV"
+          echo "WD_ZIP=$RUNNER_TEMP/digitalizador-wd01-reteste-05-complementar.zip" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/wd01-evidence/03-testes" "$RUNNER_TEMP/wd01-browser"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.3.5'
+      - name: Testes comparativos sem credenciais
+        if: always()
+        run: python3 docs/design/validacao/technical.py
+      - name: Preparar navegador em diretorio externo
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p "$WD_OUT/03-testes" "$WD_BROWSER"
+          set +e
+          python3 -m venv "$WD_BROWSER/venv" > "$WD_OUT/03-testes/browser-install.txt" 2>&1
+          rc=$?
+          if [ "$rc" -eq 0 ]; then
+            "$WD_BROWSER/venv/bin/pip" install playwright==1.51.0 >> "$WD_OUT/03-testes/browser-install.txt" 2>&1
+            rc=$?
+          fi
+          if [ "$rc" -eq 0 ]; then
+            "$WD_BROWSER/venv/bin/python" -m playwright install --with-deps chromium >> "$WD_OUT/03-testes/browser-install.txt" 2>&1
+            rc=$?
+          fi
+          if [ "$rc" -eq 0 ]; then
+            npm --prefix "$WD_BROWSER" install --no-save --package-lock=false axe-core@4.10.3 >> "$WD_OUT/03-testes/browser-install.txt" 2>&1
+            rc=$?
+          fi
+          printf '\nEXIT_CODE=%s\n' "$rc" >> "$WD_OUT/03-testes/browser-install.txt"
+          exit "$rc"
+      - name: Validar prototipos e contrastes
+        if: always()
+        run: |
+          python3 -m py_compile docs/design/validacao/browser.py docs/design/validacao/fixture.py docs/design/validacao/scenarios_r04.py docs/design/validacao/fixture_contract_r05.py
+          "$WD_BROWSER/venv/bin/python" docs/design/validacao/browser.py prototypes
+      - name: Capturar baseline com fixture local em namespace isolado
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p "$WD_OUT/03-testes"
+          set +e
+          sudo unshare --net -- bash -c '
+            set -eu
+            ip link set lo up
+            exec runuser -u "$1" -- env -i HOME="$2" PATH="$3" CI=true LANG=C.UTF-8 WD_OUT="$4" WD_CHECKOUTS="$5" WD_BROWSER="$6" WD_BASE="$7" GITHUB_SHA="$8" WD_PARENT_NET="${10}" timeout 40m "$6/venv/bin/python" "$9" fixture
+          ' wd01 "$(id -un)" "$HOME" "$PATH" "$WD_OUT" "$WD_CHECKOUTS" "$WD_BROWSER" "$WD_BASE" "$GITHUB_SHA" "$GITHUB_WORKSPACE/docs/design/validacao/browser.py" "$(readlink /proc/self/ns/net)" > "$WD_OUT/03-testes/runtime-isolado.txt" 2>&1
+          rc=$?
+          printf '\nEXIT_CODE=%s\n' "$rc" >> "$WD_OUT/03-testes/runtime-isolado.txt"
+          exit "$rc"
+      - name: Consolidar evidencias e verificar ZIP
+        if: always()
+        run: python3 docs/design/validacao/package.py
+      - name: Publicar pacote para auditoria independente
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: digitalizador-wd01-reteste-05-complementar
+          path: ${{ runner.temp }}/digitalizador-wd01-reteste-05-complementar.zip
+          if-no-files-found: error
+          retention-days: 14
