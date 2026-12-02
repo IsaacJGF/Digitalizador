@@ -1,4 +1,4 @@
-name: WD-01 - Reteste 05 isolado
+name: WD-01 - Reteste 05 complementar isolado
 on:
   push:
     branches: [codex/wd-01-auditoria-baseline]
@@ -27,7 +27,7 @@ jobs:
           echo "WD_OUT=$RUNNER_TEMP/wd01-evidence" >> "$GITHUB_ENV"
           echo "WD_CHECKOUTS=$RUNNER_TEMP/wd01-checkouts" >> "$GITHUB_ENV"
           echo "WD_BROWSER=$RUNNER_TEMP/wd01-browser" >> "$GITHUB_ENV"
-          echo "WD_ZIP=$RUNNER_TEMP/digitalizador-wd01-reteste-05.zip" >> "$GITHUB_ENV"
+          echo "WD_ZIP=$RUNNER_TEMP/digitalizador-wd01-reteste-05-complementar.zip" >> "$GITHUB_ENV"
           mkdir -p "$RUNNER_TEMP/wd01-evidence/03-testes" "$RUNNER_TEMP/wd01-browser"
       - uses: actions/setup-node@v4
         with:
@@ -86,7 +86,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: digitalizador-wd01-reteste-05
-          path: ${{ runner.temp }}/digitalizador-wd01-reteste-05.zip
+          name: digitalizador-wd01-reteste-05-complementar
+          path: ${{ runner.temp }}/digitalizador-wd01-reteste-05-complementar.zip
           if-no-files-found: error
           retention-days: 14

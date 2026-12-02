@@ -448,7 +448,64 @@ def run_extra(check, get_page, prepare, fixture, out, snap):
         expect(e).to_have_value(expected)
         snap(page,"editor-formatacao")
         save_draft(page,{"enunciado":expected},"formatacao")
-    run("F091","Aplicar negrito (demais estilos pendentes)",lambda p:format_text(p,"Negrito","**WD04**"))
+    def certify_bold(page):
+        from urllib.request import urlopen
+        from urllib.parse import urlencode
+        evidence={"id":"F091","status":"FAIL","scope":"isolated synthetic fixture",
+                  "expected_markup":"**WD04**","expected_computed_font_weight":"700"}
+        dest=out/"03-testes"/"F091-certificacao-complementar.json"
+        def record():
+            dest.parent.mkdir(parents=True,exist_ok=True)
+            dest.write_text(json.dumps(evidence,ensure_ascii=False,indent=2),encoding="utf-8")
+        record()
+        try:
+            prepare(page,"/revisar")
+            e=page.get_by_placeholder("Enunciado",exact=True)
+            e.fill("WD04");e.focus();e.press("Control+a")
+            wrapper=e.locator("xpath=ancestor::div[.//button[@title='Negrito']][1]")
+            wrapper.get_by_title("Negrito",exact=True).click()
+            expect(e).to_have_value("**WD04**")
+            evidence["editor_markup"]=e.input_value()
+            record()
+            page.get_by_role("button",name="Pré-visualizar",exact=True).click()
+            d=page.get_by_role("dialog")
+            target=d.get_by_text("WD04",exact=True)
+            expect(target).to_have_count(1)
+            expect(target).to_be_visible()
+            observed=target.evaluate("""el=>({text:el.textContent,tag:el.tagName.toLowerCase(),
+                computed_font_weight:getComputedStyle(el).fontWeight})""")
+            evidence["preview"]=observed
+            record()
+            snap(page,"preview-negrito-computado")
+            assert observed["text"]=="WD04"
+            expect(target).to_have_css("font-weight","700")
+            assert observed["computed_font_weight"]=="700"
+            page.keyboard.press("Escape")
+            expect(d).not_to_be_visible()
+            expect(e).to_have_value("**WD04**")
+            snap(page,"editor-negrito")
+            saved=save_draft(page,{"enunciado":"**WD04**"},"negrito")
+            evidence["saved_record"]={"id":saved["id"],"enunciado":saved["enunciado"]}
+            record()
+            assert saved["id"] not in IDS
+            # Independent HTTP readback, only within the already verified loopback namespace.
+            query=urlencode({"id":"eq."+saved["id"],"select":"id,enunciado"})
+            with urlopen("http://127.0.0.1:4174/rest/v1/questions?"+query,timeout=5) as response:
+                status=response.status
+                data=json.load(response)
+            evidence["readback"]={"http_status":status,"rows":data}
+            record()
+            assert status==200 and len(data)==1
+            assert data[0]["id"]==saved["id"] and data[0]["enunciado"]=="**WD04**"
+            expect(page.get_by_role("heading",name="Questões salvas",exact=True)).to_be_visible()
+            snap(page,"negrito-salvo")
+            evidence["status"]="PASS"
+        except Exception as exc:
+            evidence["error"]=str(exc)
+            raise
+        finally:
+            record()
+    run("F091","Negrito: marcação, peso computado 700, salvamento e leitura HTTP do registro (demais estilos pendentes)",certify_bold)
     run("F092","Aplicar sobrescrito (subscrito pendente)",lambda p:format_text(p,"Sobrescrito","<sup>WD04</sup>"))
     def table_dialog(page):
         prepare(page,"/revisar")

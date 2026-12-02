@@ -33,3 +33,11 @@ Ambas preexistentes; nenhuma correção em src neste PR. O Reteste 04 registra a
 | WD01-D023 | Grave | F025/F034: 54 respostas HTTP 400 em inserções; nenhuma persistida | Validar contrato columns de POST em lote, rejeição atômica e integridade de originais; registrar payload e corpo do erro |
 | WD01-D024 | Moderada | F123: marcadores exibidos, aviso não capturado, ausência de download inconclusiva | Observar ramo de bloqueio, toast, requisições e downloads; controle ENEM positivo |
 A origem de D023 deve ser confirmada pelos testes de contrato e pelo navegador. Nenhuma correção em código de produção. D019 e D020 continuam programadas para WD-12 e WD-19. Não registrar resolução antes da auditoria independente.
+
+## Reteste 05 — certificação complementar (registro autorizado)
+| ID | Gravidade | Evidência nas execuções 46948085651 e 46948744067 | Ação / destino |
+|---|---|---|---|
+| WD01-D025 | Leve — infraestrutura | F091 exige strong, mas RichText.tsx renderiza span com fontWeight 700; marcação e prévia presentes, persistência não executada | WD-01: conferir texto exato e peso computado 700, marcação, salvamento e leitura HTTP; resolução depende da execução |
+| WD01-D026 | Moderada — evidência inconclusiva | F123 bloqueou PAS incompatível, sem geração/download, controle ENEM positivo; toast não observado nas duas execuções | WD-16: verificar notificação visual e acessibilidade; não presumir ausência do aviso na aplicação |
+| WD01-D027 | Leve — diagnóstico | F019 registra três avisos React de transição de Select controlado/não controlado; classificação persistida | WD-05: investigar estado dos Select, preservar comportamento funcional |
+D019 e D020 mantidas para WD-12 e WD-19. D021 permanece parcial até certificação F091; D022/D023 e bloqueio funcional D024 aprovados no escopo sintético. Nenhuma alteração em src.

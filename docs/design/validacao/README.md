@@ -14,3 +14,6 @@ Ampliação de 22 para 67 cenários em scenarios_r04.py e browser.py, casos inde
 ## Reteste 05
 Correções D021–D024: estado React conferido por campos, prévia e gravação; alternativas criadas antes de edição; POST columns validado em lote e rejeitado atomicamente quando inválido; bloqueio PAS com controle positivo ENEM. Seis testes HTTP antes da aplicação, somente após prova de isolamento. Payloads sintéticos e respostas de erro são registrados; nenhuma credencial é capturada. 71 cenários UI previstos, 150 protótipos e 70 capturas básicas. O manifesto registra a execução, não certifica o produto. Artefato digitalizador-wd01-reteste-05.zip.
 Regularização do disparo manual do Reteste 05.
+
+## Reteste 05 — certificação complementar
+A única alteração de cenário é F091: texto visível e font-weight computado 700, marcação no editor, salvamento com comparação dos registros originais, leitura HTTP do novo registro na fixture local. Evidência JSON própria e capturas. Os demais 70 cenários, seis contratos, isolamento e protótipos são repetidos sem alterações. O pacote chama-se digitalizador-wd01-reteste-05-complementar.zip. Sem Reteste 06 ou alteração em src; certificação depende da auditoria das evidências.
