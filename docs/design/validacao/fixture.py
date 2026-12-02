@@ -98,7 +98,7 @@ class Fixture:
                 self.send_header("Content-Type","application/json")
                 self.send_header("Access-Control-Allow-Origin","*")
                 self.send_header("Access-Control-Allow-Methods","GET,HEAD,POST,PATCH,DELETE,OPTIONS")
-                self.send_header("Access-Control-Allow-Headers","*")
+                self.send_header("Access-Control-Allow-Headers",self.headers.get("Access-Control-Request-Headers","authorization, apikey, content-type, x-client-info, prefer, range"))
                 self.send_header("Access-Control-Expose-Headers","Content-Range")
                 if count is not None:
                     n=len(body) if isinstance(body,list) else (1 if body else 0)
@@ -121,7 +121,12 @@ class Fixture:
                         if not u.path.startswith("/rest/v1/"):
                             event["status"]=404; self.send(404,{"message":"fixture: unsupported endpoint"}); return
                         if table=="rpc/count_catalog_usage" and self.command=="POST":
-                            event["status"]=200; self.send(200,0); return
+                            payload=json.loads(self.rfile.read(int(self.headers.get("Content-Length","0"))))
+                            columns={"area":"area_geral","conteudo":"conteudo_principal","subconteudo":"subconteudo_principal","relacionado":"conteudos_relacionados","tag":"tags_livres","prova":"prova","instituicao":"instituicao"}
+                            column=columns[payload["_kind"]]
+                            name=payload["_name"]
+                            count=sum(name in q.get(column,[]) if isinstance(q.get(column),list) else q.get(column)==name for q in owner.db["questions"])
+                            event["status"]=200; self.send(200,count); return
                         if table=="question_review_queue": data=queue(owner.db)
                         elif table in owner.db: data=owner.db[table]
                         else:

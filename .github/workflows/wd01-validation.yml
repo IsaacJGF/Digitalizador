@@ -1,4 +1,4 @@
-name: WD-01 - Reteste 02 isolado
+name: WD-01 - Reteste 03 isolado
 on:
   push:
     branches: [codex/wd-01-auditoria-baseline]
@@ -14,7 +14,7 @@ jobs:
   validation:
     if: github.repository == 'IsaacJGF/Digitalizador' && github.ref == 'refs/heads/codex/wd-01-auditoria-baseline'
     runs-on: ubuntu-24.04
-    timeout-minutes: 50
+    timeout-minutes: 55
     env:
       WD_BASE: 09caf585634eaaf5857e1d9e77f43db8a20792db
       CI: 'true'
@@ -29,7 +29,7 @@ jobs:
           echo "WD_OUT=$RUNNER_TEMP/wd01-evidence" >> "$GITHUB_ENV"
           echo "WD_CHECKOUTS=$RUNNER_TEMP/wd01-checkouts" >> "$GITHUB_ENV"
           echo "WD_BROWSER=$RUNNER_TEMP/wd01-browser" >> "$GITHUB_ENV"
-          echo "WD_ZIP=$RUNNER_TEMP/digitalizador-wd01-reteste-02.zip" >> "$GITHUB_ENV"
+          echo "WD_ZIP=$RUNNER_TEMP/digitalizador-wd01-reteste-03.zip" >> "$GITHUB_ENV"
           mkdir -p "$RUNNER_TEMP/wd01-evidence/03-testes" "$RUNNER_TEMP/wd01-browser"
       - uses: actions/setup-node@v4
         with:
@@ -76,8 +76,8 @@ jobs:
           sudo unshare --net -- bash -c '
             set -eu
             ip link set lo up
-            exec runuser -u "$1" -- env -i HOME="$2" PATH="$3" CI=true LANG=C.UTF-8 WD_OUT="$4" WD_CHECKOUTS="$5" WD_BROWSER="$6" WD_BASE="$7" GITHUB_SHA="$8" timeout 20m "$6/venv/bin/python" "$9" fixture
-          ' wd01 "$(id -un)" "$HOME" "$PATH" "$WD_OUT" "$WD_CHECKOUTS" "$WD_BROWSER" "$WD_BASE" "$GITHUB_SHA" "$GITHUB_WORKSPACE/docs/design/validacao/browser.py" > "$WD_OUT/03-testes/runtime-isolado.txt" 2>&1
+            exec runuser -u "$1" -- env -i HOME="$2" PATH="$3" CI=true LANG=C.UTF-8 WD_OUT="$4" WD_CHECKOUTS="$5" WD_BROWSER="$6" WD_BASE="$7" GITHUB_SHA="$8" WD_PARENT_NET="${10}" timeout 25m "$6/venv/bin/python" "$9" fixture
+          ' wd01 "$(id -un)" "$HOME" "$PATH" "$WD_OUT" "$WD_CHECKOUTS" "$WD_BROWSER" "$WD_BASE" "$GITHUB_SHA" "$GITHUB_WORKSPACE/docs/design/validacao/browser.py" "$(readlink /proc/self/ns/net)" > "$WD_OUT/03-testes/runtime-isolado.txt" 2>&1
           rc=$?
           printf '\nEXIT_CODE=%s\n' "$rc" >> "$WD_OUT/03-testes/runtime-isolado.txt"
           exit "$rc"
@@ -88,7 +88,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: digitalizador-wd01-reteste-02
-          path: ${{ runner.temp }}/digitalizador-wd01-reteste-02.zip
+          name: digitalizador-wd01-reteste-03
+          path: ${{ runner.temp }}/digitalizador-wd01-reteste-03.zip
           if-no-files-found: error
           retention-days: 14

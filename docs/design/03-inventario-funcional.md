@@ -21,3 +21,6 @@ Usar fixtures idênticas e resultados capturados no baseline: payloads e retorno
 
 ## Reteste 02 — aprofundamento estático
 Preservados F001–F103; adicionados F104–F128 com referência de componente e linhas do baseline. F040 revisado: ReviewGate permanece declarado, mas a rota usa ReviewWorkspace diretamente, portanto o fluxo de senha não é exposto no caminho atual. A matriz de execução gerada no ZIP distinguirá PASS, PARCIAL, FAIL, BLOQUEADO e NÃO EXECUTADO. Testes de interface com fixture local não validam o Supabase, IA, permissões, triggers ou integrações reais. O inventário ainda é passível de ampliação.
+
+## Reteste 03 — rastreabilidade de cenários
+Mantidos os 128 identificadores. 22 operações tiveram ação e oráculo refinados para cenário de navegador com fixture local. Não acrescentamos IDs redundantes. Cenários de múltiplas páginas, IA, RLS, integrações e estados não exercitados permanecem pendentes; não inferir cobertura da matriz a partir do número de capturas. Resultados no JSON, capturas individuais e matriz do ZIP.
