@@ -17,10 +17,6 @@ jobs:
     timeout-minutes: 50
     env:
       WD_BASE: 09caf585634eaaf5857e1d9e77f43db8a20792db
-      WD_OUT: ${{ runner.temp }}/wd01-evidence
-      WD_CHECKOUTS: ${{ runner.temp }}/wd01-checkouts
-      WD_BROWSER: ${{ runner.temp }}/wd01-browser
-      WD_ZIP: ${{ runner.temp }}/digitalizador-wd01-reteste-01.zip
       CI: 'true'
     steps:
       - uses: actions/checkout@v4
@@ -28,7 +24,13 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Inicializar evidencias
-        run: mkdir -p "$WD_OUT/03-testes" "$WD_BROWSER"
+        shell: bash
+        run: |
+          echo "WD_OUT=$RUNNER_TEMP/wd01-evidence" >> "$GITHUB_ENV"
+          echo "WD_CHECKOUTS=$RUNNER_TEMP/wd01-checkouts" >> "$GITHUB_ENV"
+          echo "WD_BROWSER=$RUNNER_TEMP/wd01-browser" >> "$GITHUB_ENV"
+          echo "WD_ZIP=$RUNNER_TEMP/digitalizador-wd01-reteste-01.zip" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/wd01-evidence/03-testes" "$RUNNER_TEMP/wd01-browser"
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
