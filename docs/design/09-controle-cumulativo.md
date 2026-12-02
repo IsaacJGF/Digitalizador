@@ -1,10 +1,10 @@
 # Controle cumulativo
-Estado atual: 2/20 aprovados (10%); 1/20 integrado (5%). WD-01 integrado pelo PR #283; WD-02 aprovado e encerrado documentalmente, PR #284 em rascunho, merge pendente de autorização específica. WD-03 a WD-20 aguardam.
+Estado atual: 3/20 aprovados (15%); 2/20 integrados (10%). WD-01 e WD-02 integrados pelos PRs #283 e #284; WD-03 aprovado e encerrado documentalmente, PR #285 em rascunho, merge pendente de autorização específica. WD-04 a WD-20 aguardam.
 | PR | Estado |
 |---|---|
 | WD-01 — Auditoria inicial e prototipação | Aprovado e integrado — 97/100; 71/71; Refined Teal; merge 88e3f913aa3617a73a4f617187f252844d18f5fb |
-| WD-02 — Cores, temas e superfícies | Aprovado e encerrado documentalmente — 98/100; 142/142; 12/12; 40/40; 15/15; merge não autorizado |
-| WD-03 — Tipografia e iconografia | Aguardando |
+| WD-02 — Cores, temas e superfícies | Aprovado e integrado — 98/100; 142/142; 12/12; 40/40; 15/15; merge bf41a9b7b7084cb1fbf9242bdc8e5eee38980874 |
+| WD-03 — Tipografia e iconografia | Aprovado e encerrado documentalmente — 98/100; 21/21; 716/716; 267/267; 40/40; 320/320; 142/142; merge não autorizado |
 | WD-04 — Espaçamentos e composição | Aguardando |
 | WD-05 — Componentes básicos | Aguardando |
 | WD-06 — Navegação global | Aguardando |
@@ -40,3 +40,12 @@ Reteste 01 (46963575009): 94/100, 142/142 cenários, 12/12 contratos, 14/15 gate
 
 ## Encerramento documental WD-02 — 02/12/2026
 Aprovação expressa: 98/100 (R01 94/100), 142/142 cenários, 12/12 contratos, 40/40 comparativos dinâmicos, 15/15 critérios, execução 46968310642. Matriz 128 IDs e limitações preservadas; D001/D002/D004/D005 resolvidas no escopo, D003 manutenção, D006 WD-05/19. Intercorrência HTTP 400 F001 somente baseline registrada. [Relatório definitivo](wd02/05-relatorio-definitivo.md), [matriz WD-02](wd02/matriz-wd02.csv), [divergências](wd02/06-divergencias-e-limitacoes.md) e [índice](wd02/07-indice-evidencias.md). 2/20 aprovados, 1/20 integrado. Não realizar merge, Reteste 03 ou WD-03 sem autorização específica.
+
+## Início autorizado WD-03
+WD-01 integrado (97/100), WD-02 integrado (98/100) PR #284, merge bf41a9b7b7084cb1fbf9242bdc8e5eee38980874. 2/20 aprovados e integrados (10%). WD-03 tipografia/iconografia em implementação e validação; Refined Teal preservado. [Especificação](wd03/01-especificacao.md). Sem aprovação presumida, merge ou WD-04.
+
+## WD-03 — Reteste 01 autorizado
+Primeira execução 46974465744: 93/100, 20/21 gates, 142/142 cenários, 12/12 contratos. WD03-D001/D002 em correção pontual e certificação; WD03-D003 encaminhada a WD-06/WD-19. [Registro e protocolo](wd03/03-reteste-01.md). 2/20 integrados. Sem merge ou WD-04.
+
+## Encerramento documental WD-03 — 02/12/2026
+Aprovação expressa: 98/100 (inicial 93/100), 21/21 gates, 142/142 cenários, 12/12 contratos, 716/716 metadados, 267/267 badges, 40/40 estados, 320/320 verificações, 70/70 títulos, 4.353/4.353 ícones, 40/40 comparativos dinâmicos. Execução 46978757216. D001/D002 resolvidas; D003 WD-06/WD-19, 56 compressões preexistentes. Matriz 128 IDs e limitações preservadas. [Relatório](wd03/04-relatorio-definitivo.md), [certificação](wd03/05-certificacao-tipografica-iconografica.md), [matriz](wd03/matriz-wd03.csv), [divergências](wd03/06-divergencias-e-limitacoes.md), [índice](wd03/07-indice-evidencias.md). 3/20 aprovados, 2/20 integrados; sem Reteste 02, merge ou WD-04 até autorização específica.

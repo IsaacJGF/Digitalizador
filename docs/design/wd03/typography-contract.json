@@ -1,0 +1,90 @@
+{
+  "fontStack": "ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+  "scale": {
+    "meta": [
+      11,
+      16
+    ],
+    "xs": [
+      12,
+      16
+    ],
+    "sm": [
+      14,
+      20
+    ],
+    "base": [
+      16,
+      24
+    ],
+    "lg": [
+      18,
+      28
+    ],
+    "xl": [
+      20,
+      28
+    ],
+    "2xl": [
+      24,
+      32
+    ]
+  },
+  "pageTitle": {
+    "mobile": [
+      20,
+      28
+    ],
+    "desktop": [
+      24,
+      32
+    ],
+    "breakpoint": 640,
+    "weight": 600,
+    "trackingEm": -0.025
+  },
+  "icons": {
+    "library": "lucide-react",
+    "defaultStroke": 1.75,
+    "compactStroke": 2,
+    "compactClasses": [
+      "size-3",
+      "size-3.5",
+      "h-3",
+      "h-3.5"
+    ],
+    "nominalSizes": [
+      12,
+      14,
+      16,
+      20,
+      24
+    ]
+  },
+  "routes": {
+    "/": "Digitalizar questão",
+    "/revisar": "Revisar digitalização",
+    "/questoes": "Questões salvas",
+    "/revisao-interna": "Revisão de questões",
+    "/catalogos": "Catálogos",
+    "/analise-provas": "Análise de Provas",
+    "/documento": "Criar documento"
+  },
+  "allowedSource": [
+    "src/components/AnalysisLanguagePanel.tsx",
+    "src/components/AnalysisReferencePanel.tsx",
+    "src/components/AppLayout.tsx",
+    "src/components/digitalizar/DigitalizarPage.tsx",
+    "src/components/digitalizar/StepBlock.tsx",
+    "src/components/ui/badge.tsx",
+    "src/components/ui/dialog.tsx",
+    "src/components/ui/select.tsx",
+    "src/routes/analise-provas.tsx",
+    "src/routes/catalogos.tsx",
+    "src/routes/documento.tsx",
+    "src/routes/questoes.tsx",
+    "src/routes/revisao-interna.tsx",
+    "src/routes/revisar.tsx",
+    "src/styles.css"
+  ]
+}

@@ -1,0 +1,520 @@
+{
+  "baseline": "bf41a9b7b7084cb1fbf9242bdc8e5eee38980874",
+  "method": "Selected route/shared UI source inventory; class occurrences, not rendered nodes. Not a full source-tree census.",
+  "files": [
+    {
+      "path": "src/components/AnalysisLanguagePanel.tsx",
+      "headings": [
+        {
+          "line": 12,
+          "text": "<h2 className=\"font-semibold\">Análise de termos e comandos</h2>"
+        },
+        {
+          "line": 38,
+          "text": "<h3 className=\"font-semibold\">{title}</h3>"
+        }
+      ],
+      "baseline_text": {
+        "text-sm": 4,
+        "text-xs": 4,
+        "text-[11px]": 1
+      },
+      "candidate_text": {
+        "text-base": 1,
+        "text-sm": 4,
+        "text-xs": 4,
+        "text-meta": 1
+      },
+      "weights": {
+        "font-semibold": 2,
+        "font-medium": 2
+      },
+      "icon_size_classes": {
+        "size-5": 1,
+        "size-3": 1
+      },
+      "lucide_import": true,
+      "changed": true
+    },
+    {
+      "path": "src/components/AnalysisReferencePanel.tsx",
+      "headings": [
+        {
+          "line": 13,
+          "text": "<h2 className=\"font-semibold\">Análise de referências/textos-base</h2>"
+        },
+        {
+          "line": 37,
+          "text": "<h3 className=\"font-semibold\">Referências com mais itens</h3>"
+        }
+      ],
+      "baseline_text": {
+        "text-sm": 4,
+        "text-xs": 10,
+        "text-3xl": 1,
+        "text-[10px]": 2
+      },
+      "candidate_text": {
+        "text-base": 1,
+        "text-sm": 4,
+        "text-xs": 10,
+        "text-3xl": 1,
+        "text-meta": 2
+      },
+      "weights": {
+        "font-semibold": 3,
+        "font-medium": 8,
+        "font-bold": 1
+      },
+      "icon_size_classes": {
+        "size-5": 6,
+        "size-3": 1
+      },
+      "lucide_import": true,
+      "changed": true
+    },
+    {
+      "path": "src/components/AppLayout.tsx",
+      "headings": [],
+      "baseline_text": {
+        "text-sm": 2,
+        "text-xs": 2,
+        "text-[10px]": 1
+      },
+      "candidate_text": {
+        "text-sm": 2,
+        "text-xs": 2,
+        "text-meta": 1
+      },
+      "weights": {
+        "font-semibold": 1,
+        "font-medium": 1
+      },
+      "icon_size_classes": {
+        "size-5": 1,
+        "size-4": 5
+      },
+      "lucide_import": true,
+      "changed": true
+    },
+    {
+      "path": "src/components/digitalizar/DigitalizarPage.tsx",
+      "headings": [
+        {
+          "line": 539,
+          "text": "<h1 className=\"text-2xl font-bold tracking-tight sm:text-3xl\">Digitalizar questão</h1>"
+        },
+        {
+          "line": 545,
+          "text": "<h2 className=\"font-semibold\">Etapa 1 — Escolher origem</h2>"
+        }
+      ],
+      "baseline_text": {
+        "text-2xl": 1,
+        "text-3xl": 1,
+        "text-sm": 2,
+        "text-xs": 2
+      },
+      "candidate_text": {
+        "text-xl": 1,
+        "text-2xl": 1,
+        "text-base": 1,
+        "text-sm": 2,
+        "text-xs": 2
+      },
+      "weights": {
+        "font-bold": 1,
+        "font-semibold": 3
+      },
+      "icon_size_classes": {
+        "size-4": 3
+      },
+      "lucide_import": true,
+      "changed": true
+    },
+    {
+      "path": "src/components/digitalizar/StepBlock.tsx",
+      "headings": [
+        {
+          "line": 7,
+          "text": "<h2 className=\"font-semibold\">{title}</h2>"
+        }
+      ],
+      "baseline_text": {
+        "text-sm": 1
+      },
+      "candidate_text": {
+        "text-base": 1,
+        "text-sm": 1
+      },
+      "weights": {
+        "font-semibold": 1
+      },
+      "icon_size_classes": {},
+      "lucide_import": false,
+      "changed": true
+    },
+    {
+      "path": "src/components/ui/dialog.tsx",
+      "headings": [],
+      "baseline_text": {
+        "text-lg": 1,
+        "text-sm": 1
+      },
+      "candidate_text": {
+        "text-lg": 1,
+        "text-sm": 1
+      },
+      "weights": {
+        "font-semibold": 1
+      },
+      "icon_size_classes": {
+        "h-4": 1,
+        "w-4": 1
+      },
+      "lucide_import": true,
+      "changed": true
+    },
+    {
+      "path": "src/components/ui/select.tsx",
+      "headings": [],
+      "baseline_text": {
+        "text-sm": 3
+      },
+      "candidate_text": {
+        "text-sm": 3
+      },
+      "weights": {
+        "font-semibold": 1
+      },
+      "icon_size_classes": {
+        "h-4": 4,
+        "w-4": 4,
+        "h-3.5": 1,
+        "w-3.5": 1
+      },
+      "lucide_import": true,
+      "changed": true
+    },
+    {
+      "path": "src/routes/analise-provas.tsx",
+      "headings": [
+        {
+          "line": 247,
+          "text": "<h1 className=\"text-2xl font-semibold tracking-tight\">Análise de Provas</h1>"
+        },
+        {
+          "line": 593,
+          "text": "<h2 className=\"mb-3 text-sm font-semibold\">Por tipo de questão</h2>"
+        },
+        {
+          "line": 719,
+          "text": "<h2 className=\"mb-3 text-sm font-semibold\">{title}</h2>"
+        },
+        {
+          "line": 738,
+          "text": "<h2 className=\"text-sm font-semibold\">{title}</h2>"
+        },
+        {
+          "line": 813,
+          "text": "<h3 className=\"text-sm font-semibold\">Itens encontrados</h3>"
+        },
+        {
+          "line": 874,
+          "text": "<h3 className=\"mb-2 text-sm font-semibold\">{title}</h3>"
+        }
+      ],
+      "baseline_text": {
+        "text-2xl": 2,
+        "text-sm": 23,
+        "text-[10px]": 3,
+        "text-xs": 17,
+        "text-[11px]": 3,
+        "text-xl": 2
+      },
+      "candidate_text": {
+        "text-xl": 3,
+        "text-2xl": 2,
+        "text-sm": 23,
+        "text-meta": 6,
+        "text-xs": 17
+      },
+      "weights": {
+        "font-semibold": 11,
+        "font-medium": 7,
+        "font-mono": 1
+      },
+      "icon_size_classes": {
+        "size-4": 16,
+        "size-3": 2,
+        "size-3.5": 4
+      },
+      "lucide_import": true,
+      "changed": true
+    },
+    {
+      "path": "src/routes/catalogos.tsx",
+      "headings": [
+        {
+          "line": 43,
+          "text": "<h1 className=\"text-2xl font-bold\">Catálogos</h1>"
+        },
+        {
+          "line": 344,
+          "text": "<h2 className=\"font-semibold\">Árvore de conteúdos</h2>"
+        },
+        {
+          "line": 452,
+          "text": "<DialogTitle>Novo item — {addingKind ? CATALOG_LABEL[addingKind] : \"\"}</DialogTitle>"
+        },
+        {
+          "line": 482,
+          "text": "<DialogTitle>Editar item</DialogTitle>"
+        },
+        {
+          "line": 512,
+          "text": "<DialogTitle>Mesclar “{merging?.item.nome}”</DialogTitle>"
+        },
+        {
+          "line": 776,
+          "text": "<DialogHeader><DialogTitle>Novo item — {CATALOG_LABEL[kind]}</DialogTitle></DialogHeader>"
+        },
+        {
+          "line": 810,
+          "text": "<DialogTitle>Editar item</DialogTitle>"
+        },
+        {
+          "line": 841,
+          "text": "<DialogTitle>Mesclar \"{merging?.nome}\"</DialogTitle>"
+        }
+      ],
+      "baseline_text": {
+        "text-2xl": 1,
+        "text-sm": 7,
+        "text-xs": 10
+      },
+      "candidate_text": {
+        "text-xl": 1,
+        "text-2xl": 1,
+        "text-sm": 7,
+        "text-xs": 10,
+        "text-base": 1
+      },
+      "weights": {
+        "font-bold": 1,
+        "font-semibold": 2,
+        "font-medium": 4
+      },
+      "icon_size_classes": {
+        "size-3.5": 6,
+        "size-4": 12,
+        "size-6": 2,
+        "size-5": 1,
+        "w-5": 1,
+        "w-6": 1,
+        "w-4": 1
+      },
+      "lucide_import": true,
+      "changed": true
+    },
+    {
+      "path": "src/routes/documento.tsx",
+      "headings": [
+        {
+          "line": 169,
+          "text": "<h1 className=\"text-xl font-bold\">Nenhuma questão selecionada</h1>"
+        },
+        {
+          "line": 183,
+          "text": "<h1 className=\"text-2xl font-bold\">Criar documento</h1>"
+        },
+        {
+          "line": 193,
+          "text": "<h2 className=\"font-semibold mb-2\">Questões ({questions.length})</h2>"
+        },
+        {
+          "line": 306,
+          "text": "<h2 className=\"font-semibold\">Configuração</h2>"
+        }
+      ],
+      "baseline_text": {
+        "text-xl": 1,
+        "text-2xl": 1,
+        "text-xs": 15,
+        "text-sm": 6
+      },
+      "candidate_text": {
+        "text-xl": 2,
+        "text-2xl": 1,
+        "text-base": 2,
+        "text-xs": 15,
+        "text-sm": 6
+      },
+      "weights": {
+        "font-bold": 3,
+        "font-semibold": 2,
+        "font-medium": 2
+      },
+      "icon_size_classes": {
+        "size-6": 1,
+        "size-4": 5,
+        "size-3.5": 1,
+        "size-3": 2,
+        "w-4": 1,
+        "h-3": 1
+      },
+      "lucide_import": true,
+      "changed": true
+    },
+    {
+      "path": "src/routes/questoes.tsx",
+      "headings": [
+        {
+          "line": 724,
+          "text": "<h1 className=\"text-2xl font-bold\">Questões salvas</h1>"
+        },
+        {
+          "line": 919,
+          "text": "<DialogTitle className=\"text-base\">Filtro avançado</DialogTitle>"
+        },
+        {
+          "line": 1091,
+          "text": "<DialogTitle>Referência/texto-base</DialogTitle>"
+        },
+        {
+          "line": 1180,
+          "text": "<DialogTitle>{formatQuestionSource(question) || \"Questão\"}</DialogTitle>"
+        },
+        {
+          "line": 1208,
+          "text": "<h3 className=\"mb-2 text-sm font-semibold\">Observações</h3>"
+        },
+        {
+          "line": 1258,
+          "text": "<DialogHeader><DialogTitle>Itens da mesma referência</DialogTitle><DialogDescription>Selecione itens individuais ou adicione todo o grupo à avaliação.</DialogDescription></DialogHeader>"
+        }
+      ],
+      "baseline_text": {
+        "text-2xl": 1,
+        "text-sm": 16,
+        "text-xs": 12,
+        "text-[10px]": 4,
+        "text-[11px]": 1,
+        "text-base": 1
+      },
+      "candidate_text": {
+        "text-xl": 1,
+        "text-2xl": 1,
+        "text-sm": 16,
+        "text-xs": 12,
+        "text-meta": 5,
+        "text-base": 1
+      },
+      "weights": {
+        "font-bold": 1,
+        "font-normal": 6,
+        "font-medium": 3,
+        "font-semibold": 4
+      },
+      "icon_size_classes": {
+        "size-4": 13,
+        "size-3.5": 9,
+        "size-6": 1,
+        "size-3": 3,
+        "size-5": 3
+      },
+      "lucide_import": true,
+      "changed": true
+    },
+    {
+      "path": "src/routes/revisao-interna.tsx",
+      "headings": [
+        {
+          "line": 255,
+          "text": "<h1 className=\"text-lg font-semibold\">Revisão interna</h1>"
+        },
+        {
+          "line": 848,
+          "text": "<h1 className=\"mt-1 text-2xl font-bold\">Revisão de questões</h1>"
+        },
+        {
+          "line": 1028,
+          "text": "<h2 className=\"font-semibold\">Fila</h2>"
+        },
+        {
+          "line": 1237,
+          "text": "<h2 className=\"font-semibold\">Checklist da questão</h2>"
+        },
+        {
+          "line": 1292,
+          "text": "<h2 className=\"font-semibold\">Checklist da questão</h2>"
+        },
+        {
+          "line": 1340,
+          "text": "<h3 className=\"mb-2 text-sm font-semibold\">{title}</h3>"
+        }
+      ],
+      "baseline_text": {
+        "text-lg": 1,
+        "text-sm": 20,
+        "text-2xl": 2,
+        "text-xs": 18,
+        "text-[10px]": 2
+      },
+      "candidate_text": {
+        "text-lg": 1,
+        "text-sm": 20,
+        "text-xl": 1,
+        "text-2xl": 2,
+        "text-xs": 18,
+        "text-base": 3,
+        "text-meta": 2
+      },
+      "weights": {
+        "font-semibold": 7,
+        "font-bold": 1,
+        "font-medium": 7
+      },
+      "icon_size_classes": {
+        "size-4": 13,
+        "size-5": 1,
+        "size-6": 1
+      },
+      "lucide_import": true,
+      "changed": true
+    },
+    {
+      "path": "src/routes/revisar.tsx",
+      "headings": [
+        {
+          "line": 392,
+          "text": "<h1 className=\"text-xl sm:text-2xl font-bold\">Revisar digitalização</h1>"
+        }
+      ],
+      "baseline_text": {
+        "text-xl": 1,
+        "text-2xl": 1,
+        "text-sm": 6,
+        "text-xs": 1
+      },
+      "candidate_text": {
+        "text-xl": 1,
+        "text-2xl": 1,
+        "text-sm": 6,
+        "text-xs": 1
+      },
+      "weights": {
+        "font-bold": 2,
+        "font-medium": 3,
+        "font-mono": 1
+      },
+      "icon_size_classes": {
+        "size-4": 6,
+        "size-3.5": 3,
+        "size-3": 7
+      },
+      "lucide_import": true,
+      "changed": true
+    }
+  ]
+}

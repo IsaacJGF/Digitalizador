@@ -845,7 +845,12 @@ function ReviewWorkspace() {
               <ClipboardCheck className="size-4 text-primary" />
               <span>Ferramenta interna</span>
             </div>
-            <h1 className="mt-1 text-2xl font-bold">Revisão de questões</h1>
+            <h1
+              data-wd-type="page-title"
+              className="mt-1 text-xl font-semibold tracking-tight sm:text-2xl"
+            >
+              Revisão de questões
+            </h1>
             <p className="text-sm text-muted-foreground">
               Encontre uma questão, confira o registro completo e edite pelo fluxo normal do sistema.
             </p>
@@ -1025,7 +1030,7 @@ function ReviewWorkspace() {
         <div className="grid gap-4 xl:grid-cols-[minmax(250px,300px)_minmax(0,1.2fr)_minmax(320px,0.8fr)]">
           <aside className="flex min-h-[360px] flex-col overflow-hidden rounded-xl border bg-card">
             <div className="border-b px-4 py-3">
-              <h2 className="font-semibold">Fila</h2>
+              <h2 className="font-semibold text-base">Fila</h2>
               <p className="text-xs text-muted-foreground">
                 {queueMode === "pending"
                   ? "Questões com pelo menos um critério pendente."
@@ -1067,7 +1072,7 @@ function ReviewWorkspace() {
                               </span>
                             </div>
                             <p className="mt-1 line-clamp-3 text-sm text-foreground">{excerpt || "Enunciado não preenchido."}</p>
-                            <div className="mt-2 flex flex-wrap gap-1.5 text-[10px] text-muted-foreground">
+                            <div className="mt-2 flex flex-wrap gap-1.5 text-meta text-muted-foreground">
                               <span>{item.completed_criteria}/{item.total_criteria} critérios concluídos</span>
                               {item.pending_criteria > 0 && <span>· {item.pending_criteria} pendentes</span>}
                               {item.attention_criteria > 0 && <span className="text-warning">· {item.attention_criteria} precisam de atenção</span>}
@@ -1234,7 +1239,7 @@ function ReviewWorkspace() {
               <section className="space-y-3 rounded-xl border bg-card p-4" aria-label="Checklist de revisão">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
-                    <h2 className="font-semibold">Checklist da questão</h2>
+                    <h2 className="font-semibold text-base">Checklist da questão</h2>
                     <p className="text-xs text-muted-foreground">
                       Marque cada critério. Questões com itens incompletos continuam na fila de pendentes.
                     </p>
@@ -1256,7 +1261,7 @@ function ReviewWorkspace() {
                         <div key={id} className="grid gap-2 rounded-lg border p-3">
                           <div>
                             <p className="text-sm font-medium">{label}</p>
-                            {check?.updated_at && <p className="text-[10px] text-muted-foreground">Atualizado {formatReviewDate(check.updated_at)}</p>}
+                            {check?.updated_at && <p className="text-meta text-muted-foreground">Atualizado {formatReviewDate(check.updated_at)}</p>}
                           </div>
                           <Select
                             value={status}
@@ -1289,7 +1294,7 @@ function ReviewWorkspace() {
               </section>
             ) : (
               <section className="flex min-h-32 flex-col justify-center rounded-xl border bg-card p-4" aria-label="Checklist de revisão">
-                <h2 className="font-semibold">Checklist da questão</h2>
+                <h2 className="font-semibold text-base">Checklist da questão</h2>
                 <p className="mt-1 text-sm text-muted-foreground">
                   {loadingQuestion ? "Carregando questão e checklist..." : "Selecione uma questão na fila para exibir o checklist."}
                 </p>

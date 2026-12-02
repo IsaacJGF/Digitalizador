@@ -10,3 +10,9 @@ WD-01 integrado em 88e3f913aa3617a73a4f617187f252844d18f5fb. [Especificação Re
 
 ## Encerramento documental WD-02 — 02/12/2026
 **98/100, 142/142 cenários, 12/12 contratos, 40/40 comparativos dinâmicos, 15/15 critérios.** Refined Teal mantido. [Relatório definitivo](wd02/05-relatorio-definitivo.md), [matriz comparativa certificada](wd02/matriz-wd02.csv), [divergências e limitações](wd02/06-divergencias-e-limitacoes.md), [índice certificado](wd02/07-indice-evidencias.md). WD-01 integrado, WD-02 aprovado documentalmente, merge pendente de autorização específica, WD-03 não iniciado.
+
+## WD-03 — Tipografia e iconografia
+WD-02 integrado em bf41a9b7b7084cb1fbf9242bdc8e5eee38980874. [Especificação](wd03/01-especificacao.md) · [Inventário](wd03/inventario-tipografico.json) · [Protocolo](wd03/02-protocolo-evidencias.md). Refined Teal preservado; validação comparativa isolada pendente. Sem merge ou WD-04.
+
+## Encerramento documental WD-03 — 02/12/2026
+**98/100, 21/21 critérios, 716/716 metadados, 267/267 badges, 40/40 estados, 320/320 checks, 142/142 cenários.** [Relatório definitivo](wd03/04-relatorio-definitivo.md) · [Certificação tipográfica/iconográfica](wd03/05-certificacao-tipografica-iconografica.md) · [Matriz](wd03/matriz-wd03.csv) · [Divergências e limitações](wd03/06-divergencias-e-limitacoes.md) · [Índice certificado](wd03/07-indice-evidencias.md). WD-01/02 integrados; WD-03 aprovado documentalmente; merge pendente; WD-04 não iniciado.

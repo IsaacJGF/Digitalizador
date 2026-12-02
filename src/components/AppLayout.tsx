@@ -79,7 +79,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
         </nav>
       </header>
       <main className={cn("flex-1", isReviewPage && "pb-28")}>{children}</main>
-      <footer className="py-3 text-center text-[10px] text-muted-foreground">
+      <footer className="py-3 text-center text-meta text-muted-foreground">
         Criado por Isaac Jose
       </footer>
       {isReviewPage && <ReviewSaveDock />}

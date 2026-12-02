@@ -389,7 +389,12 @@ function Page() {
             <Button variant="ghost" size="sm" asChild>
               <Link to="/"><ArrowLeft className="size-4" /> Voltar</Link>
             </Button>
-            <h1 className="text-xl sm:text-2xl font-bold">Revisar digitalização</h1>
+            <h1
+              data-wd-type="page-title"
+              className="text-xl font-semibold tracking-tight sm:text-2xl"
+            >
+              Revisar digitalização
+            </h1>
           </div>
           <div className="flex gap-2">
             <Button variant="outline" onClick={() => setPreviewOpen(true)} className="gap-2">

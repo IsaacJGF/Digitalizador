@@ -1,0 +1,283 @@
+{
+  "sourceRun": 46974465744,
+  "sourceArtifact": 15655818811,
+  "sourceZipSha256": "13ba95c26f561e6bd72428f8435ec3382a2c20ef28372ca88ef59df254fb431a",
+  "basicRoutes": {
+    "/": {
+      "metadata": 1,
+      "badges": 0
+    },
+    "/analise-provas": {
+      "metadata": 9,
+      "badges": 0
+    },
+    "/catalogos": {
+      "metadata": 1,
+      "badges": 0
+    },
+    "/documento": {
+      "metadata": 1,
+      "badges": 0
+    },
+    "/questoes": {
+      "metadata": 17,
+      "badges": 12
+    },
+    "/revisao-interna": {
+      "metadata": 12,
+      "badges": 0
+    },
+    "/revisar": {
+      "metadata": 1,
+      "badges": 0
+    }
+  },
+  "states": [
+    {
+      "id": "F016",
+      "label": "enunciado-antes-salvar",
+      "metadata": 1,
+      "badges": 0
+    },
+    {
+      "id": "F016",
+      "label": "preview",
+      "metadata": 1,
+      "badges": 0
+    },
+    {
+      "id": "F018",
+      "label": "alternativa-antes-salvar",
+      "metadata": 1,
+      "badges": 0
+    },
+    {
+      "id": "F018",
+      "label": "preview",
+      "metadata": 1,
+      "badges": 0
+    },
+    {
+      "id": "F021",
+      "label": "ano-antes-salvar",
+      "metadata": 1,
+      "badges": 0
+    },
+    {
+      "id": "F023",
+      "label": "gabarito-observacao-antes-salvar",
+      "metadata": 1,
+      "badges": 0
+    },
+    {
+      "id": "F025",
+      "label": "classificacao-incompleta-antes-salvar",
+      "metadata": 1,
+      "badges": 0
+    },
+    {
+      "id": "F028",
+      "label": "filtro-avancado",
+      "metadata": 17,
+      "badges": 12
+    },
+    {
+      "id": "F028",
+      "label": "filtro-optica-aplicado",
+      "metadata": 5,
+      "badges": 3
+    },
+    {
+      "id": "F028",
+      "label": "filtros-limpos-d019",
+      "metadata": 17,
+      "badges": 12
+    },
+    {
+      "id": "F031",
+      "label": "pagina-final",
+      "metadata": 9,
+      "badges": 6
+    },
+    {
+      "id": "F033",
+      "label": "editor-questao",
+      "metadata": 17,
+      "badges": 12
+    },
+    {
+      "id": "F036",
+      "label": "referencia-edicao",
+      "metadata": 17,
+      "badges": 12
+    },
+    {
+      "id": "F036",
+      "label": "referencia-leitura",
+      "metadata": 17,
+      "badges": 12
+    },
+    {
+      "id": "F048",
+      "label": "revisao-editor",
+      "metadata": 12,
+      "badges": 0
+    },
+    {
+      "id": "F050",
+      "label": "revisao-opcoes-criterio",
+      "metadata": 12,
+      "badges": 0
+    },
+    {
+      "id": "F056",
+      "label": "catalogo-nova-area",
+      "metadata": 1,
+      "badges": 0
+    },
+    {
+      "id": "F057",
+      "label": "catalogo-editar",
+      "metadata": 1,
+      "badges": 0
+    },
+    {
+      "id": "F057",
+      "label": "catalogo-nova-area",
+      "metadata": 1,
+      "badges": 0
+    },
+    {
+      "id": "F060",
+      "label": "catalogo-nova-area",
+      "metadata": 1,
+      "badges": 0
+    },
+    {
+      "id": "F065",
+      "label": "analise-panorama",
+      "metadata": 9,
+      "badges": 0
+    },
+    {
+      "id": "F066",
+      "label": "analise-aba",
+      "metadata": 6,
+      "badges": 0
+    },
+    {
+      "id": "F067",
+      "label": "analise-aba",
+      "metadata": 6,
+      "badges": 0
+    },
+    {
+      "id": "F069",
+      "label": "analise-aba",
+      "metadata": 9,
+      "badges": 0
+    },
+    {
+      "id": "F070",
+      "label": "analise-aba",
+      "metadata": 7,
+      "badges": 0
+    },
+    {
+      "id": "F071",
+      "label": "analise-aba",
+      "metadata": 6,
+      "badges": 0
+    },
+    {
+      "id": "F080",
+      "label": "documento-configuracao",
+      "metadata": 1,
+      "badges": 0
+    },
+    {
+      "id": "F082",
+      "label": "documento-enem",
+      "metadata": 1,
+      "badges": 0
+    },
+    {
+      "id": "F088",
+      "label": "dock-salvar-antes-salvar",
+      "metadata": 1,
+      "badges": 0
+    },
+    {
+      "id": "F091",
+      "label": "editor-negrito",
+      "metadata": 1,
+      "badges": 0
+    },
+    {
+      "id": "F091",
+      "label": "negrito-antes-salvar",
+      "metadata": 1,
+      "badges": 0
+    },
+    {
+      "id": "F091",
+      "label": "negrito-salvo",
+      "metadata": 18,
+      "badges": 12
+    },
+    {
+      "id": "F091",
+      "label": "preview-negrito-computado",
+      "metadata": 1,
+      "badges": 0
+    },
+    {
+      "id": "F092",
+      "label": "editor-formatacao",
+      "metadata": 1,
+      "badges": 0
+    },
+    {
+      "id": "F092",
+      "label": "formatacao-antes-salvar",
+      "metadata": 1,
+      "badges": 0
+    },
+    {
+      "id": "F092",
+      "label": "preview",
+      "metadata": 1,
+      "badges": 0
+    },
+    {
+      "id": "F094",
+      "label": "editor-tabela",
+      "metadata": 1,
+      "badges": 0
+    },
+    {
+      "id": "F110",
+      "label": "selecao-multiplas-paginas",
+      "metadata": 73,
+      "badges": 54
+    },
+    {
+      "id": "F123",
+      "label": "documento-pas-incompativel",
+      "metadata": 1,
+      "badges": 0
+    },
+    {
+      "id": "F127",
+      "label": "editor-hierarquia",
+      "metadata": 17,
+      "badges": 12
+    }
+  ],
+  "expectedTotals": {
+    "basicMetadata": 420,
+    "basicBadges": 120,
+    "stateMetadata": 296,
+    "stateBadges": 147
+  }
+}

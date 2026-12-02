@@ -23,10 +23,22 @@ const badgeVariants = cva(
 );
 
 export interface BadgeProps
-  extends React.HTMLAttributes<HTMLDivElement>, VariantProps<typeof badgeVariants> {}
+  extends React.HTMLAttributes<HTMLDivElement>, VariantProps<typeof badgeVariants> {
+  metadata?: boolean;
+}
 
-function Badge({ className, variant, ...props }: BadgeProps) {
-  return <div className={cn(badgeVariants({ variant }), className)} {...props} />;
+function Badge({ className, variant, metadata = false, ...props }: BadgeProps) {
+  const classes = cn(badgeVariants({ variant }), className);
+  // Opt-in: remove the default size after merging, then apply the custom size token.
+  // Tailwind Merge does not classify text-meta as a font-size utility.
+  const resolved = metadata
+    ? classes
+        .split(" ")
+        .filter((name) => name !== "text-xs")
+        .concat("text-meta")
+        .join(" ")
+    : classes;
+  return <div className={resolved} data-wd-meta-badge={metadata ? "true" : undefined} {...props} />;
 }
 
 export { Badge, badgeVariants };
