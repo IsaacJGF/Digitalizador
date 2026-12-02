@@ -22,7 +22,13 @@ def inspect_typography(page, full):
       const headings=Array.from(document.querySelectorAll('h1,h2,h3,h4,[role=heading]')).filter(visible).map(describe);
       const primary=Array.from(document.querySelectorAll('h1')).filter(el=>visible(el)&&el.textContent.trim()===contract.routes[route]).map(describe);
       const marked=Array.from(document.querySelectorAll('[data-wd-type=page-title]')).filter(visible).map(describe);
-      const metadata=Array.from(document.querySelectorAll('.text-meta')).filter(visible).map(describe);
+      const metadata=Array.from(document.querySelectorAll('.text-meta')).filter(visible).map(el=>({
+        ...describe(el),badge:el.getAttribute('data-wd-meta-badge')==='true',
+        sizeConflict:el.classList.contains('text-xs')
+      }));
+      const markedBadges=Array.from(document.querySelectorAll('[data-wd-meta-badge=true]')).filter(visible).map(el=>({
+        ...describe(el),badge:true,sizeConflict:el.classList.contains('text-xs'),tokenPresent:el.classList.contains('text-meta')
+      }));
       const compact=contract.icons.compactClasses;
       const icons=Array.from(document.querySelectorAll('svg.lucide')).filter(visible).map(el=>{
         const s=getComputedStyle(el),r=el.getBoundingClientRect(),attr=el.getAttribute('stroke-width');
@@ -49,14 +55,17 @@ def inspect_typography(page, full):
         Math.abs(title.tracking-contract.pageTitle.trackingEm*expectedSize)<.1&&title.scrollWidth<=title.clientWidth+1;
       const normalizeFont=s=>s.replace(/["']/g,'').replace(/\\s+/g,'').toLowerCase();
       const familyPass=normalizeFont(getComputedStyle(document.body).fontFamily)===normalizeFont(contract.fontStack);
-      const metadataPass=metadata.every(m=>Math.abs(m.size-11*rootSize/16)<.1&&Math.abs(m.lineHeight-16*rootSize/16)<.1);
+      const metaMetrics=m=>Math.abs(m.size-11*rootSize/16)<.1&&Math.abs(m.lineHeight-16*rootSize/16)<.1;
+      const metadataPass=metadata.every(m=>metaMetrics(m)&&!m.sizeConflict);
+      const badgePass=markedBadges.every(m=>metaMetrics(m)&&!m.sizeConflict&&m.tokenPresent&&Number(m.weight)===400)
+        &&markedBadges.length===metadata.filter(m=>m.badge).length;
       const iconPass=icons.length>0&&icons.every(i=>i.expectedStroke===null||Math.abs(i.stroke-i.expectedStroke)<.01);
       const controls=Array.from(document.querySelectorAll('button,a,input,textarea,select,label,[role=combobox],[role=tab]')).filter(visible).map(describe);
       // Report clipping candidates rather than automatically failing intentional ellipses.
       const clipped=controls.filter(e=>e.clientWidth>0&&e.scrollWidth>e.clientWidth+1).map(e=>({tag:e.tag,text:e.text,className:e.className,overflowX:e.overflowX,clientWidth:e.clientWidth,scrollWidth:e.scrollWidth}));
       return {route,full,rootSize,body:describe(document.body),fontStatus:document.fonts.status,familyPass,headings,primary,marked,metadata,scale,
-        headingPass:!!headingPass,metadataPass,iconPass,icons,controls,clipped,
-        gate:!!(familyPass&&headingPass&&metadataPass&&iconPass&&Object.values(scale).every(x=>x.pass))};
+        headingPass:!!headingPass,metadataPass,badgePass,markedBadges,iconPass,icons,controls,clipped,
+        gate:!!(familyPass&&headingPass&&metadataPass&&badgePass&&iconPass&&Object.values(scale).every(x=>x.pass))};
     }""",{"contract":TYPE_CONTRACT,"full":full})
     return result
 

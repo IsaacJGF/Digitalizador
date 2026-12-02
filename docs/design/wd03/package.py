@@ -144,7 +144,50 @@ for id in sorted(set(bf)|set(af)):
     new={x["label"]:x.get("observations",{}).get("typography",{}) for x in af.get(id,{}).get("color_states",[])}
     for label in sorted(set(old)|set(new)):
         states.append({"id":id,"label":label,"baseline":old.get(label),"candidate":new.get(label)})
+# Reuse the observed fixture coverage of the initial, failed execution.
+# Missing metadata, missing state labels, or an empty measurement cannot pass.
+coverage=json.loads((HERE/"metadata-coverage-r01.json").read_text(encoding="utf-8"))
+expected_states={(x["id"],x["label"]):x for x in coverage["states"]}
+def metadata_audit(v,expected):
+    v=v or {}
+    metadata=v.get("metadata",[])
+    badges=v.get("markedBadges",[])
+    root=v.get("rootSize",16)
+    def metrics(m):
+        return abs((m.get("size") or 0)-11*root/16)<.1 and abs((m.get("lineHeight") or 0)-16*root/16)<.1
+    meta_bad=[m for m in metadata if not metrics(m) or m.get("sizeConflict") or "text-meta" not in (m.get("className") or "").split()]
+    badge_bad=[m for m in badges if not metrics(m) or m.get("sizeConflict") or not m.get("tokenPresent") or str(m.get("weight"))!="400"]
+    actual={"metadata":len(metadata),"badges":len(badges)}
+    expected_counts={k:expected[k] for k in ("metadata","badges")} if expected else None
+    return {"expected":expected_counts,"actual":actual,"metadata_failures":meta_bad,"badge_failures":badge_bad,
+        "coverage_pass":expected_counts==actual and len(metadata)>0,
+        "pass":bool(v and expected_counts==actual and len(metadata)>0 and not meta_bad and not badge_bad and v.get("metadataPass") and v.get("badgePass"))}
+for x in type_comparison:
+    x["metadata_audit"]=metadata_audit(x["candidate"],coverage["basicRoutes"].get(x["route"]))
+write("03-testes/typography-icon-comparison.json",type_comparison)
+for x in states:
+    u,v=x["baseline"] or {},x["candidate"] or {}
+    expected=expected_states.get((x["id"],x["label"]))
+    x["metadata_audit"]=metadata_audit(v,expected)
+    old_clip=collections.Counter(clip_key(i) for i in u.get("clipped",[]))
+    new_clip=collections.Counter(clip_key(i) for i in v.get("clipped",[]))
+    x["new_clipping_candidates"]=[{"tag":k[0],"text":k[1],"count":n} for k,n in (new_clip-old_clip).items()]
+    x["checks"]={
+        "observations_present":bool(u and v),
+        "route_preserved":bool(u and v and u.get("route")==v.get("route")),
+        "font":bool(v.get("familyPass") and v.get("fontStatus")=="loaded"),
+        "scale":len(v.get("scale",{}))==len(contract["scale"]) and all(i.get("pass") for i in v.get("scale",{}).values()),
+        "heading":bool(v.get("headingPass")),
+        "metadata":x["metadata_audit"]["pass"],
+        "icons":bool(v.get("iconPass") and v.get("icons")),
+        "no_new_clipping":not x["new_clipping_candidates"],
+    }
+    x["status"]="PASS" if all(x["checks"].values()) else "FAIL"
 write("03-testes/typography-specific-states.json",states)
+write("03-testes/metadata-coverage-audit.json",{
+    "source":coverage,
+    "basic":[{"route":x["route"],"theme":x["theme"],"width":x["width"],"height":x["height"],**x["metadata_audit"]} for x in type_comparison],
+    "states":[{"id":x["id"],"label":x["label"],"status":x["status"],"checks":x["checks"],**x["metadata_audit"]} for x in states]})
 def palette_declarations(sha):
     css=git("show",sha+":src/styles.css")
     return [line.strip() for line in css.splitlines() if re.match(r"\s*--(?:color-.*|background|foreground|card(?:-foreground)?|popover(?:-foreground)?|navigation|primary(?:-foreground)?|secondary(?:-foreground)?|muted(?:-foreground)?|accent(?:-foreground)?|destructive(?:-foreground)?|success(?:-foreground)?|warning|info|(?:warning|success|danger|info)-surface|border|input|ring|heatmap-strong|chart-\d|group-\d-surface):",line)]
@@ -162,17 +205,17 @@ checks={
 "digitization_description_contrast":len(digitization)==40 and len({(x["theme"],x["width"],x["height"],x["mode"],x["motion"]) for x in digitization})==40 and all(x["gate"] for x in digitization),
 "palette_preserved":palette_declarations(BASE)==palette_declarations(HEAD) and len(type_comparison)==70 and all(x["palette_both"] for x in type_comparison),
 "dynamic_contrast_preserved_both":len(digitization)==40 and all(x["baseline"].get("candidate_gate") and x["candidate"].get("candidate_gate") for x in digitization),
-"typography_contract":len(type_comparison)==70 and all(x["baseline"].get("primary") and x["candidate"].get("gate") for x in type_comparison) and sum(len(x["candidate"].get("metadata",[])) for x in type_comparison)>0,
+"typography_contract":len(type_comparison)==70 and all(x["baseline"].get("primary") and x["candidate"].get("gate") and x["metadata_audit"]["pass"] for x in type_comparison) and sum(x["metadata_audit"]["actual"]["metadata"] for x in type_comparison)==coverage["expectedTotals"]["basicMetadata"] and sum(x["metadata_audit"]["actual"]["badges"] for x in type_comparison)==coverage["expectedTotals"]["basicBadges"],
 "icon_identity_and_geometry":len(type_comparison)==70 and all(x["icon_identity_equal"] and x["icon_geometry_equal"] and x["candidate"].get("iconPass") for x in type_comparison),
 "typography_overflow":len(type_comparison)==70 and all(x["overflow_not_worse"] and not x["new_clipping_candidates"] for x in type_comparison),
-"typography_specific_states":len(states)>=40 and all(x["baseline"] and x["candidate"] for x in states),
+"typography_specific_states":len(states)==len(expected_states)==40 and {(x["id"],x["label"]) for x in states}==set(expected_states) and all(x["status"]=="PASS" for x in states) and sum(x["metadata_audit"]["actual"]["metadata"] for x in states)==coverage["expectedTotals"]["stateMetadata"] and sum(x["metadata_audit"]["actual"]["badges"] for x in states)==coverage["expectedTotals"]["stateBadges"],
 "matrix":len(rows)==len(ids)==128,
 "prototypes":prototype.get("status")=="PASS" and len(prototype.get("cases",[]))==150,
 }
 report={"baseline":BASE,"head":HEAD,"run":os.environ.get("GITHUB_RUN_ID"),"checks":checks,"status":"PASS" if all(checks.values()) else "PARTIAL",
         "changed_files":diff,"functional_counts":{"baseline":dict(collections.Counter(x["status"] for x in bf.values())),"candidate":dict(collections.Counter(x["status"] for x in af.values()))},
         "digitization_contrast_counts":{"pairs":len(digitization),"passed":sum(x["gate"] for x in digitization),"stable_final_pass":sum(x["candidate"].get("status")=="PASS" for x in digitization),"transient_pass":sum(x["candidate"].get("transition_status")=="PASS" for x in digitization),"synchronized_pairs":sum(x["evidence_complete"] for x in digitization)},
-        "typography_counts":{"pairs":len(type_comparison),"title_pass":sum(x["candidate"].get("headingPass",False) for x in type_comparison),"icon_geometry_equal":sum(x["icon_geometry_equal"] for x in type_comparison),"specific_states":len(states),"new_clipping_candidates":sum(len(x["new_clipping_candidates"]) for x in type_comparison)},
+        "typography_counts":{"pairs":len(type_comparison),"title_pass":sum(x["candidate"].get("headingPass",False) for x in type_comparison),"icon_geometry_equal":sum(x["icon_geometry_equal"] for x in type_comparison),"specific_states":len(states),"specific_states_pass":sum(x["status"]=="PASS" for x in states),"metadata_basic_pass":sum(x["metadata_audit"]["pass"] for x in type_comparison),"metadata_basic_count":sum(x["metadata_audit"]["actual"]["metadata"] for x in type_comparison),"metadata_state_count":sum(x["metadata_audit"]["actual"]["metadata"] for x in states),"metadata_badge_count":sum(x["metadata_audit"]["actual"]["badges"] for x in type_comparison+states),"new_clipping_candidates":sum(len(x["new_clipping_candidates"]) for x in type_comparison)},
         "visual_counts":{"baseline":len(b),"candidate":len(a)},"matrix_original_counts":dict(collections.Counter(r["situacao"] for r in rows)),
         "limitations":["No production database or external integrations.","Color contrast pairs are not whole-app WCAG compliance.","Axe results may be incomplete; inspect before/after screenshots manually.","Unexecuted and partially covered matrix rows stay as such.","Typography/iconography only; layout redesign and later PR scope excluded. Font stack is OS-dependent; no cross-platform font certification."]}
 write("03-testes/summary.json",report)

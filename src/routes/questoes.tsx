@@ -818,7 +818,7 @@ function Page() {
 
                   {chips.length > 0 && (
                     <div className="mt-2 flex flex-wrap gap-1">
-                      {chips.map((chip) => <Badge key={chip} variant="secondary" className="px-1.5 py-0 text-meta font-normal">{chip}</Badge>)}
+                      {chips.map((chip) => <Badge key={chip} variant="secondary" metadata className="px-1.5 py-0 font-normal">{chip}</Badge>)}
                     </div>
                   )}
 
@@ -1271,8 +1271,8 @@ function ReferenceGroupDialog({ group, selectedIds, assessmentIds, onToggle, onS
 
 function CompactPedagogicalInfo({ question }: { question: Q }) {
   const entries = getPedagogicalEntries(question).slice(0, 2);
-  if (entries.length === 0 && !question.resposta) return <Badge variant="destructive" className="px-1.5 py-0 text-meta font-normal">Sem conteúdo vinculado</Badge>;
-  return <div className="flex flex-wrap gap-1" title={metadataTooltip(question)}>{entries.map((entry) => <Badge key={`${entry.label}-${entry.value}`} variant="secondary" className="px-1.5 py-0 text-meta font-normal">{entry.value}</Badge>)}</div>;
+  if (entries.length === 0 && !question.resposta) return <Badge variant="destructive" metadata className="px-1.5 py-0 font-normal">Sem conteúdo vinculado</Badge>;
+  return <div className="flex flex-wrap gap-1" title={metadataTooltip(question)}>{entries.map((entry) => <Badge key={`${entry.label}-${entry.value}`} variant="secondary" metadata className="px-1.5 py-0 font-normal">{entry.value}</Badge>)}</div>;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

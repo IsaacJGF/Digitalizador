@@ -1,4 +1,4 @@
-name: WD-03 - Typography and iconography
+name: WD-03 - Reteste 01 Typography and iconography
 on:
   push:
     branches: [codex/wd-03-tipografia-iconografia]
@@ -25,7 +25,7 @@ jobs:
           echo "WD_OUT=$RUNNER_TEMP/wd03-evidence" >> "$GITHUB_ENV"
           echo "WD_CHECKOUTS=$RUNNER_TEMP/wd03-checkouts" >> "$GITHUB_ENV"
           echo "WD_BROWSER=$RUNNER_TEMP/wd03-browser" >> "$GITHUB_ENV"
-          echo "WD_ZIP=$RUNNER_TEMP/digitalizador-wd03-evidencias.zip" >> "$GITHUB_ENV"
+          echo "WD_ZIP=$RUNNER_TEMP/digitalizador-wd03-reteste-01.zip" >> "$GITHUB_ENV"
           mkdir -p "$RUNNER_TEMP/wd03-evidence/03-testes" "$RUNNER_TEMP/wd03-browser"
       - uses: actions/setup-node@v4
         with:
@@ -79,7 +79,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: digitalizador-wd03-evidencias
-          path: ${{ runner.temp }}/digitalizador-wd03-evidencias.zip
+          name: digitalizador-wd03-reteste-01
+          path: ${{ runner.temp }}/digitalizador-wd03-reteste-01.zip
           if-no-files-found: error
           retention-days: 14

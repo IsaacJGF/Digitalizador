@@ -76,6 +76,7 @@
     "src/components/AppLayout.tsx",
     "src/components/digitalizar/DigitalizarPage.tsx",
     "src/components/digitalizar/StepBlock.tsx",
+    "src/components/ui/badge.tsx",
     "src/components/ui/dialog.tsx",
     "src/components/ui/select.tsx",
     "src/routes/analise-provas.tsx",

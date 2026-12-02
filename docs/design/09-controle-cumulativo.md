@@ -43,3 +43,6 @@ Aprovação expressa: 98/100 (R01 94/100), 142/142 cenários, 12/12 contratos, 4
 
 ## Início autorizado WD-03
 WD-01 integrado (97/100), WD-02 integrado (98/100) PR #284, merge bf41a9b7b7084cb1fbf9242bdc8e5eee38980874. 2/20 aprovados e integrados (10%). WD-03 tipografia/iconografia em implementação e validação; Refined Teal preservado. [Especificação](wd03/01-especificacao.md). Sem aprovação presumida, merge ou WD-04.
+
+## WD-03 — Reteste 01 autorizado
+Primeira execução 46974465744: 93/100, 20/21 gates, 142/142 cenários, 12/12 contratos. WD03-D001/D002 em correção pontual e certificação; WD03-D003 encaminhada a WD-06/WD-19. [Registro e protocolo](wd03/03-reteste-01.md). 2/20 integrados. Sem merge ou WD-04.
