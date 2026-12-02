@@ -2,9 +2,7 @@ name: WD-01 - Reteste 05 isolado
 on:
   push:
     branches: [codex/wd-01-auditoria-baseline]
-    paths:
-      - 'docs/design/**'
-      - '.github/workflows/wd01-validation.yml'
+    # Regularizacao R05: disparar em todo push somente nesta branch de auditoria.
 permissions:
   contents: read
 concurrency:
