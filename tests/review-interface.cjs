@@ -119,7 +119,7 @@ global.api = {
             namespace: "m",
           }));
           b.onLoad({ filter: /.*/, namespace: "m" }, () => ({
-            contents: `const React=require('react');module.exports=new Proxy({...global.api,...Object.fromEntries("ArrowLeft ArrowRight ChevronDown ClipboardCheck Copy Loader2 Pencil Search X CatalogMultiSelect QuestionReviewPdfPanel EditQuestionDialog".split(" ").map(k=>[k,()=>null])), createFileRoute:()=>o=>o,useServerFn:f=>f,useBlocker:()=>{},toast:{error:()=>{},success:()=>{}},legacyReferenceToContent:()=>({}),normalizeExtraImages:()=>[],Button:({asChild,variant,size,...p})=>asChild?p.children:React.createElement('button',p),Input:'input',AppLayout:'div',QuestionPreviewContent:({question})=>React.createElement('div',{'data-testid':'current'},question.id)},{get:(o,k)=>o[k]??(()=>null)})`,
+            contents: `const React=require('react');module.exports=new Proxy({...global.api,...Object.fromEntries("ReviewBatchDialog ArrowLeft ArrowRight ChevronDown ClipboardCheck Copy Loader2 Pencil Search X CatalogMultiSelect QuestionReviewPdfPanel EditQuestionDialog".split(" ").map(k=>[k,()=>null])), createFileRoute:()=>o=>o,useServerFn:f=>f,useBlocker:()=>{},toast:{error:()=>{},success:()=>{}},legacyReferenceToContent:()=>({}),normalizeExtraImages:()=>[],Button:({asChild,variant,size,...p})=>asChild?p.children:React.createElement('button',p),Input:'input',AppLayout:'div',QuestionPreviewContent:({question})=>React.createElement('div',{'data-testid':'current'},question.id)},{get:(o,k)=>o[k]??(()=>null)})`,
           }));
         },
       },
