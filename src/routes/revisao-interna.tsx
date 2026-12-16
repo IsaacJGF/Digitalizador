@@ -143,6 +143,8 @@ type ReviewListItem = {
   last_adjustment_at: string | null;
 };
 type ReviewQuestion = PreviewQuestion & {
+  caderno: string | null;
+  modalidade: string | null;
   id: string;
   ano: string | null;
   prova: string | null;
@@ -926,6 +928,9 @@ function ReviewWorkspace() {
       instituicao: question.instituicao,
       ano: question.ano,
       numero: question.numero,
+      caderno: question.caderno,
+      modalidade: question.modalidade,
+      grupo_id: question.grupo_id,
       fonte: question.fonte,
       referencia: {
         texto: question.referencia_texto,
@@ -1462,6 +1467,8 @@ function ReviewWorkspace() {
                     <Metadata label="Prova" value={question.prova} />
                     <Metadata label="Instituição" value={question.instituicao} />
                     <Metadata label="Ano" value={question.ano} />
+                    <Metadata label="Modalidade" value={question.modalidade} />
+                    <Metadata label="Caderno" value={question.caderno} />
                     <Metadata label="Número" value={question.numero} />
                     <Metadata label="Fonte" value={question.fonte} />
                     <Metadata label="Dificuldade" value={question.dificuldade} />
@@ -1826,6 +1833,8 @@ function normalizeQuestion(row: Record<string, unknown>): ReviewQuestion {
     enunciado_imagem_layout: layout(row.enunciado_imagem_layout),
     enunciado_imagens_extra: normalizeExtraImages(row.enunciado_imagens_extra),
     ano: nullable(row.ano),
+    caderno: nullable(row.caderno),
+    modalidade: nullable(row.modalidade),
     prova: nullable(row.prova),
     instituicao: nullable(row.instituicao),
     area_geral: nullable(row.area_geral) ?? nullable(row.disciplina),

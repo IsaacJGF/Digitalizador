@@ -23,6 +23,9 @@ const items = ["multipla_escolha", "numerica", "certo_errado", "discursiva"].map
   id: "q" + i,
   numero: String(i + 1),
   updated_at: stamp,
+  caderno: i === 0 ? "Azul" : null,
+  modalidade: i === 0 ? "Regular" : null,
+  grupo_id: "grupo-" + i,
   prova: i ? "PAS" : "ENEM",
   enunciado: "Questão " + i,
 }));
@@ -128,6 +131,20 @@ global.api = {
   const click = (x) => fireEvent.click(screen.getByText(x));
   const getNote = () => screen.getByLabelText("Anotação interna: Enunciado");
   await waitFor(() => assert.equal(getNote().disabled, false));
+  assert.ok(screen.getByText("Azul"));
+  assert.ok(screen.getByText("Regular"));
+  let packet;
+  Object.defineProperty(global.navigator, "clipboard", {
+    value: {
+      writeText: async (json) => {
+        packet = JSON.parse(json);
+      },
+    },
+  });
+  click("Copiar para o ChatGPT");
+  assert.equal(packet.caderno, "Azul");
+  assert.equal(packet.modalidade, "Regular");
+  assert.equal(packet.grupo_id, "grupo-0");
   const start = [loads, stats];
   for (const b of document.querySelectorAll('[data-status="conferido_ok"]')) fireEvent.click(b);
   fireEvent.change(getNote(), { target: { value: "Nota" } });
