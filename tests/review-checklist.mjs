@@ -28,7 +28,7 @@ test("Revisão interna em PostgreSQL isolado", async (t) => {
   t.after(() => db.close());
   await db.exec(`
     CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role BYPASSRLS;
-    CREATE TABLE questions (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), tipo text, prova text,
+    CREATE TABLE questions (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), tipo text, prova text, modalidade text, caderno text,
       numero text, ano text, instituicao text, fonte text, referencia_texto text, referencia_texto_apos text,
       referencia_fonte text, grupo_id text, enunciado text, resposta text, alternativas jsonb, tags_livres text[],
       area_geral text, conteudo_principal text, subconteudo_principal text, updated_at timestamptz DEFAULT now());
@@ -48,6 +48,7 @@ test("Revisão interna em PostgreSQL isolado", async (t) => {
   );
   const prior = await snapshot(id);
   await migration("20261216170000_save_review_checklist.sql");
+  await migration("20261216180000_review_exam_identity.sql");
   assert.deepEqual(await snapshot(id), prior);
   await t.test("permissões restritas e indicadores", async () => {
     for (const role of ["anon", "authenticated"]) {
@@ -139,6 +140,73 @@ test("Revisão interna em PostgreSQL isolado", async (t) => {
         (await checks(q.id)).filter((c) => c.status === "pendente").map((c) => c.criterio),
         q.grupo_id === "a" ? ["formatacao", "texto_base"] : [],
       );
+    }
+  });
+  await t.test(
+    "mudança de identidade invalida dados da prova e gabarito da edição anterior",
+    async () => {
+      const target = examples[4].id;
+      for (const [field, value] of [
+        ["caderno", "Azul"],
+        ["caderno", "Rosa"],
+        ["modalidade", "Regular"],
+        ["modalidade", "PPL"],
+        ["modalidade", null],
+        ["numero", "91"],
+        ["ano", "2025"],
+        ["prova", "PAS"],
+        ["instituicao", "UnB"],
+      ]) {
+        const records = await snapshot(target);
+        const approved = await save(
+          target,
+          await version(target),
+          records.map((c) => ({
+            ...c,
+            status: "conferido_ok",
+            observacao: "Preservar " + c.criterio,
+          })),
+        );
+        const before = approved.checks;
+        await rows("UPDATE questions SET " + field + "=$1 WHERE id=$2", [value, target]);
+        const after = await snapshot(target);
+        assert.deepEqual(
+          after.filter((c, i) => c.updated_at !== before[i].updated_at).map((c) => c.criterio),
+          ["dados_prova", "gabarito"],
+        );
+        assert.deepEqual(
+          after.filter((c) => c.status === "pendente").map((c) => c.criterio),
+          ["dados_prova", "gabarito"],
+        );
+        assert.deepEqual(
+          after.map((c) => c.observacao),
+          before.map((c) => c.observacao),
+        );
+        await rows("UPDATE questions SET " + field + "=$1 WHERE id=$2", [value, target]);
+        assert.deepEqual(await snapshot(target), after);
+      }
+    },
+  );
+  await t.test("versão avança mesmo com relógio atrasado", async () => {
+    await db.exec("BEGIN");
+    try {
+      await rows(
+        "DELETE FROM question_review_checks WHERE question_id=$1 AND criterio='enunciado'",
+        [id],
+      );
+      await rows(
+        "INSERT INTO question_review_checks(question_id,criterio,updated_at) VALUES ($1,'enunciado',now()+interval '1 hour')",
+        [id],
+      );
+      const before = await snapshot(id);
+      const v = await version(id);
+      const edited = before.map((c) =>
+        c.criterio === "enunciado" ? { ...c, observacao: "nova" } : c,
+      );
+      await save(id, v, edited);
+      await assert.rejects(save(id, v, before), /review_conflict/);
+    } finally {
+      await db.exec("ROLLBACK");
     }
   });
 });

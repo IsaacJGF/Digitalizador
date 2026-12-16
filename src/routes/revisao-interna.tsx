@@ -1,3 +1,4 @@
+import { ReviewBatchDialog } from "@/components/ReviewBatchDialog";
 import { pageMetadata } from "@/lib/page-metadata";
 import { createFileRoute, useBlocker } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -143,6 +144,8 @@ type ReviewListItem = {
   last_adjustment_at: string | null;
 };
 type ReviewQuestion = PreviewQuestion & {
+  caderno: string | null;
+  modalidade: string | null;
   id: string;
   ano: string | null;
   prova: string | null;
@@ -926,6 +929,9 @@ function ReviewWorkspace() {
       instituicao: question.instituicao,
       ano: question.ano,
       numero: question.numero,
+      caderno: question.caderno,
+      modalidade: question.modalidade,
+      grupo_id: question.grupo_id,
       fonte: question.fonte,
       referencia: {
         texto: question.referencia_texto,
@@ -1016,6 +1022,30 @@ function ReviewWorkspace() {
               sistema.
             </p>
           </div>
+          <ReviewBatchDialog
+            items={items}
+            selectedId={selectedId}
+            disabled={holdSelection || loadingList || query !== debouncedQuery}
+            onConfirmed={() => {
+              setReviewRefreshKey((n) => n + 1);
+              if (selectedId) void loadReviewMetadata(selectedId);
+            }}
+            preview={(row, index, total) => {
+              const q = normalizeQuestion(row);
+              const ref = getReferenceContent(q);
+              return (
+                <QuestionPreviewContent
+                  question={q}
+                  itemIndex={index}
+                  itemCount={total}
+                  referenceText={ref.text}
+                  referenceImages={ref.images}
+                  referenceSource={q.referencia_fonte}
+                  questionNumberPosition="top"
+                />
+              );
+            }}
+          />
           <Button asChild variant="outline" className="gap-2">
             <a href="/questoes">
               <ArrowLeft className="size-4" /> Voltar às questões salvas
@@ -1462,6 +1492,8 @@ function ReviewWorkspace() {
                     <Metadata label="Prova" value={question.prova} />
                     <Metadata label="Instituição" value={question.instituicao} />
                     <Metadata label="Ano" value={question.ano} />
+                    <Metadata label="Modalidade" value={question.modalidade} />
+                    <Metadata label="Caderno" value={question.caderno} />
                     <Metadata label="Número" value={question.numero} />
                     <Metadata label="Fonte" value={question.fonte} />
                     <Metadata label="Dificuldade" value={question.dificuldade} />
@@ -1826,6 +1858,8 @@ function normalizeQuestion(row: Record<string, unknown>): ReviewQuestion {
     enunciado_imagem_layout: layout(row.enunciado_imagem_layout),
     enunciado_imagens_extra: normalizeExtraImages(row.enunciado_imagens_extra),
     ano: nullable(row.ano),
+    caderno: nullable(row.caderno),
+    modalidade: nullable(row.modalidade),
     prova: nullable(row.prova),
     instituicao: nullable(row.instituicao),
     area_geral: nullable(row.area_geral) ?? nullable(row.disciplina),

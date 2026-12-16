@@ -1,0 +1,55 @@
+name: Aprovar lote da Revisão Interna
+on:
+  workflow_dispatch:
+    inputs:
+      lote:
+        description: ID do lote liberado para integração
+        type: string
+        required: true
+      digest:
+        description: SHA-256 exibido após conferir a proposta
+        type: string
+        required: true
+      confirmar:
+        description: Autorizo aplicar esta proposta de revisão
+        type: boolean
+        required: true
+        default: false
+permissions: {}
+jobs:
+  aplicar:
+    if: github.ref == 'refs/heads/main' && inputs.confirmar && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    environment: review-approval
+    steps:
+      - name: Aplicar e verificar recibo
+        env:
+          REVIEW_URL: ${{ vars.REVIEW_BATCH_URL }}
+          REVIEW_SECRET: ${{ secrets.REVIEW_APPROVAL_TOKEN }}
+          BATCH_ID: ${{ inputs.lote }}
+          DIGEST: ${{ inputs.digest }}
+        run: |
+          python3 - <<'PY'
+          import http.client, json, os, re, sys, urllib.parse
+          url = urllib.parse.urlsplit(os.environ["REVIEW_URL"])
+          token, batch, digest = (os.environ[k] for k in ("REVIEW_SECRET", "BATCH_ID", "DIGEST"))
+          if (url.scheme != "https" or not url.hostname or url.username or url.password
+              or url.path != "/api/review-batch" or url.query or url.fragment or len(token) < 32
+              or not re.fullmatch(r"[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}", batch)
+              or not re.fullmatch(r"[a-f0-9]{64}", digest)):
+              sys.exit("Confira as configurações e a identificação da proposta.")
+          payload = dict(acao="aplicar", lote=batch, digest=digest, confirmar=True)
+          connection = http.client.HTTPSConnection(url.hostname, url.port, timeout=60)
+          connection.request("POST", url.path, json.dumps(payload),
+              {"Authorization":"Bearer "+token, "Content-Type":"application/json"})
+          response = connection.getresponse()
+          if response.status != 200:
+              sys.exit(f"HTTP {response.status}. Consulte o lote na Revisão Interna.")
+          result = json.load(response)
+          if (result.get("estado") != "confirmado" or result.get("lote") != batch
+              or result.get("digest") != digest or type(result.get("confirmadas")) is not int
+              or not 1 <= result["confirmadas"] <= 25):
+              sys.exit("Recibo divergente. Consulte o lote antes de repetir.")
+          print("Questões confirmadas:", result["confirmadas"])
+          PY

@@ -20,6 +20,7 @@ import { Route as RevisarRouteImport } from './routes/revisar'
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as ApiQuestionImageIngestRouteImport } from './routes/api.question-image-ingest'
 import { Route as ApiQuestionIngestRouteImport } from './routes/api.question-ingest'
+import { Route as ApiReviewBatchRouteImport } from './routes/api.review-batch'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -77,6 +78,11 @@ const ApiQuestionIngestRoute = ApiQuestionIngestRouteImport.update({
   path: '/api/question-ingest',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiReviewBatchRoute = ApiReviewBatchRouteImport.update({
+  id: '/api/review-batch',
+  path: '/api/review-batch',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -90,6 +96,7 @@ export interface FileRoutesByFullPath {
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/api/question-image-ingest': typeof ApiQuestionImageIngestRoute
   '/api/question-ingest': typeof ApiQuestionIngestRoute
+  '/api/review-batch': typeof ApiReviewBatchRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -103,6 +110,7 @@ export interface FileRoutesByTo {
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/api/question-image-ingest': typeof ApiQuestionImageIngestRoute
   '/api/question-ingest': typeof ApiQuestionIngestRoute
+  '/api/review-batch': typeof ApiReviewBatchRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -117,6 +125,7 @@ export interface FileRoutesById {
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/api/question-image-ingest': typeof ApiQuestionImageIngestRoute
   '/api/question-ingest': typeof ApiQuestionIngestRoute
+  '/api/review-batch': typeof ApiReviewBatchRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -132,6 +141,7 @@ export interface FileRouteTypes {
     | '/.well-known/oauth-protected-resource'
     | '/api/question-image-ingest'
     | '/api/question-ingest'
+    | '/api/review-batch'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -145,6 +155,7 @@ export interface FileRouteTypes {
     | '/.well-known/oauth-protected-resource'
     | '/api/question-image-ingest'
     | '/api/question-ingest'
+    | '/api/review-batch'
   id:
     | '__root__'
     | '/'
@@ -158,6 +169,7 @@ export interface FileRouteTypes {
     | '/.well-known/oauth-protected-resource'
     | '/api/question-image-ingest'
     | '/api/question-ingest'
+    | '/api/review-batch'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -172,6 +184,7 @@ export interface RootRouteChildren {
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   ApiQuestionImageIngestRoute: typeof ApiQuestionImageIngestRoute
   ApiQuestionIngestRoute: typeof ApiQuestionIngestRoute
+  ApiReviewBatchRoute: typeof ApiReviewBatchRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -253,6 +266,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiQuestionIngestRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/review-batch': {
+      id: '/api/review-batch'
+      path: '/api/review-batch'
+      fullPath: '/api/review-batch'
+      preLoaderRoute: typeof ApiReviewBatchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -269,6 +289,7 @@ const rootRouteChildren: RootRouteChildren = {
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
   ApiQuestionImageIngestRoute: ApiQuestionImageIngestRoute,
   ApiQuestionIngestRoute: ApiQuestionIngestRoute,
+  ApiReviewBatchRoute: ApiReviewBatchRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

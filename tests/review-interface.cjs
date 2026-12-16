@@ -23,6 +23,9 @@ const items = ["multipla_escolha", "numerica", "certo_errado", "discursiva"].map
   id: "q" + i,
   numero: String(i + 1),
   updated_at: stamp,
+  caderno: i === 0 ? "Azul" : null,
+  modalidade: i === 0 ? "Regular" : null,
+  grupo_id: "grupo-" + i,
   prova: i ? "PAS" : "ENEM",
   enunciado: "Questão " + i,
 }));
@@ -116,7 +119,7 @@ global.api = {
             namespace: "m",
           }));
           b.onLoad({ filter: /.*/, namespace: "m" }, () => ({
-            contents: `const React=require('react');module.exports=new Proxy({...global.api,...Object.fromEntries("ArrowLeft ArrowRight ChevronDown ClipboardCheck Copy Loader2 Pencil Search X CatalogMultiSelect QuestionReviewPdfPanel EditQuestionDialog".split(" ").map(k=>[k,()=>null])), createFileRoute:()=>o=>o,useServerFn:f=>f,useBlocker:()=>{},toast:{error:()=>{},success:()=>{}},legacyReferenceToContent:()=>({}),normalizeExtraImages:()=>[],Button:({asChild,variant,size,...p})=>asChild?p.children:React.createElement('button',p),Input:'input',AppLayout:'div',QuestionPreviewContent:({question})=>React.createElement('div',{'data-testid':'current'},question.id)},{get:(o,k)=>o[k]??(()=>null)})`,
+            contents: `const React=require('react');module.exports=new Proxy({...global.api,...Object.fromEntries("ReviewBatchDialog ArrowLeft ArrowRight ChevronDown ClipboardCheck Copy Loader2 Pencil Search X CatalogMultiSelect QuestionReviewPdfPanel EditQuestionDialog".split(" ").map(k=>[k,()=>null])), createFileRoute:()=>o=>o,useServerFn:f=>f,useBlocker:()=>{},toast:{error:()=>{},success:()=>{}},legacyReferenceToContent:()=>({}),normalizeExtraImages:()=>[],Button:({asChild,variant,size,...p})=>asChild?p.children:React.createElement('button',p),Input:'input',AppLayout:'div',QuestionPreviewContent:({question})=>React.createElement('div',{'data-testid':'current'},question.id)},{get:(o,k)=>o[k]??(()=>null)})`,
           }));
         },
       },
@@ -128,6 +131,20 @@ global.api = {
   const click = (x) => fireEvent.click(screen.getByText(x));
   const getNote = () => screen.getByLabelText("Anotação interna: Enunciado");
   await waitFor(() => assert.equal(getNote().disabled, false));
+  assert.ok(screen.getByText("Azul"));
+  assert.ok(screen.getByText("Regular"));
+  let packet;
+  Object.defineProperty(global.navigator, "clipboard", {
+    value: {
+      writeText: async (json) => {
+        packet = JSON.parse(json);
+      },
+    },
+  });
+  click("Copiar para o ChatGPT");
+  assert.equal(packet.caderno, "Azul");
+  assert.equal(packet.modalidade, "Regular");
+  assert.equal(packet.grupo_id, "grupo-0");
   const start = [loads, stats];
   for (const b of document.querySelectorAll('[data-status="conferido_ok"]')) fireEvent.click(b);
   fireEvent.change(getNote(), { target: { value: "Nota" } });
