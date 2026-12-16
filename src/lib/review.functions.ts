@@ -56,15 +56,43 @@ export const lockReview = createServerFn({ method: "POST" }).handler(async () =>
   return { ok: true as const };
 });
 
-const CRITERIA = ["texto_base", "enunciado", "alternativas", "gabarito", "imagens", "formatacao", "dados_prova", "classificacao"] as const;
-const STATUSES = ["pendente", "precisa_ajuste", "ajustado_pendente_conferencia", "conferido_ok", "nao_se_aplica", "duvida"] as const;
-const OPEN_STATUSES = ["pendente", "precisa_ajuste", "ajustado_pendente_conferencia", "duvida"] as const;
+const CRITERIA = [
+  "texto_base",
+  "enunciado",
+  "alternativas",
+  "gabarito",
+  "imagens",
+  "formatacao",
+  "dados_prova",
+  "classificacao",
+] as const;
+const STATUSES = [
+  "pendente",
+  "precisa_ajuste",
+  "ajustado_pendente_conferencia",
+  "conferido_ok",
+  "nao_se_aplica",
+  "duvida",
+] as const;
+const OPEN_STATUSES = [
+  "pendente",
+  "precisa_ajuste",
+  "ajustado_pendente_conferencia",
+  "duvida",
+] as const;
 const PENDING_STATUSES = ["pendente"] as const;
-const NEEDS_ATTENTION_STATUSES = ["precisa_ajuste", "ajustado_pendente_conferencia", "duvida"] as const;
+const NEEDS_ATTENTION_STATUSES = [
+  "precisa_ajuste",
+  "ajustado_pendente_conferencia",
+  "duvida",
+] as const;
 const QUESTION_ID_BATCH_SIZE = 80;
 
 const QueueInput = z.object({
-  columns: z.string().regex(/^[a-z_,]+$/).max(1000),
+  columns: z
+    .string()
+    .regex(/^[a-z_,]+$/)
+    .max(1000),
   mode: z.enum(["pending", "needs_adjustment", "completed", "all"]),
   criterion: z.enum(CRITERIA).nullable().optional(),
   criterionStatus: z.enum(["all_open", ...OPEN_STATUSES]).optional(),
@@ -96,13 +124,20 @@ export const listReviewQueue = createServerFn({ method: "POST" })
       const matchingIds = new Set(await getQuestionIdsWithReviewStatus(db, null, modeStatuses));
 
       if (data.mode === "needs_adjustment") {
-        const pendingIds = new Set(await getQuestionIdsWithReviewStatus(db, null, PENDING_STATUSES));
+        const pendingIds = new Set(
+          await getQuestionIdsWithReviewStatus(db, null, PENDING_STATUSES),
+        );
         for (const id of pendingIds) matchingIds.delete(id);
       }
 
-      if (data.mode === "pending" && (criterion !== null || (criterionStatus !== "pendente" && criterionStatus !== "all_open"))) {
+      if (
+        data.mode === "pending" &&
+        (criterion !== null || (criterionStatus !== "pendente" && criterionStatus !== "all_open"))
+      ) {
         const selectedStatuses = criterionStatus === "all_open" ? OPEN_STATUSES : [criterionStatus];
-        const selectedIds = new Set(await getQuestionIdsWithReviewStatus(db, criterion, selectedStatuses));
+        const selectedIds = new Set(
+          await getQuestionIdsWithReviewStatus(db, criterion, selectedStatuses),
+        );
         for (const id of matchingIds) {
           if (!selectedIds.has(id)) matchingIds.delete(id);
         }
@@ -120,7 +155,7 @@ export const listReviewQueue = createServerFn({ method: "POST" })
           .order("numero", { ascending: true })
           .range(0, ids.length - 1);
         if (error) throw new Error(error.message);
-        matchingRows.push(...(rows ?? []) as Record<string, any>[]);
+        matchingRows.push(...((rows ?? []) as Record<string, any>[]));
       }
 
       matchingRows.sort(compareQueueRows);
@@ -133,7 +168,11 @@ export const listReviewQueue = createServerFn({ method: "POST" })
     let request = db.from("question_review_queue").select(data.columns, { count: "exact" });
     if (data.mode === "completed") request = request.eq("is_complete", true);
     request = applyQueueFilters(request, data);
-    const { data: rows, count, error } = await request
+    const {
+      data: rows,
+      count,
+      error,
+    } = await request
       .order("ano", { ascending: false })
       .order("numero", { ascending: true })
       .order("id")
@@ -142,12 +181,16 @@ export const listReviewQueue = createServerFn({ method: "POST" })
     return { rows: (rows ?? []) as Record<string, any>[], count: (count ?? 0) as number };
   });
 
-function applyQueueFilters(request: any, filters: { term: string; anos: string[]; provas: string[]; instituicoes: string[] }) {
+function applyQueueFilters(
+  request: any,
+  filters: { term: string; anos: string[]; provas: string[]; instituicoes: string[] },
+) {
   const term = sanitizeSearchTerm(filters.term);
   if (term) {
     request = request.or(
       ["enunciado", "referencia_texto", "referencia_texto_apos", "referencia_fonte", "fonte"]
-        .map((column) => `${column}.ilike.%${term}%`).join(","),
+        .map((column) => `${column}.ilike.%${term}%`)
+        .join(","),
     );
   }
   if (filters.anos.length) request = request.in("ano", filters.anos);
@@ -157,19 +200,28 @@ function applyQueueFilters(request: any, filters: { term: string; anos: string[]
 }
 
 function sanitizeSearchTerm(value: string) {
-  return value.replace(/[^a-zA-ZÀ-ÿ0-9\s-]/g, " ").replace(/\s+/g, " ").trim();
+  return value
+    .replace(/[^a-zA-ZÀ-ÿ0-9\s-]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 async function getQuestionIdsWithReviewStatus(
   db: any,
-  criterion: typeof CRITERIA[number] | null,
+  criterion: (typeof CRITERIA)[number] | null,
   statuses: readonly (typeof STATUSES)[number][],
 ) {
   const ids = new Set<string>();
   for (let from = 0; ; from += 1000) {
-    let request = db.from("question_review_checks").select("question_id").in("status", [...statuses]);
+    let request = db
+      .from("question_review_checks")
+      .select("question_id")
+      .in("status", [...statuses]);
     if (criterion) request = request.eq("criterio", criterion);
-    const { data, error } = await request.order("question_id").order("criterio").range(from, from + 999);
+    const { data, error } = await request
+      .order("question_id")
+      .order("criterio")
+      .range(from, from + 999);
     if (error) throw new Error(error.message);
     for (const row of data ?? []) {
       if (typeof row.question_id === "string") ids.add(row.question_id);
@@ -181,15 +233,20 @@ async function getQuestionIdsWithReviewStatus(
 
 function chunk<T>(values: T[], size: number): T[][] {
   const result: T[][] = [];
-  for (let index = 0; index < values.length; index += size) result.push(values.slice(index, index + size));
+  for (let index = 0; index < values.length; index += size)
+    result.push(values.slice(index, index + size));
   return result;
 }
 
 function compareQueueRows(a: Record<string, any>, b: Record<string, any>) {
-  const yearComparison = String(b.ano ?? "").localeCompare(String(a.ano ?? ""), "pt-BR", { numeric: true });
+  const yearComparison = String(b.ano ?? "").localeCompare(String(a.ano ?? ""), "pt-BR", {
+    numeric: true,
+  });
   if (yearComparison !== 0) return yearComparison;
-  return String(a.numero ?? "").localeCompare(String(b.numero ?? ""), "pt-BR", { numeric: true })
-    || String(a.id).localeCompare(String(b.id));
+  return (
+    String(a.numero ?? "").localeCompare(String(b.numero ?? ""), "pt-BR", { numeric: true }) ||
+    String(a.id).localeCompare(String(b.id))
+  );
 }
 
 export const getReviewCriterionStats = createServerFn({ method: "POST" })
@@ -201,32 +258,46 @@ export const getReviewCriterionStats = createServerFn({ method: "POST" })
     for (let from = 0; ; from += 500) {
       let request = db.from("review_indicator_rows").select("id,statuses");
       request = applyQueueFilters(request, data);
-      const { data: rows, error } = await request
-        .order("id")
-        .range(from, from + 499);
+      const { data: rows, error } = await request.order("id").range(from, from + 499);
       if (error) throw new Error(error.message);
-      questions.push(...(rows ?? []) as Record<string, any>[]);
+      questions.push(...((rows ?? []) as Record<string, any>[]));
       if ((rows ?? []).length < 500) break;
     }
 
-    const byCriterion = Object.fromEntries(CRITERIA.map((criterion) => [
-      criterion,
-      Object.fromEntries(STATUSES.map((status) => [status, 0])),
-    ])) as Record<typeof CRITERIA[number], Record<typeof STATUSES[number], number>>;
-    const byStatus = Object.fromEntries(STATUSES.map((status) => [status, 0])) as Record<typeof STATUSES[number], number>;
+    const byCriterion = Object.fromEntries(
+      CRITERIA.map((criterion) => [
+        criterion,
+        Object.fromEntries(STATUSES.map((status) => [status, 0])),
+      ]),
+    ) as Record<(typeof CRITERIA)[number], Record<(typeof STATUSES)[number], number>>;
+    const byStatus = Object.fromEntries(STATUSES.map((status) => [status, 0])) as Record<
+      (typeof STATUSES)[number],
+      number
+    >;
     let completed = 0;
     let pending = 0;
     for (const question of questions) {
-      const statuses = CRITERIA.map((key) => (question.statuses?.[key] ?? "pendente") as typeof STATUSES[number]);
+      const statuses = CRITERIA.map(
+        (key) => (question.statuses?.[key] ?? "pendente") as (typeof STATUSES)[number],
+      );
       if (statuses.includes("pendente")) {
         pending++;
         for (const status of new Set(statuses)) byStatus[status]++;
         CRITERIA.forEach((key, index) => byCriterion[key][statuses[index]]++);
-      } else if (statuses.every((status) => status === "nao_se_aplica" || status === "conferido_ok")) {
+      } else if (
+        statuses.every((status) => status === "nao_se_aplica" || status === "conferido_ok")
+      ) {
         completed++;
       }
     }
-    return { total: questions.length, completed, pending, needsAdjustment: questions.length - completed - pending, byStatus, byCriterion };
+    return {
+      total: questions.length,
+      completed,
+      pending,
+      needsAdjustment: questions.length - completed - pending,
+      byStatus,
+      byCriterion,
+    };
   });
 
 export const getReviewMetadata = createServerFn({ method: "POST" })
@@ -235,9 +306,17 @@ export const getReviewMetadata = createServerFn({ method: "POST" })
     await requireUnlocked();
     const db = await admin();
     const [checks, history] = await Promise.all([
-      db.from("question_review_checks").select("*").eq("question_id", data.questionId).order("criterio"),
-      db.from("question_review_history").select("*").eq("question_id", data.questionId)
-        .order("changed_at", { ascending: false }).limit(60),
+      db
+        .from("question_review_checks")
+        .select("*")
+        .eq("question_id", data.questionId)
+        .order("criterio"),
+      db
+        .from("question_review_history")
+        .select("*")
+        .eq("question_id", data.questionId)
+        .order("changed_at", { ascending: false })
+        .limit(60),
     ]);
     if (checks.error) throw new Error(checks.error.message);
     if (history.error) throw new Error(history.error.message);
@@ -247,19 +326,28 @@ export const getReviewMetadata = createServerFn({ method: "POST" })
     };
   });
 
-const checklistInput = z.object({
-  questionId: z.string().uuid(),
-  questionVersion: z.iso.datetime({ offset: true }),
-  checks: z.array(z.object({
-    criterio: z.enum(CRITERIA),
-    status: z.enum(STATUSES),
-    observacao: z.string().max(5000),
-    updated_at: z.iso.datetime({ offset: true }),
-  }).strict()).length(CRITERIA.length).refine(
-    (rows) => new Set(rows.map((row) => row.criterio)).size === CRITERIA.length,
-    "Cada critério deve aparecer uma única vez.",
-  ),
-}).strict();
+const checklistInput = z
+  .object({
+    questionId: z.string().uuid(),
+    questionVersion: z.iso.datetime({ offset: true }),
+    checks: z
+      .array(
+        z
+          .object({
+            criterio: z.enum(CRITERIA),
+            status: z.enum(STATUSES),
+            observacao: z.string().max(5000),
+            updated_at: z.iso.datetime({ offset: true }),
+          })
+          .strict(),
+      )
+      .length(CRITERIA.length)
+      .refine(
+        (rows) => new Set(rows.map((row) => row.criterio)).size === CRITERIA.length,
+        "Cada critério deve aparecer uma única vez.",
+      ),
+  })
+  .strict();
 
 export const saveReviewChecklist = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => checklistInput.parse(data))

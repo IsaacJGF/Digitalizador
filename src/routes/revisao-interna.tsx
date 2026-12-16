@@ -30,7 +30,11 @@ import { QuestionPreviewContent } from "@/components/QuestionPreviewDialog";
 import type { PreviewQuestion } from "@/components/QuestionPreviewDialog";
 import { supabase } from "@/lib/external-database";
 import { legacyReferenceToContent } from "@/lib/content-blocks";
-import { normalizeExtraImages, type ExtraImage, type ImagePlacementLayout } from "@/lib/image-layout";
+import {
+  normalizeExtraImages,
+  type ExtraImage,
+  type ImagePlacementLayout,
+} from "@/lib/image-layout";
 import { toast } from "sonner";
 import { useServerFn } from "@tanstack/react-start";
 import {
@@ -72,13 +76,26 @@ const SUMMARY_COLUMNS = [
 type CatalogOption = CatalogItem;
 type ReviewFilters = { anos: string[]; provas: string[]; instituicoes: string[] };
 type ReviewCriterion =
-  | "texto_base" | "enunciado" | "alternativas" | "gabarito"
-  | "imagens" | "formatacao" | "dados_prova" | "classificacao";
+  | "texto_base"
+  | "enunciado"
+  | "alternativas"
+  | "gabarito"
+  | "imagens"
+  | "formatacao"
+  | "dados_prova"
+  | "classificacao";
 type ReviewStatus =
-  | "pendente" | "precisa_ajuste" | "ajustado_pendente_conferencia"
-  | "conferido_ok" | "nao_se_aplica" | "duvida";
+  | "pendente"
+  | "precisa_ajuste"
+  | "ajustado_pendente_conferencia"
+  | "conferido_ok"
+  | "nao_se_aplica"
+  | "duvida";
 type ReviewQueueMode = "pending" | "needs_adjustment" | "completed" | "all";
-type ReviewOpenStatus = Extract<ReviewStatus, "pendente" | "precisa_ajuste" | "ajustado_pendente_conferencia" | "duvida">;
+type ReviewOpenStatus = Extract<
+  ReviewStatus,
+  "pendente" | "precisa_ajuste" | "ajustado_pendente_conferencia" | "duvida"
+>;
 type ReviewCriterionFilter = ReviewCriterion | "all";
 type ReviewCriterionStatusFilter = "all_open" | ReviewOpenStatus;
 type ReviewCriterionStats = {
@@ -194,19 +211,27 @@ const REVIEW_STATUS_LABELS = Object.fromEntries(
 ) as Record<ReviewStatus, string>;
 
 function createEmptyReviewCriterionStats(): ReviewCriterionStats {
-  const emptyStatuses = Object.fromEntries(REVIEW_STATUSES.map(({ value }) => [value, 0])) as Record<ReviewStatus, number>;
+  const emptyStatuses = Object.fromEntries(
+    REVIEW_STATUSES.map(({ value }) => [value, 0]),
+  ) as Record<ReviewStatus, number>;
   return {
     total: 0,
     completed: 0,
     pending: 0,
     needsAdjustment: 0,
     byStatus: { ...emptyStatuses },
-    byCriterion: Object.fromEntries(REVIEW_CRITERIA.map(({ id }) => [id, { ...emptyStatuses }])) as Record<ReviewCriterion, Record<ReviewStatus, number>>,
+    byCriterion: Object.fromEntries(
+      REVIEW_CRITERIA.map(({ id }) => [id, { ...emptyStatuses }]),
+    ) as Record<ReviewCriterion, Record<ReviewStatus, number>>,
   };
 }
 
 export const Route = createFileRoute("/revisao-interna")({
-  head: () => pageMetadata("Revisão interna de questões", "Confira a fila, os critérios e o histórico de revisão das questões."),
+  head: () =>
+    pageMetadata(
+      "Revisão interna de questões",
+      "Confira a fila, os critérios e o histórico de revisão das questões.",
+    ),
   component: ReviewWorkspace,
 });
 
@@ -231,8 +256,10 @@ function ReviewGate() {
     setError("");
     try {
       const r = await unlock({ data: { password } });
-      if (r.ok) { setPassword(""); setState("unlocked"); }
-      else setError("Senha incorreta.");
+      if (r.ok) {
+        setPassword("");
+        setState("unlocked");
+      } else setError("Senha incorreta.");
     } catch {
       setError("Não foi possível verificar a senha agora.");
     } finally {
@@ -245,7 +272,14 @@ function ReviewGate() {
       <>
         <ReviewWorkspace />
         <div className="fixed bottom-4 right-4 z-50">
-          <Button variant="outline" size="sm" onClick={async () => { await lock(); setState("locked"); }}>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={async () => {
+              await lock();
+              setState("locked");
+            }}
+          >
             Sair da revisão
           </Button>
         </div>
@@ -256,13 +290,20 @@ function ReviewGate() {
     <AppLayout>
       <div className="mx-auto mt-16 max-w-sm rounded-lg border bg-card p-6">
         <h1 className="text-lg font-semibold">Revisão interna</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Digite a senha da equipe para continuar.</p>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Digite a senha da equipe para continuar.
+        </p>
         {state === "loading" ? (
           <p className="mt-4 text-sm text-muted-foreground">Verificando acesso…</p>
         ) : (
           <form onSubmit={onSubmit} className="mt-4 space-y-3">
-            <Input type="password" autoComplete="current-password" value={password}
-              onChange={(e) => setPassword(e.target.value)} placeholder="Senha" />
+            <Input
+              type="password"
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Senha"
+            />
             {error && <p className="text-sm text-destructive">{error}</p>}
             <Button type="submit" className="w-full" disabled={busy || !password}>
               {busy ? "Verificando…" : "Entrar"}
@@ -305,8 +346,11 @@ function ReviewWorkspace() {
   const [queueMode, setQueueMode] = useState<ReviewQueueMode>("pending");
   const [pdfExpanded, setPdfExpanded] = useState(false);
   const [criterionFilter, setCriterionFilter] = useState<ReviewCriterionFilter>("all");
-  const [criterionStatusFilter, setCriterionStatusFilter] = useState<ReviewCriterionStatusFilter>("pendente");
-  const [criterionStats, setCriterionStats] = useState<ReviewCriterionStats>(() => createEmptyReviewCriterionStats());
+  const [criterionStatusFilter, setCriterionStatusFilter] =
+    useState<ReviewCriterionStatusFilter>("pendente");
+  const [criterionStats, setCriterionStats] = useState<ReviewCriterionStats>(() =>
+    createEmptyReviewCriterionStats(),
+  );
   const [criterionStatsLoading, setCriterionStatsLoading] = useState(false);
   const [criterionStatsError, setCriterionStatsError] = useState("");
   const [reviewChecks, setReviewChecks] = useState<ReviewCheck[]>([]);
@@ -315,11 +359,14 @@ function ReviewWorkspace() {
   const [savingReview, setSavingReview] = useState(false);
   const [conflict, setConflict] = useState(false);
   const saveInFlight = useRef(false);
-  const dirty = reviewChecks.some((row, i) =>
-    row.status !== savedChecks[i]?.status || row.observacao !== savedChecks[i]?.observacao);
+  const dirty = reviewChecks.some(
+    (row, i) =>
+      row.status !== savedChecks[i]?.status || row.observacao !== savedChecks[i]?.observacao,
+  );
   const holdSelection = dirty || savingReview;
   useBlocker({
-    shouldBlockFn: () => savingReview || (dirty && !window.confirm("Descartar as alterações da revisão e sair?")),
+    shouldBlockFn: () =>
+      savingReview || (dirty && !window.confirm("Descartar as alterações da revisão e sair?")),
     enableBeforeUnload: holdSelection,
     disabled: !holdSelection,
   });
@@ -366,8 +413,10 @@ function ReviewWorkspace() {
         }
         if (typeof parsed.selectedId === "string") preferredQuestionId.current = parsed.selectedId;
         if (isReviewQueueMode(parsed.queueMode)) setQueueMode(parsed.queueMode);
-        if (isReviewCriterionFilter(parsed.criterionFilter)) setCriterionFilter(parsed.criterionFilter);
-        if (isReviewCriterionStatusFilter(parsed.criterionStatusFilter)) setCriterionStatusFilter(parsed.criterionStatusFilter);
+        if (isReviewCriterionFilter(parsed.criterionFilter))
+          setCriterionFilter(parsed.criterionFilter);
+        if (isReviewCriterionStatusFilter(parsed.criterionStatusFilter))
+          setCriterionStatusFilter(parsed.criterionStatusFilter);
         sessionStorage.removeItem(RESTORE_KEY);
       }
     } catch (error) {
@@ -393,7 +442,12 @@ function ReviewWorkspace() {
         relatedResult,
         tagResult,
       ] = await Promise.all([
-        db.from("questions").select("ano").not("ano", "is", null).order("ano", { ascending: false }).limit(3000),
+        db
+          .from("questions")
+          .select("ano")
+          .not("ano", "is", null)
+          .order("ano", { ascending: false })
+          .limit(3000),
         db.from("catalog_provas").select("id,nome,ativo").order("nome"),
         db.from("catalog_instituicoes").select("id,nome,ativo").order("nome"),
         db.from("catalog_areas").select("id,nome,ativo").order("nome"),
@@ -403,14 +457,27 @@ function ReviewWorkspace() {
         db.from("catalog_tags").select("id,nome,ativo").order("nome"),
       ]);
       if (cancelled) return;
-      const failed = [yearResult, testResult, institutionResult, areaResult, contentResult, subcontentResult, relatedResult, tagResult]
-        .find((result) => result.error);
+      const failed = [
+        yearResult,
+        testResult,
+        institutionResult,
+        areaResult,
+        contentResult,
+        subcontentResult,
+        relatedResult,
+        tagResult,
+      ].find((result) => result.error);
       if (failed) {
         console.error("Falha ao carregar opções da revisão:", failed.error);
         toast.error("Não foi possível carregar todas as opções da revisão.");
       }
-      const uniqueYearNames = [...new Set(((yearResult.data ?? []) as Array<{ ano?: string | null }>)
-        .flatMap((row) => row.ano ? [row.ano] : []))].sort((a, b) => b.localeCompare(a, "pt-BR"));
+      const uniqueYearNames = [
+        ...new Set(
+          ((yearResult.data ?? []) as Array<{ ano?: string | null }>).flatMap((row) =>
+            row.ano ? [row.ano] : [],
+          ),
+        ),
+      ].sort((a, b) => b.localeCompare(a, "pt-BR"));
       setYears(uniqueYearNames.map((nome) => ({ id: "ano-" + nome, nome, ativo: true })));
       setTests((testResult.data ?? []) as CatalogOption[]);
       setInstitutions((institutionResult.data ?? []) as CatalogOption[]);
@@ -420,7 +487,9 @@ function ReviewWorkspace() {
       setRelatedContents((relatedResult.data ?? []) as CatalogItem[]);
       setTags((tagResult.data ?? []) as CatalogItem[]);
     })();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
@@ -447,18 +516,21 @@ function ReviewWorkspace() {
         let count: number | null = null;
         let error: unknown = null;
         try {
-          const result = await fetchQueue({ data: {
-            columns: SUMMARY_COLUMNS.replace(/\s+/g, ""),
-            mode: queueMode,
-            term: debouncedQuery,
-            anos: filters.anos,
-            provas: filters.provas,
-            instituicoes: filters.instituicoes,
-            criterion: queueMode === "pending" && criterionFilter !== "all" ? criterionFilter : null,
-            criterionStatus: queueMode === "pending" ? criterionStatusFilter : "all_open",
-            from: page * PAGE_SIZE,
-            to: page * PAGE_SIZE + PAGE_SIZE - 1,
-          } });
+          const result = await fetchQueue({
+            data: {
+              columns: SUMMARY_COLUMNS.replace(/\s+/g, ""),
+              mode: queueMode,
+              term: debouncedQuery,
+              anos: filters.anos,
+              provas: filters.provas,
+              instituicoes: filters.instituicoes,
+              criterion:
+                queueMode === "pending" && criterionFilter !== "all" ? criterionFilter : null,
+              criterionStatus: queueMode === "pending" ? criterionStatusFilter : "all_open",
+              from: page * PAGE_SIZE,
+              to: page * PAGE_SIZE + PAGE_SIZE - 1,
+            },
+          });
           data = result.rows;
           count = result.count;
         } catch (e) {
@@ -500,10 +572,13 @@ function ReviewWorkspace() {
             requestedIndex = index + 1;
           }
         }
-        const target = rows.find((item) => item.id === preferred)
-          ?? (requestedIndex !== null && rows.length > 0 ? rows[Math.min(requestedIndex, rows.length - 1)] : undefined)
-          ?? rows.find((item) => item.id === saved)
-          ?? (pendingPageDirection.current === "last" ? rows[rows.length - 1] : rows[0]);
+        const target =
+          rows.find((item) => item.id === preferred) ??
+          (requestedIndex !== null && rows.length > 0
+            ? rows[Math.min(requestedIndex, rows.length - 1)]
+            : undefined) ??
+          rows.find((item) => item.id === saved) ??
+          (pendingPageDirection.current === "last" ? rows[rows.length - 1] : rows[0]);
         pendingPageDirection.current = null;
         preferredQuestionId.current = "";
         preferredQueueIndex.current = null;
@@ -519,8 +594,20 @@ function ReviewWorkspace() {
         if (!cancelled) setLoadingList(false);
       }
     })();
-    return () => { cancelled = true; };
-  }, [initialized, page, debouncedQuery, filters, queueMode, criterionFilter, criterionStatusFilter, reviewRefreshKey, fetchQueue]);
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    initialized,
+    page,
+    debouncedQuery,
+    filters,
+    queueMode,
+    criterionFilter,
+    criterionStatusFilter,
+    reviewRefreshKey,
+    fetchQueue,
+  ]);
 
   const loadQuestion = useCallback(async (id: string) => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -542,38 +629,49 @@ function ReviewWorkspace() {
     setQuestion(null);
     setLoadingQuestion(true);
     void loadQuestion(selectedId)
-      .then((full) => { if (!cancelled) setQuestion(full); })
+      .then((full) => {
+        if (!cancelled) setQuestion(full);
+      })
       .catch((error) => {
         if (cancelled) return;
         console.error("Falha ao abrir questão para revisão:", error);
         toast.error("Não foi possível carregar todos os campos da questão.");
       })
-      .finally(() => { if (!cancelled) setLoadingQuestion(false); });
-    return () => { cancelled = true; };
+      .finally(() => {
+        if (!cancelled) setLoadingQuestion(false);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [selectedId, loadQuestion]);
 
-  const loadReviewMetadata = useCallback(async (id: string) => {
-    const requestId = ++reviewMetadataRequestIdRef.current;
-    setReviewMetadataLoading(true);
-    try {
-      const meta = await fetchMetadata({ data: { questionId: id } });
-      if (requestId !== reviewMetadataRequestIdRef.current) return;
-      const checks = meta.checks as unknown as ReviewCheck[];
-      setReviewChecks(checks);
-      setSavedChecks(checks);
-      setConflict(false);
-      setReviewHistory(meta.history as unknown as ReviewHistoryEntry[]);
-    } catch (error) {
-      if (requestId !== reviewMetadataRequestIdRef.current) return;
-      console.error("Falha ao carregar o histórico da revisão:", error);
-      toast.error("Não foi possível carregar o checklist. Verifique se a migração da revisão foi aplicada.");
-      setReviewChecks([]);
-      setReviewHistory([]);
-      setSavedChecks([]);
-    } finally {
-      if (requestId === reviewMetadataRequestIdRef.current) setReviewMetadataLoading(false);
-    }
-  }, [fetchMetadata]);
+  const loadReviewMetadata = useCallback(
+    async (id: string) => {
+      const requestId = ++reviewMetadataRequestIdRef.current;
+      setReviewMetadataLoading(true);
+      try {
+        const meta = await fetchMetadata({ data: { questionId: id } });
+        if (requestId !== reviewMetadataRequestIdRef.current) return;
+        const checks = meta.checks as unknown as ReviewCheck[];
+        setReviewChecks(checks);
+        setSavedChecks(checks);
+        setConflict(false);
+        setReviewHistory(meta.history as unknown as ReviewHistoryEntry[]);
+      } catch (error) {
+        if (requestId !== reviewMetadataRequestIdRef.current) return;
+        console.error("Falha ao carregar o histórico da revisão:", error);
+        toast.error(
+          "Não foi possível carregar o checklist. Verifique se a migração da revisão foi aplicada.",
+        );
+        setReviewChecks([]);
+        setReviewHistory([]);
+        setSavedChecks([]);
+      } finally {
+        if (requestId === reviewMetadataRequestIdRef.current) setReviewMetadataLoading(false);
+      }
+    },
+    [fetchMetadata],
+  );
 
   useEffect(() => {
     if (!selectedId) {
@@ -593,30 +691,50 @@ function ReviewWorkspace() {
     let cancelled = false;
     setCriterionStatsLoading(true);
     setCriterionStatsError("");
-    void fetchCriterionStats({ data: {
-      term: debouncedQuery,
-      anos: filters.anos,
-      provas: filters.provas,
-      instituicoes: filters.instituicoes,
-    } }).then((result) => {
-      if (!cancelled) setCriterionStats(result as unknown as ReviewCriterionStats);
-    }).catch((error) => {
-      if (!cancelled) {
-        console.error("Falha ao carregar contagens por critério:", error);
-        setCriterionStatsError("Não foi possível carregar os indicadores da Revisão Interna. Confira EXTERNAL_SUPABASE_URL e adicione DIGITALIZADOR_SUPABASE_SECRET_KEY nos Secrets do projeto Lovable.");
-      }
-    }).finally(() => {
-      if (!cancelled) setCriterionStatsLoading(false);
-    });
-    return () => { cancelled = true; };
+    void fetchCriterionStats({
+      data: {
+        term: debouncedQuery,
+        anos: filters.anos,
+        provas: filters.provas,
+        instituicoes: filters.instituicoes,
+      },
+    })
+      .then((result) => {
+        if (!cancelled) setCriterionStats(result as unknown as ReviewCriterionStats);
+      })
+      .catch((error) => {
+        if (!cancelled) {
+          console.error("Falha ao carregar contagens por critério:", error);
+          setCriterionStatsError(
+            "Não foi possível carregar os indicadores da Revisão Interna. Confira EXTERNAL_SUPABASE_URL e adicione DIGITALIZADOR_SUPABASE_SECRET_KEY nos Secrets do projeto Lovable.",
+          );
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setCriterionStatsLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [initialized, debouncedQuery, filters, reviewRefreshKey, fetchCriterionStats]);
 
-  const ready = reviewChecks.length === REVIEW_CRITERIA.length && !!question?.updated_at && question.id === selectedId && !reviewMetadataLoading &&
-    !loadingQuestion && !loadingList && query === debouncedQuery &&
-    REVIEW_CRITERIA.every(({ id }) => reviewChecks.some((c) => c.question_id === selectedId && c.criterio === id));
+  const ready =
+    reviewChecks.length === REVIEW_CRITERIA.length &&
+    !!question?.updated_at &&
+    question.id === selectedId &&
+    !reviewMetadataLoading &&
+    !loadingQuestion &&
+    !loadingList &&
+    query === debouncedQuery &&
+    REVIEW_CRITERIA.every(({ id }) =>
+      reviewChecks.some((c) => c.question_id === selectedId && c.criterio === id),
+    );
 
-  const changeCheck = (id: ReviewCriterion, patch: Partial<Pick<ReviewCheck, "status" | "observacao">>) => {
-    setReviewChecks((checks) => checks.map((c) => c.criterio === id ? { ...c, ...patch } : c));
+  const changeCheck = (
+    id: ReviewCriterion,
+    patch: Partial<Pick<ReviewCheck, "status" | "observacao">>,
+  ) => {
+    setReviewChecks((checks) => checks.map((c) => (c.criterio === id ? { ...c, ...patch } : c)));
   };
 
   const saveReview = async (advance: boolean) => {
@@ -624,20 +742,35 @@ function ReviewWorkspace() {
     saveInFlight.current = true;
     setSavingReview(true);
     try {
-      const result = await saveChecklist({ data: {
-        questionId: question.id,
-        questionVersion: question.updated_at,
-        checks: reviewChecks.map(({ criterio, status, observacao, updated_at }) =>
-          ({ criterio, status, observacao, updated_at })),
-      } });
+      const result = await saveChecklist({
+        data: {
+          questionId: question.id,
+          questionVersion: question.updated_at,
+          checks: reviewChecks.map(({ criterio, status, observacao, updated_at }) => ({
+            criterio,
+            status,
+            observacao,
+            updated_at,
+          })),
+        },
+      });
       if (result.conflict) {
         setConflict(true);
         return;
       }
       const confirmed = result.checks as ReviewCheck[];
-      if (confirmed.length !== REVIEW_CRITERIA.length || !reviewChecks.every((draft) => confirmed.some((row) =>
-        row.question_id === question.id && row.criterio === draft.criterio &&
-        row.status === draft.status && row.observacao === draft.observacao))) {
+      if (
+        confirmed.length !== REVIEW_CRITERIA.length ||
+        !reviewChecks.every((draft) =>
+          confirmed.some(
+            (row) =>
+              row.question_id === question.id &&
+              row.criterio === draft.criterio &&
+              row.status === draft.status &&
+              row.observacao === draft.observacao,
+          ),
+        )
+      ) {
         throw new Error("Resultados divergentes na releitura.");
       }
       setSavedChecks(confirmed);
@@ -666,15 +799,18 @@ function ReviewWorkspace() {
     pending: criterionStats.pending,
     needsAdjustment: criterionStats.needsAdjustment,
   };
-  const visibleStatusCounts = criterionFilter === "all"
-    ? criterionStats.byStatus
-    : criterionStats.byCriterion[criterionFilter];
-  const openCountForSelection = criterionFilter === "all"
-    ? criterionStats.pending
-    : countReviewStatuses(criterionStats.byCriterion[criterionFilter], REVIEW_OPEN_STATUSES);
-  const allCriteriaCount = criterionStatusFilter === "all_open"
-    ? criterionStats.pending
-    : criterionStats.byStatus[criterionStatusFilter];
+  const visibleStatusCounts =
+    criterionFilter === "all"
+      ? criterionStats.byStatus
+      : criterionStats.byCriterion[criterionFilter];
+  const openCountForSelection =
+    criterionFilter === "all"
+      ? criterionStats.pending
+      : countReviewStatuses(criterionStats.byCriterion[criterionFilter], REVIEW_OPEN_STATUSES);
+  const allCriteriaCount =
+    criterionStatusFilter === "all_open"
+      ? criterionStats.pending
+      : criterionStats.byStatus[criterionStatusFilter];
 
   const navigateQuestion = (direction: -1 | 1) => {
     if (loadingList || !items.length) return;
@@ -741,7 +877,9 @@ function ReviewWorkspace() {
           .eq("grupo_id", sharedGroupId);
         if (referenceError) {
           console.error("Falha ao atualizar referência compartilhada:", referenceError);
-          toast.error("A questão foi salva, mas a referência compartilhada não foi atualizada. Tente salvar novamente.");
+          toast.error(
+            "A questão foi salva, mas a referência compartilhada não foi atualizada. Tente salvar novamente.",
+          );
           return;
         }
       }
@@ -832,7 +970,8 @@ function ReviewWorkspace() {
           };
         }),
         historico_recente: reviewHistory.slice(0, 30).map((event) => ({
-          criterio: REVIEW_CRITERIA.find((item) => item.id === event.criterio)?.label ?? event.criterio,
+          criterio:
+            REVIEW_CRITERIA.find((item) => item.id === event.criterio)?.label ?? event.criterio,
           de: event.status_anterior ? REVIEW_STATUS_LABELS[event.status_anterior] : null,
           para: REVIEW_STATUS_LABELS[event.status_novo],
           motivo: event.motivo,
@@ -873,38 +1012,75 @@ function ReviewWorkspace() {
               Revisão de questões
             </h1>
             <p className="text-sm text-muted-foreground">
-              Encontre uma questão, confira o registro completo e edite pelo fluxo normal do sistema.
+              Encontre uma questão, confira o registro completo e edite pelo fluxo normal do
+              sistema.
             </p>
           </div>
           <Button asChild variant="outline" className="gap-2">
-            <a href="/questoes"><ArrowLeft className="size-4" /> Voltar às questões salvas</a>
+            <a href="/questoes">
+              <ArrowLeft className="size-4" /> Voltar às questões salvas
+            </a>
           </Button>
         </header>
 
-        <section className="grid wd-grid-card sm:grid-cols-2 xl:grid-cols-4" aria-label="Resumo das revisões">
+        <section
+          className="grid wd-grid-card sm:grid-cols-2 xl:grid-cols-4"
+          aria-label="Resumo das revisões"
+        >
           <ReviewStat label="Questões no recorte" value={stats.total} />
           <ReviewStat label="Conferidas por completo" value={stats.completed} />
           <ReviewStat label="Pendentes" value={stats.pending} />
           <ReviewStat label="Precisam de ajuste" value={stats.needsAdjustment} />
         </section>
         {criterionStatsError && (
-          <p role="alert" className="rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">
+          <p
+            role="alert"
+            className="rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive"
+          >
             {criterionStatsError}
           </p>
         )}
 
-        <section inert={holdSelection} className="space-y-3 rounded-xl border bg-card p-3" aria-label="Filtros da revisão">
-          <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Fila de revisão">
-            <Button type="button" size="sm" variant={queueMode === "pending" ? "default" : "outline"} onClick={() => setQueueMode("pending")}>
+        <section
+          inert={holdSelection}
+          className="space-y-3 rounded-xl border bg-card p-3"
+          aria-label="Filtros da revisão"
+        >
+          <div
+            className="flex flex-wrap items-center gap-2"
+            role="tablist"
+            aria-label="Fila de revisão"
+          >
+            <Button
+              type="button"
+              size="sm"
+              variant={queueMode === "pending" ? "default" : "outline"}
+              onClick={() => setQueueMode("pending")}
+            >
               Pendentes ({stats.pending})
             </Button>
-            <Button type="button" size="sm" variant={queueMode === "needs_adjustment" ? "default" : "outline"} onClick={() => setQueueMode("needs_adjustment")}>
+            <Button
+              type="button"
+              size="sm"
+              variant={queueMode === "needs_adjustment" ? "default" : "outline"}
+              onClick={() => setQueueMode("needs_adjustment")}
+            >
               Precisam de ajuste ({stats.needsAdjustment})
             </Button>
-            <Button type="button" size="sm" variant={queueMode === "completed" ? "default" : "outline"} onClick={() => setQueueMode("completed")}>
+            <Button
+              type="button"
+              size="sm"
+              variant={queueMode === "completed" ? "default" : "outline"}
+              onClick={() => setQueueMode("completed")}
+            >
               Conferidas ({stats.completed})
             </Button>
-            <Button type="button" size="sm" variant={queueMode === "all" ? "default" : "outline"} onClick={() => setQueueMode("all")}>
+            <Button
+              type="button"
+              size="sm"
+              variant={queueMode === "all" ? "default" : "outline"}
+              onClick={() => setQueueMode("all")}
+            >
               Todas ({stats.total})
             </Button>
             <span className="text-xs text-muted-foreground">
@@ -923,7 +1099,9 @@ function ReviewWorkspace() {
                 <div>
                   <p className="font-medium">Pendências por critério</p>
                   <p className="text-xs text-muted-foreground">
-                    {criterionStatsLoading ? "Atualizando contagens…" : `Contagens do recorte atual: ${criterionStats.pending} questões pendentes.`}
+                    {criterionStatsLoading
+                      ? "Atualizando contagens…"
+                      : `Contagens do recorte atual: ${criterionStats.pending} questões pendentes.`}
                   </p>
                 </div>
                 <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
@@ -941,12 +1119,19 @@ function ReviewWorkspace() {
                       onClick={() => setCriterionFilter("all")}
                       className="gap-2"
                     >
-                      Todos os critérios <span className="rounded-full bg-background/20 px-2 py-0.5 text-xs">{allCriteriaCount}</span>
+                      Todos os critérios{" "}
+                      <span className="rounded-full bg-background/20 px-2 py-0.5 text-xs">
+                        {allCriteriaCount}
+                      </span>
                     </Button>
                     {REVIEW_CRITERIA.map(({ id, label }) => {
-                      const count = criterionStatusFilter === "all_open"
-                        ? countReviewStatuses(criterionStats.byCriterion[id], REVIEW_OPEN_STATUSES)
-                        : criterionStats.byCriterion[id][criterionStatusFilter];
+                      const count =
+                        criterionStatusFilter === "all_open"
+                          ? countReviewStatuses(
+                              criterionStats.byCriterion[id],
+                              REVIEW_OPEN_STATUSES,
+                            )
+                          : criterionStats.byCriterion[id][criterionStatusFilter];
                       return (
                         <Button
                           key={id}
@@ -955,10 +1140,15 @@ function ReviewWorkspace() {
                           variant={criterionFilter === id ? "default" : "outline"}
                           aria-pressed={criterionFilter === id}
                           disabled={criterionStatsLoading}
-                          onClick={() => setCriterionFilter((current) => current === id ? "all" : id)}
+                          onClick={() =>
+                            setCriterionFilter((current) => (current === id ? "all" : id))
+                          }
                           className="gap-2"
                         >
-                          {label} <span className="rounded-full bg-background/20 px-2 py-0.5 text-xs">{count}</span>
+                          {label}{" "}
+                          <span className="rounded-full bg-background/20 px-2 py-0.5 text-xs">
+                            {count}
+                          </span>
                         </Button>
                       );
                     })}
@@ -976,7 +1166,10 @@ function ReviewWorkspace() {
                       onClick={() => setCriterionStatusFilter("all_open")}
                       className="gap-2"
                     >
-                      Qualquer pendência <span className="rounded-full bg-background/20 px-2 py-0.5 text-xs">{openCountForSelection}</span>
+                      Qualquer pendência{" "}
+                      <span className="rounded-full bg-background/20 px-2 py-0.5 text-xs">
+                        {openCountForSelection}
+                      </span>
                     </Button>
                     {REVIEW_OPEN_STATUS_FILTERS.map(({ value, label }) => (
                       <Button
@@ -986,16 +1179,25 @@ function ReviewWorkspace() {
                         variant={criterionStatusFilter === value ? "default" : "outline"}
                         aria-pressed={criterionStatusFilter === value}
                         disabled={criterionStatsLoading}
-                        onClick={() => setCriterionStatusFilter((current) => current === value ? "all_open" : value)}
+                        onClick={() =>
+                          setCriterionStatusFilter((current) =>
+                            current === value ? "all_open" : value,
+                          )
+                        }
                         className="gap-2"
                       >
-                        {label} <span className="rounded-full bg-background/20 px-2 py-0.5 text-xs">{visibleStatusCounts[value]}</span>
+                        {label}{" "}
+                        <span className="rounded-full bg-background/20 px-2 py-0.5 text-xs">
+                          {visibleStatusCounts[value]}
+                        </span>
                       </Button>
                     ))}
                   </div>
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  A contagem segue a busca e os filtros de ano, prova e instituição. Uma questão pode aparecer em mais de uma situação se critérios diferentes tiverem estados distintos.
+                  A contagem segue a busca e os filtros de ano, prova e instituição. Uma questão
+                  pode aparecer em mais de uma situação se critérios diferentes tiverem estados
+                  distintos.
                 </p>
               </div>
             </details>
@@ -1036,7 +1238,12 @@ function ReviewWorkspace() {
               type="button"
               variant="outline"
               onClick={clearFilters}
-              disabled={!query && !filters.anos.length && !filters.provas.length && !filters.instituicoes.length}
+              disabled={
+                !query &&
+                !filters.anos.length &&
+                !filters.provas.length &&
+                !filters.instituicoes.length
+              }
               className="gap-2"
             >
               <X className="size-4" /> Limpar
@@ -1044,12 +1251,17 @@ function ReviewWorkspace() {
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-2 text-sm text-muted-foreground">
             <p>{queueCountLabel(queueMode, total)}</p>
-            <p>Página {Math.min(page + 1, totalPages)} de {totalPages}</p>
+            <p>
+              Página {Math.min(page + 1, totalPages)} de {totalPages}
+            </p>
           </div>
         </section>
 
         <div className="grid wd-grid-panel xl:grid-cols-[minmax(250px,300px)_minmax(0,1.2fr)_minmax(320px,0.8fr)]">
-          <aside inert={holdSelection} className="flex min-h-[360px] flex-col overflow-hidden rounded-xl border bg-card">
+          <aside
+            inert={holdSelection}
+            className="flex min-h-[360px] flex-col overflow-hidden rounded-xl border bg-card"
+          >
             <div className="border-b px-4 py-3">
               <h2 className="font-semibold text-base">Fila</h2>
               <p className="text-xs text-muted-foreground">
@@ -1064,20 +1276,30 @@ function ReviewWorkspace() {
             </div>
             <div className="max-h-[70vh] flex-1 overflow-y-auto p-2">
               {loadingList && items.length === 0 ? (
-                <div className="flex justify-center py-12"><Loader2 className="size-5 animate-spin text-muted-foreground" /></div>
+                <div className="flex justify-center py-12">
+                  <Loader2 className="size-5 animate-spin text-muted-foreground" />
+                </div>
               ) : items.length === 0 ? (
-                <p className="px-3 py-10 text-center text-sm text-muted-foreground">Nenhuma questão encontrada com esses filtros.</p>
+                <p className="px-3 py-10 text-center text-sm text-muted-foreground">
+                  Nenhuma questão encontrada com esses filtros.
+                </p>
               ) : (
                 <div className="space-y-1">
                   {items.map((item, index) => {
                     const active = item.id === selectedId;
-                    const source = [item.prova, item.instituicao, item.ano].filter(Boolean).join(" · ") || "Fonte não informada";
+                    const source =
+                      [item.prova, item.instituicao, item.ano].filter(Boolean).join(" · ") ||
+                      "Fonte não informada";
                     const excerpt = plainText(item.enunciado).slice(0, 150);
                     return (
                       <div
                         key={item.id}
-                        className={"rounded-lg border transition-colors " +
-                          (active ? "border-primary bg-primary/10" : "border-transparent hover:border-border hover:bg-muted/60")}
+                        className={
+                          "rounded-lg border transition-colors " +
+                          (active
+                            ? "border-primary bg-primary/10"
+                            : "border-transparent hover:border-border hover:bg-muted/60")
+                        }
                       >
                         <div className="flex items-start gap-1 p-2">
                           <button
@@ -1087,17 +1309,35 @@ function ReviewWorkspace() {
                             className="min-w-0 flex-1 rounded-md px-1 py-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                           >
                             <div className="flex items-start justify-between gap-2">
-                              <span className="text-xs font-medium text-muted-foreground">{source}</span>
+                              <span className="text-xs font-medium text-muted-foreground">
+                                {source}
+                              </span>
                               <span className="shrink-0 text-xs text-muted-foreground">
-                                {item.numero ? "Q" + item.numero : "#" + (page * PAGE_SIZE + index + 1)}
+                                {item.numero
+                                  ? "Q" + item.numero
+                                  : "#" + (page * PAGE_SIZE + index + 1)}
                               </span>
                             </div>
-                            <p className="mt-1 line-clamp-3 text-sm text-foreground">{excerpt || "Enunciado não preenchido."}</p>
+                            <p className="mt-1 line-clamp-3 text-sm text-foreground">
+                              {excerpt || "Enunciado não preenchido."}
+                            </p>
                             <div className="mt-2 flex flex-wrap gap-1.5 text-meta text-muted-foreground">
-                              <span>{item.completed_criteria}/{item.total_criteria} critérios concluídos</span>
-                              {item.pending_criteria > 0 && <span>· {item.pending_criteria} pendentes</span>}
-                              {item.attention_criteria > 0 && <span className="text-warning">· {item.attention_criteria} precisam de atenção</span>}
-                              {item.adjustment_count > 0 && <span className="text-primary">· {item.adjustment_count} ajuste(s) após revisão</span>}
+                              <span>
+                                {item.completed_criteria}/{item.total_criteria} critérios concluídos
+                              </span>
+                              {item.pending_criteria > 0 && (
+                                <span>· {item.pending_criteria} pendentes</span>
+                              )}
+                              {item.attention_criteria > 0 && (
+                                <span className="text-warning">
+                                  · {item.attention_criteria} precisam de atenção
+                                </span>
+                              )}
+                              {item.adjustment_count > 0 && (
+                                <span className="text-primary">
+                                  · {item.adjustment_count} ajuste(s) após revisão
+                                </span>
+                              )}
                             </div>
                           </button>
                         </div>
@@ -1113,7 +1353,10 @@ function ReviewWorkspace() {
                 size="sm"
                 variant="ghost"
                 disabled={loadingList || page === 0 || !items.length}
-                onClick={() => { pendingPageDirection.current = "last"; setPage((current) => Math.max(0, current - 1)); }}
+                onClick={() => {
+                  pendingPageDirection.current = "last";
+                  setPage((current) => Math.max(0, current - 1));
+                }}
               >
                 Página anterior
               </Button>
@@ -1122,7 +1365,10 @@ function ReviewWorkspace() {
                 size="sm"
                 variant="ghost"
                 disabled={loadingList || page + 1 >= totalPages || !items.length}
-                onClick={() => { pendingPageDirection.current = "first"; setPage((current) => current + 1); }}
+                onClick={() => {
+                  pendingPageDirection.current = "first";
+                  setPage((current) => current + 1);
+                }}
               >
                 Próxima página
               </Button>
@@ -1132,10 +1378,36 @@ function ReviewWorkspace() {
           <main className="min-w-0 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border bg-card p-3">
               <div className="flex items-center gap-2">
-                <Button type="button" size="icon" variant="outline" aria-label="Questão anterior" title="Questão anterior" onClick={() => navigateQuestion(-1)} disabled={holdSelection || !selectedId || loadingList || (selectedIndex === 0 && page === 0)}>
+                <Button
+                  type="button"
+                  size="icon"
+                  variant="outline"
+                  aria-label="Questão anterior"
+                  title="Questão anterior"
+                  onClick={() => navigateQuestion(-1)}
+                  disabled={
+                    holdSelection ||
+                    !selectedId ||
+                    loadingList ||
+                    (selectedIndex === 0 && page === 0)
+                  }
+                >
                   <ArrowLeft className="size-4" />
                 </Button>
-                <Button type="button" size="icon" variant="outline" aria-label="Próxima questão" title="Próxima questão" onClick={() => navigateQuestion(1)} disabled={holdSelection || !selectedId || loadingList || (selectedIndex === items.length - 1 && page + 1 >= totalPages)}>
+                <Button
+                  type="button"
+                  size="icon"
+                  variant="outline"
+                  aria-label="Próxima questão"
+                  title="Próxima questão"
+                  onClick={() => navigateQuestion(1)}
+                  disabled={
+                    holdSelection ||
+                    !selectedId ||
+                    loadingList ||
+                    (selectedIndex === items.length - 1 && page + 1 >= totalPages)
+                  }
+                >
                   <ArrowRight className="size-4" />
                 </Button>
                 <span className="text-sm text-muted-foreground">
@@ -1143,11 +1415,22 @@ function ReviewWorkspace() {
                 </span>
               </div>
               <div className="flex flex-wrap gap-2">
-                <Button type="button" variant="outline" onClick={() => void copyQuestion()} disabled={holdSelection || !ready} className="gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => void copyQuestion()}
+                  disabled={holdSelection || !ready}
+                  className="gap-2"
+                >
                   {copied ? <ClipboardCheck className="size-4" /> : <Copy className="size-4" />}
                   Copiar para o ChatGPT
                 </Button>
-                <Button type="button" onClick={openEditor} disabled={holdSelection || !ready} className="gap-2">
+                <Button
+                  type="button"
+                  onClick={openEditor}
+                  disabled={holdSelection || !ready}
+                  className="gap-2"
+                >
                   <Pencil className="size-4" /> Editar questão
                 </Button>
               </div>
@@ -1156,7 +1439,9 @@ function ReviewWorkspace() {
             {loadingQuestion ? (
               <div className="flex min-h-[300px] items-center justify-center rounded-xl border bg-card">
                 <Loader2 className="size-6 animate-spin text-muted-foreground" />
-                <span className="ml-2 text-sm text-muted-foreground">Carregando questão completa...</span>
+                <span className="ml-2 text-sm text-muted-foreground">
+                  Carregando questão completa...
+                </span>
               </div>
             ) : question ? (
               <>
@@ -1169,7 +1454,10 @@ function ReviewWorkspace() {
                   referenceSource={question.referencia_fonte}
                   questionNumberPosition="top"
                 />
-                <section className="grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-2" aria-label="Dados de conteúdos e origem">
+                <section
+                  className="grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-2"
+                  aria-label="Dados de conteúdos e origem"
+                >
                   <MetadataGroup title="Origem">
                     <Metadata label="Prova" value={question.prova} />
                     <Metadata label="Instituição" value={question.instituicao} />
@@ -1181,38 +1469,56 @@ function ReviewWorkspace() {
                   <MetadataGroup title="Conteúdos e tags">
                     <Metadata label="Área geral" value={question.area_geral} />
                     <Metadata label="Conteúdo principal" value={question.conteudo_principal} />
-                    <Metadata label="Subconteúdo principal" value={question.subconteudo_principal} />
-                    <Metadata label="Conteúdos relacionados" value={question.conteudos_relacionados.join(", ")} />
+                    <Metadata
+                      label="Subconteúdo principal"
+                      value={question.subconteudo_principal}
+                    />
+                    <Metadata
+                      label="Conteúdos relacionados"
+                      value={question.conteudos_relacionados.join(", ")}
+                    />
                     <Metadata label="Tags" value={question.tags_livres.join(", ")} />
                     <Metadata label="Tem equação" value={question.tem_equacao ? "Sim" : "Não"} />
                   </MetadataGroup>
                   <div className="sm:col-span-2">
                     <MetadataGroup title="Observações">
-                      <p className="min-h-10 whitespace-pre-wrap text-sm text-muted-foreground">{question.observacoes?.trim() || "—"}</p>
+                      <p className="min-h-10 whitespace-pre-wrap text-sm text-muted-foreground">
+                        {question.observacoes?.trim() || "—"}
+                      </p>
                     </MetadataGroup>
                   </div>
                 </section>
 
                 <details className="rounded-xl border bg-card p-4">
                   <summary className="cursor-pointer font-semibold">
-                    Histórico desta questão ({reviewHistory.length}{reviewHistory.length === 60 ? "+" : ""})
+                    Histórico desta questão ({reviewHistory.length}
+                    {reviewHistory.length === 60 ? "+" : ""})
                   </summary>
                   {reviewHistory.length === 0 ? (
-                    <p className="mt-3 text-sm text-muted-foreground">Ainda não há alterações de checklist registradas.</p>
+                    <p className="mt-3 text-sm text-muted-foreground">
+                      Ainda não há alterações de checklist registradas.
+                    </p>
                   ) : (
                     <ol className="mt-3 space-y-2">
                       {reviewHistory.map((event) => (
                         <li key={event.id} className="rounded-md bg-muted/40 px-3 py-2 text-sm">
                           <div className="flex flex-wrap items-baseline justify-between gap-2">
                             <span className="font-medium">
-                              {REVIEW_CRITERIA.find((item) => item.id === event.criterio)?.label ?? event.criterio}
-                              {event.status_anterior ? " · " + REVIEW_STATUS_LABELS[event.status_anterior] : ""}
+                              {REVIEW_CRITERIA.find((item) => item.id === event.criterio)?.label ??
+                                event.criterio}
+                              {event.status_anterior
+                                ? " · " + REVIEW_STATUS_LABELS[event.status_anterior]
+                                : ""}
                               {" → " + REVIEW_STATUS_LABELS[event.status_novo]}
                             </span>
-                            <time className="text-xs text-muted-foreground">{formatReviewDate(event.changed_at)}</time>
+                            <time className="text-xs text-muted-foreground">
+                              {formatReviewDate(event.changed_at)}
+                            </time>
                           </div>
                           <p className="mt-1 text-xs text-muted-foreground">
-                            {event.motivo === "questao_editada" ? "Edição da questão" : "Atualização do checklist"}
+                            {event.motivo === "questao_editada"
+                              ? "Edição da questão"
+                              : "Atualização do checklist"}
                             {event.observacao ? " · " + event.observacao : ""}
                           </p>
                         </li>
@@ -1223,21 +1529,30 @@ function ReviewWorkspace() {
               </>
             ) : (
               <div className="flex min-h-[300px] items-center justify-center rounded-xl border border-dashed bg-card p-8 text-center text-sm text-muted-foreground">
-                Escolha uma questão na fila para conferir o registro completo: texto-base, enunciado, alternativas, gabarito, dados da prova, conteúdos e tags.
+                Escolha uma questão na fila para conferir o registro completo: texto-base,
+                enunciado, alternativas, gabarito, dados da prova, conteúdos e tags.
               </div>
             )}
           </main>
 
-          <aside className="min-w-0 space-y-3 xl:sticky xl:top-4 xl:max-h-[calc(100vh-2rem)] xl:self-start xl:overflow-y-auto" aria-label="Painel de revisão">
+          <aside
+            className="min-w-0 space-y-3 xl:sticky xl:top-4 xl:max-h-[calc(100vh-2rem)] xl:self-start xl:overflow-y-auto"
+            aria-label="Painel de revisão"
+          >
             <QuestionReviewPdfPanel
               questionId={question?.id ?? selectedId}
               year={question?.ano ?? items.find((item) => item.id === selectedId)?.ano ?? null}
-              number={question?.numero ?? items.find((item) => item.id === selectedId)?.numero ?? null}
+              number={
+                question?.numero ?? items.find((item) => item.id === selectedId)?.numero ?? null
+              }
               open={pdfExpanded}
               onOpenChange={setPdfExpanded}
             />
             {question ? (
-              <section className="space-y-3 rounded-xl border bg-card p-4" aria-label="Checklist de revisão">
+              <section
+                className="space-y-3 rounded-xl border bg-card p-4"
+                aria-label="Checklist de revisão"
+              >
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
                     <h2 className="font-semibold text-base">Checklist da questão</h2>
@@ -1246,7 +1561,13 @@ function ReviewWorkspace() {
                     </p>
                   </div>
                   <span className="text-xs text-muted-foreground">
-                    {reviewChecks.filter((check) => check.status === "conferido_ok" || check.status === "nao_se_aplica").length}/8 concluídos
+                    {
+                      reviewChecks.filter(
+                        (check) =>
+                          check.status === "conferido_ok" || check.status === "nao_se_aplica",
+                      ).length
+                    }
+                    /8 concluídos
                   </span>
                 </div>
                 {reviewMetadataLoading ? (
@@ -1257,11 +1578,14 @@ function ReviewWorkspace() {
                   <>
                     {conflict && (
                       <p role="alert" className="text-sm text-destructive">
-                        A questão ou a revisão mudou. Copie suas notas antes de descartar e recarregar.
+                        A questão ou a revisão mudou. Copie suas notas antes de descartar e
+                        recarregar.
                       </p>
                     )}
                     {!ready && !loadingList && !loadingQuestion && query === debouncedQuery && (
-                      <p role="alert">Questão sem versão ou checklist incompleto. Recarregue a página.</p>
+                      <p role="alert">
+                        Questão sem versão ou checklist incompleto. Recarregue a página.
+                      </p>
                     )}
                     <fieldset disabled={!ready || savingReview} className="min-w-0 divide-y">
                       {REVIEW_CRITERIA.map(({ id, label }) => {
@@ -1271,40 +1595,80 @@ function ReviewWorkspace() {
                           <div key={id} data-criterion={id} className="space-y-1.5 py-2">
                             <div className="flex flex-wrap items-center justify-between gap-1">
                               <span className="text-sm font-medium">{label}</span>
-                              <span className="text-meta text-muted-foreground" title={formatReviewDate(check.updated_at)}>
+                              <span
+                                className="text-meta text-muted-foreground"
+                                title={formatReviewDate(check.updated_at)}
+                              >
                                 {REVIEW_STATUS_LABELS[check.status]}
                               </span>
                             </div>
-                            <div role="group" aria-label={"Estado de revisão: " + label} className="grid grid-cols-4 gap-1">
+                            <div
+                              role="group"
+                              aria-label={"Estado de revisão: " + label}
+                              className="grid grid-cols-4 gap-1"
+                            >
                               {REVIEW_CHOICES.map(({ value, short }) => (
-                                <Button key={value} type="button" size="sm" data-status={value}
+                                <Button
+                                  key={value}
+                                  type="button"
+                                  size="sm"
+                                  data-status={value}
                                   title={REVIEW_STATUS_LABELS[value]}
                                   aria-label={label + " — " + REVIEW_STATUS_LABELS[value]}
-                                  disabled={conflict} aria-pressed={check.status === value}
+                                  disabled={conflict}
+                                  aria-pressed={check.status === value}
                                   variant={check.status === value ? "default" : "outline"}
                                   className="h-8 min-w-0 px-1 text-xs"
-                                  onClick={() => changeCheck(id, { status: value })}>
+                                  onClick={() => changeCheck(id, { status: value })}
+                                >
                                   {short}
                                 </Button>
                               ))}
                             </div>
-                            <Input className="h-8" readOnly={conflict} maxLength={5000} value={check.observacao}
-                              placeholder={check.status === "duvida" ? "Descreva a dúvida..." : "Anotação interna"}
+                            <Input
+                              className="h-8"
+                              readOnly={conflict}
+                              maxLength={5000}
+                              value={check.observacao}
+                              placeholder={
+                                check.status === "duvida"
+                                  ? "Descreva a dúvida..."
+                                  : "Anotação interna"
+                              }
                               aria-label={"Anotação interna: " + label}
-                              onChange={(event) => changeCheck(id, { observacao: event.target.value })}
+                              onChange={(event) =>
+                                changeCheck(id, { observacao: event.target.value })
+                              }
                             />
                           </div>
                         );
                       })}
                     </fieldset>
                     <div className="sticky bottom-0 flex flex-wrap gap-2 border-t bg-card py-2">
-                      {dirty && <p role="status" className="w-full text-xs">Alterações ainda não salvas</p>}
-                      <Button size="sm" disabled={!ready || !dirty || savingReview || conflict} onClick={() => void saveReview(false)}>
+                      {dirty && (
+                        <p role="status" className="w-full text-xs">
+                          Alterações ainda não salvas
+                        </p>
+                      )}
+                      <Button
+                        size="sm"
+                        disabled={!ready || !dirty || savingReview || conflict}
+                        onClick={() => void saveReview(false)}
+                      >
                         {savingReview ? "Salvando…" : "Salvar"}
                       </Button>
-                      <Button size="sm" variant="outline" disabled={!ready || !dirty || savingReview || conflict}
-                        onClick={() => void saveReview(true)}>Salvar e avançar</Button>
-                      <Button size="sm" variant="ghost" disabled={!dirty || savingReview}
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={!ready || !dirty || savingReview || conflict}
+                        onClick={() => void saveReview(true)}
+                      >
+                        Salvar e avançar
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        disabled={!dirty || savingReview}
                         onClick={() => {
                           if (conflict) {
                             if (window.confirm("Descartar o rascunho e recarregar a questão?")) {
@@ -1315,16 +1679,24 @@ function ReviewWorkspace() {
                               setReviewRefreshKey((key) => key + 1);
                             }
                           } else setReviewChecks(savedChecks);
-                        }}>{conflict ? "Descartar e recarregar" : "Descartar"}</Button>
+                        }}
+                      >
+                        {conflict ? "Descartar e recarregar" : "Descartar"}
+                      </Button>
                     </div>
                   </>
                 )}
               </section>
             ) : (
-              <section className="flex min-h-32 flex-col justify-center rounded-xl border bg-card p-4" aria-label="Checklist de revisão">
+              <section
+                className="flex min-h-32 flex-col justify-center rounded-xl border bg-card p-4"
+                aria-label="Checklist de revisão"
+              >
                 <h2 className="font-semibold text-base">Checklist da questão</h2>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  {loadingQuestion ? "Carregando questão e checklist..." : "Selecione uma questão na fila para exibir o checklist."}
+                  {loadingQuestion
+                    ? "Carregando questão e checklist..."
+                    : "Selecione uma questão na fila para exibir o checklist."}
                 </p>
               </section>
             )}
@@ -1421,22 +1793,25 @@ function normalizeListItem(row: Partial<ReviewListItem>): ReviewListItem {
 function normalizeQuestion(row: Record<string, unknown>): ReviewQuestion {
   const alternatives = Array.isArray(row.alternativas)
     ? row.alternativas.flatMap((value) => {
-      if (!value || typeof value !== "object") return [];
-      const item = value as Record<string, unknown>;
-      return [{
-        letra: typeof item.letra === "string" ? item.letra : "",
-        texto: typeof item.texto === "string" ? item.texto : "",
-        imagem: typeof item.imagem === "string" ? item.imagem : null,
-        imagem_pendente: item.imagem_pendente === true,
-      }];
-    })
+        if (!value || typeof value !== "object") return [];
+        const item = value as Record<string, unknown>;
+        return [
+          {
+            letra: typeof item.letra === "string" ? item.letra : "",
+            texto: typeof item.texto === "string" ? item.texto : "",
+            imagem: typeof item.imagem === "string" ? item.imagem : null,
+            imagem_pendente: item.imagem_pendente === true,
+          },
+        ];
+      })
     : [];
-  const stringList = (value: unknown) => Array.isArray(value)
-    ? value.flatMap((item) => typeof item === "string" ? [item] : [])
-    : [];
+  const stringList = (value: unknown) =>
+    Array.isArray(value) ? value.flatMap((item) => (typeof item === "string" ? [item] : [])) : [];
   const layout = (value: unknown): ImagePlacementLayout | null =>
-    value && typeof value === "object" && !Array.isArray(value) ? value as ImagePlacementLayout : null;
-  const nullable = (value: unknown): string | null => typeof value === "string" ? value : null;
+    value && typeof value === "object" && !Array.isArray(value)
+      ? (value as ImagePlacementLayout)
+      : null;
+  const nullable = (value: unknown): string | null => (typeof value === "string" ? value : null);
 
   return {
     id: typeof row.id === "string" ? row.id : "",
@@ -1479,23 +1854,37 @@ function normalizeQuestion(row: Record<string, unknown>): ReviewQuestion {
 }
 
 function plainText(value: string): string {
-  return value.replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+  return value
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 function stringArray(value: unknown): string[] {
-  return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
+  return Array.isArray(value)
+    ? value.filter((item): item is string => typeof item === "string")
+    : [];
 }
 
-function countReviewStatuses(counts: Partial<Record<ReviewStatus, number>>, statuses: readonly ReviewStatus[]) {
+function countReviewStatuses(
+  counts: Partial<Record<ReviewStatus, number>>,
+  statuses: readonly ReviewStatus[],
+) {
   return statuses.reduce((total, status) => total + (counts[status] ?? 0), 0);
 }
 
 function isReviewQueueMode(value: unknown): value is ReviewQueueMode {
-  return value === "pending" || value === "needs_adjustment" || value === "completed" || value === "all";
+  return (
+    value === "pending" || value === "needs_adjustment" || value === "completed" || value === "all"
+  );
 }
 
 function isReviewCriterionFilter(value: unknown): value is ReviewCriterionFilter {
-  return value === "all" || (typeof value === "string" && REVIEW_CRITERIA.some((criterion) => criterion.id === value));
+  return (
+    value === "all" ||
+    (typeof value === "string" && REVIEW_CRITERIA.some((criterion) => criterion.id === value))
+  );
 }
 
 function isReviewCriterionStatusFilter(value: unknown): value is ReviewCriterionStatusFilter {
@@ -1505,8 +1894,10 @@ function isReviewCriterionStatusFilter(value: unknown): value is ReviewCriterion
 function queueCountLabel(mode: ReviewQueueMode, count: number) {
   const noun = count === 1 ? "questão" : "questões";
   if (mode === "pending") return `${count} ${noun} pendente${count === 1 ? "" : "s"}`;
-  if (mode === "needs_adjustment") return `${count} ${noun} que ${count === 1 ? "precisa" : "precisam"} de ajuste`;
-  if (mode === "completed") return `${count} ${noun} conferida${count === 1 ? "" : "s"} por completo`;
+  if (mode === "needs_adjustment")
+    return `${count} ${noun} que ${count === 1 ? "precisa" : "precisam"} de ajuste`;
+  if (mode === "completed")
+    return `${count} ${noun} conferida${count === 1 ? "" : "s"} por completo`;
   return `${count} ${noun} encontrada${count === 1 ? "" : "s"}`;
 }
 
