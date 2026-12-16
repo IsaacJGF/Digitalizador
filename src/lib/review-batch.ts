@@ -137,7 +137,7 @@ export function template(batch: Batch & { estado: "exportado" }) {
     lote: batch.lote,
     itens: batch.itens.map(({ questao, avaliar }) => ({
       id: questao.id,
-      fonte: { pdf: "", paginas: [], gabarito: null, previa_conferida: false },
+      fonte: { pdf: "", paginas: [] as number[], gabarito: null, previa_conferida: false },
       criterios: Object.fromEntries(
         avaliar.map((key) => [key, { status: "", evidencia: "", observacao: "" }]),
       ),

@@ -90,6 +90,19 @@ export async function renderPdfPagesToImageDataUrl(
     throw new Error("Envie um arquivo PDF válido.");
   }
 
+  const pdf = await openPdfDocument(file);
+  try {
+    return await renderOpenPdf(pdf, pageNumbers, options);
+  } finally {
+    await pdf.destroy();
+  }
+}
+
+export async function renderOpenPdf(
+  pdf: Awaited<ReturnType<typeof openPdfDocument>>,
+  pageNumbers: number[],
+  options: RenderPdfPagesOptions = {},
+): Promise<PdfRenderedImage> {
   const requestedScale =
     Number.isFinite(options.scale) && (options.scale ?? 0) > 0 ? options.scale! : 2;
   const maxPageWidth =
@@ -99,7 +112,6 @@ export async function renderPdfPagesToImageDataUrl(
   const imageQuality = Number.isFinite(options.imageQuality)
     ? Math.max(0.1, Math.min(1, options.imageQuality!))
     : 0.9;
-  const pdf = await openPdfDocument(file);
   const openedPages: PDFPageProxy[] = [];
 
   try {
@@ -189,7 +201,6 @@ export async function renderPdfPagesToImageDataUrl(
         // Continue releasing the remaining pages and document resources.
       }
     });
-    await pdf.destroy();
   }
 }
 
@@ -231,7 +242,7 @@ function measureCombinedCanvas(layouts: PdfPageLayout[]) {
   return { width, height, labelHeight, pixels: width * height };
 }
 
-async function openPdfDocument(file: File) {
+export async function openPdfDocument(file: File) {
   configurePdfWorker();
   const data = await file.arrayBuffer();
   const loadingTask = pdfjs.getDocument({
