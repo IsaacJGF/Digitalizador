@@ -1,10 +1,9 @@
 import { pageMetadata } from "@/lib/page-metadata";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useBlocker } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   ArrowLeft,
   ArrowRight,
-  Check,
   ChevronDown,
   ClipboardCheck,
   Copy,
@@ -16,7 +15,6 @@ import {
 import { AppLayout } from "@/components/AppLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { CatalogMultiSelect } from "@/components/CatalogSelect";
 import { QuestionReviewPdfPanel } from "@/components/QuestionReviewPdfPanel";
 import {
@@ -41,9 +39,8 @@ import {
   getReviewCriterionStats,
   listReviewQueue,
   lockReview,
-  markQuestionReviewedFn,
+  saveReviewChecklist,
   unlockReview,
-  updateReviewCheckFn,
 } from "@/lib/review.functions";
 
 const PAGE_SIZE = 25;
@@ -186,6 +183,12 @@ const REVIEW_STATUSES: Array<{ value: ReviewStatus; label: string }> = [
   { value: "nao_se_aplica", label: "Não se aplica" },
   { value: "duvida", label: "Dúvida" },
 ];
+const REVIEW_CHOICES = [
+  { value: "conferido_ok", short: "OK" },
+  { value: "precisa_ajuste", short: "Ajuste" },
+  { value: "duvida", short: "Dúvida" },
+  { value: "nao_se_aplica", short: "N/A" },
+] as const;
 const REVIEW_STATUS_LABELS = Object.fromEntries(
   REVIEW_STATUSES.map((status) => [status.value, status.label]),
 ) as Record<ReviewStatus, string>;
@@ -275,8 +278,7 @@ function ReviewWorkspace() {
   const fetchQueue = useServerFn(listReviewQueue);
   const fetchCriterionStats = useServerFn(getReviewCriterionStats);
   const fetchMetadata = useServerFn(getReviewMetadata);
-  const saveCheck = useServerFn(updateReviewCheckFn);
-  const markReviewed = useServerFn(markQuestionReviewedFn);
+  const saveChecklist = useServerFn(saveReviewChecklist);
   const [initialized, setInitialized] = useState(false);
   const [query, setQuery] = useState("");
   const debouncedQuery = useDebouncedValue(query, 350);
@@ -309,21 +311,30 @@ function ReviewWorkspace() {
   const [criterionStatsError, setCriterionStatsError] = useState("");
   const [reviewChecks, setReviewChecks] = useState<ReviewCheck[]>([]);
   const [reviewHistory, setReviewHistory] = useState<ReviewHistoryEntry[]>([]);
-  const [noteDrafts, setNoteDrafts] = useState<Record<string, string>>({});
+  const [savedChecks, setSavedChecks] = useState<ReviewCheck[]>([]);
+  const [savingReview, setSavingReview] = useState(false);
+  const [conflict, setConflict] = useState(false);
+  const saveInFlight = useRef(false);
+  const dirty = reviewChecks.some((row, i) =>
+    row.status !== savedChecks[i]?.status || row.observacao !== savedChecks[i]?.observacao);
+  const holdSelection = dirty || savingReview;
+  useBlocker({
+    shouldBlockFn: () => savingReview || (dirty && !window.confirm("Descartar as alterações da revisão e sair?")),
+    enableBeforeUnload: holdSelection,
+    disabled: !holdSelection,
+  });
   const [reviewMetadataLoading, setReviewMetadataLoading] = useState(false);
   const [reviewRefreshKey, setReviewRefreshKey] = useState(0);
   const [copied, setCopied] = useState(false);
-  const [quickCompletingId, setQuickCompletingId] = useState("");
   const pendingPageDirection = useRef<"first" | "last" | null>(null);
   const preferredQuestionId = useRef("");
   const preferredQueueIndex = useRef<number | null>(null);
   const selectedIdRef = useRef("");
-  const queueModeRef = useRef(queueMode);
+  const advanceAfterSave = useRef(false);
   const filterChangeInitialized = useRef(false);
   const reviewMetadataRequestIdRef = useRef(0);
 
   selectedIdRef.current = selectedId;
-  queueModeRef.current = queueMode;
 
   useEffect(() => {
     setPdfExpanded(false);
@@ -421,6 +432,7 @@ function ReviewWorkspace() {
     pendingPageDirection.current = null;
     preferredQuestionId.current = "";
     preferredQueueIndex.current = null;
+    advanceAfterSave.current = false;
     setPage(0);
     setSelectedId("");
   }, [debouncedQuery, filterKey, initialized, queueMode, criterionFilter, criterionStatusFilter]);
@@ -454,6 +466,7 @@ function ReviewWorkspace() {
         }
         if (cancelled) return;
         if (error) {
+          advanceAfterSave.current = false;
           preferredQueueIndex.current = null;
           console.error("Falha ao carregar fila de revisão:", error);
           toast.error("Não foi possível carregar as questões para revisão.");
@@ -472,7 +485,21 @@ function ReviewWorkspace() {
         setTotal(count ?? 0);
         const preferred = preferredQuestionId.current;
         const saved = selectedIdRef.current;
-        const requestedIndex = preferredQueueIndex.current;
+        let requestedIndex = preferredQueueIndex.current;
+        if (advanceAfterSave.current) {
+          advanceAfterSave.current = false;
+          // A saved row can leave the filtered queue. Its successor then takes its index.
+          const index = rows.findIndex((row) => row.id === saved);
+          if (index >= 0) {
+            if (index === rows.length - 1 && (page + 1) * PAGE_SIZE < (count ?? 0)) {
+              preferredQueueIndex.current = null;
+              pendingPageDirection.current = "first";
+              setPage(page + 1);
+              return;
+            }
+            requestedIndex = index + 1;
+          }
+        }
         const target = rows.find((item) => item.id === preferred)
           ?? (requestedIndex !== null && rows.length > 0 ? rows[Math.min(requestedIndex, rows.length - 1)] : undefined)
           ?? rows.find((item) => item.id === saved)
@@ -533,7 +560,8 @@ function ReviewWorkspace() {
       if (requestId !== reviewMetadataRequestIdRef.current) return;
       const checks = meta.checks as unknown as ReviewCheck[];
       setReviewChecks(checks);
-      setNoteDrafts(Object.fromEntries(checks.map((check) => [check.criterio, check.observacao ?? ""])));
+      setSavedChecks(checks);
+      setConflict(false);
       setReviewHistory(meta.history as unknown as ReviewHistoryEntry[]);
     } catch (error) {
       if (requestId !== reviewMetadataRequestIdRef.current) return;
@@ -541,7 +569,7 @@ function ReviewWorkspace() {
       toast.error("Não foi possível carregar o checklist. Verifique se a migração da revisão foi aplicada.");
       setReviewChecks([]);
       setReviewHistory([]);
-      setNoteDrafts({});
+      setSavedChecks([]);
     } finally {
       if (requestId === reviewMetadataRequestIdRef.current) setReviewMetadataLoading(false);
     }
@@ -553,9 +581,10 @@ function ReviewWorkspace() {
       setReviewMetadataLoading(false);
       setReviewChecks([]);
       setReviewHistory([]);
-      setNoteDrafts({});
+      setSavedChecks([]);
       return;
     }
+    setConflict(false);
     void loadReviewMetadata(selectedId);
   }, [selectedId, loadReviewMetadata]);
 
@@ -582,32 +611,50 @@ function ReviewWorkspace() {
     return () => { cancelled = true; };
   }, [initialized, debouncedQuery, filters, reviewRefreshKey, fetchCriterionStats]);
 
-  const updateReviewCheck = async (criterion: ReviewCriterion, status?: ReviewStatus, note?: string) => {
-    if (!question) return;
-    const current = reviewChecks.find((check) => check.criterio === criterion);
-    if (!current) {
-      toast.error("O critério ainda não foi inicializado. Verifique a migração da revisão.");
-      return;
-    }
-    const questionId = question.id;
-    const nextStatus = status ?? current.status;
-    const nextNote = note ?? noteDrafts[criterion] ?? current.observacao;
-    let data: Record<string, unknown>;
+  const ready = reviewChecks.length === REVIEW_CRITERIA.length && !!question?.updated_at && question.id === selectedId && !reviewMetadataLoading &&
+    !loadingQuestion && !loadingList && query === debouncedQuery &&
+    REVIEW_CRITERIA.every(({ id }) => reviewChecks.some((c) => c.question_id === selectedId && c.criterio === id));
+
+  const changeCheck = (id: ReviewCriterion, patch: Partial<Pick<ReviewCheck, "status" | "observacao">>) => {
+    setReviewChecks((checks) => checks.map((c) => c.criterio === id ? { ...c, ...patch } : c));
+  };
+
+  const saveReview = async (advance: boolean) => {
+    if (!ready || !dirty || conflict || saveInFlight.current || !question?.updated_at) return;
+    saveInFlight.current = true;
+    setSavingReview(true);
     try {
-      data = await saveCheck({ data: { questionId, criterio: criterion, status: nextStatus, observacao: nextNote ?? "" } });
+      const result = await saveChecklist({ data: {
+        questionId: question.id,
+        questionVersion: question.updated_at,
+        checks: reviewChecks.map(({ criterio, status, observacao, updated_at }) =>
+          ({ criterio, status, observacao, updated_at })),
+      } });
+      if (result.conflict) {
+        setConflict(true);
+        return;
+      }
+      const confirmed = result.checks as ReviewCheck[];
+      if (confirmed.length !== REVIEW_CRITERIA.length || !reviewChecks.every((draft) => confirmed.some((row) =>
+        row.question_id === question.id && row.criterio === draft.criterio &&
+        row.status === draft.status && row.observacao === draft.observacao))) {
+        throw new Error("Resultados divergentes na releitura.");
+      }
+      setSavedChecks(confirmed);
+      setReviewChecks(confirmed);
+      setReviewHistory(result.history as ReviewHistoryEntry[]);
+      preferredQueueIndex.current = selectedIndex;
+      preferredQuestionId.current = advance ? "" : question.id;
+      advanceAfterSave.current = advance;
+      setReviewRefreshKey((key) => key + 1);
+      toast.success("Revisão salva e conferida.");
     } catch (error) {
-      console.error("Falha ao salvar checklist:", error);
-      toast.error("Não foi possível salvar este critério.");
-      return;
+      console.error("Falha ao confirmar revisão:", error);
+      toast.error("Não foi possível confirmar a revisão. O rascunho foi mantido.");
+    } finally {
+      saveInFlight.current = false;
+      setSavingReview(false);
     }
-    const updated = data as unknown as ReviewCheck;
-    if (selectedIdRef.current === questionId) {
-      setReviewChecks((currentChecks) => currentChecks.map((check) => check.criterio === criterion ? updated : check));
-      setNoteDrafts((currentNotes) => ({ ...currentNotes, [criterion]: updated.observacao ?? "" }));
-      await loadReviewMetadata(questionId);
-    }
-    setReviewRefreshKey((value) => value + 1);
-    toast.success("Critério de revisão atualizado.");
   };
 
   const selectedIndex = items.findIndex((item) => item.id === selectedId);
@@ -628,32 +675,6 @@ function ReviewWorkspace() {
   const allCriteriaCount = criterionStatusFilter === "all_open"
     ? criterionStats.pending
     : criterionStats.byStatus[criterionStatusFilter];
-
-  const markQuestionComplete = async (item: ReviewListItem) => {
-    if (queueModeRef.current !== "pending" || quickCompletingId) return;
-    setQuickCompletingId(item.id);
-    try {
-      await markReviewed({ data: { questionId: item.id } });
-      if (selectedIdRef.current === item.id && queueModeRef.current === "pending") {
-        const itemIndex = items.findIndex((candidate) => candidate.id === item.id);
-        const isLastItemOnLastPage = itemIndex >= 0 && itemIndex === items.length - 1 && page + 1 >= totalPages;
-        if (isLastItemOnLastPage) {
-          preferredQueueIndex.current = null;
-          pendingPageDirection.current = "last";
-        } else if (itemIndex >= 0) {
-          preferredQueueIndex.current = itemIndex;
-          pendingPageDirection.current = null;
-        }
-      }
-      setReviewRefreshKey((value) => value + 1);
-      toast.success("Questão marcada como conferida — OK.");
-    } catch (error) {
-      console.error("Falha ao concluir checklist da questão:", error);
-      toast.error("Não foi possível marcar todos os critérios como conferidos.");
-    } finally {
-      setQuickCompletingId("");
-    }
-  };
 
   const navigateQuestion = (direction: -1 | 1) => {
     if (loadingList || !items.length) return;
@@ -872,7 +893,7 @@ function ReviewWorkspace() {
           </p>
         )}
 
-        <section className="space-y-3 rounded-xl border bg-card p-3" aria-label="Filtros da revisão">
+        <section inert={holdSelection} className="space-y-3 rounded-xl border bg-card p-3" aria-label="Filtros da revisão">
           <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Fila de revisão">
             <Button type="button" size="sm" variant={queueMode === "pending" ? "default" : "outline"} onClick={() => setQueueMode("pending")}>
               Pendentes ({stats.pending})
@@ -1028,7 +1049,7 @@ function ReviewWorkspace() {
         </section>
 
         <div className="grid wd-grid-panel xl:grid-cols-[minmax(250px,300px)_minmax(0,1.2fr)_minmax(320px,0.8fr)]">
-          <aside className="flex min-h-[360px] flex-col overflow-hidden rounded-xl border bg-card">
+          <aside inert={holdSelection} className="flex min-h-[360px] flex-col overflow-hidden rounded-xl border bg-card">
             <div className="border-b px-4 py-3">
               <h2 className="font-semibold text-base">Fila</h2>
               <p className="text-xs text-muted-foreground">
@@ -1079,26 +1100,6 @@ function ReviewWorkspace() {
                               {item.adjustment_count > 0 && <span className="text-primary">· {item.adjustment_count} ajuste(s) após revisão</span>}
                             </div>
                           </button>
-                          {queueMode === "pending" && (
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant="ghost"
-                              className="h-8 shrink-0 gap-1 px-2 text-xs text-primary"
-                              title="Marcar todos os critérios como conferidos"
-                              aria-label={"Marcar todos os critérios como conferidos para " + (item.numero ? "a questão " + item.numero : "esta questão")}
-                              disabled={Boolean(quickCompletingId) || loadingList}
-                              onClick={(event) => {
-                                event.stopPropagation();
-                                void markQuestionComplete(item);
-                              }}
-                            >
-                              {quickCompletingId === item.id
-                                ? <Loader2 className="size-4 animate-spin" />
-                                : <Check className="size-4" />}
-                              Conferir tudo
-                            </Button>
-                          )}
                         </div>
                       </div>
                     );
@@ -1131,10 +1132,10 @@ function ReviewWorkspace() {
           <main className="min-w-0 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border bg-card p-3">
               <div className="flex items-center gap-2">
-                <Button type="button" size="icon" variant="outline" aria-label="Questão anterior" title="Questão anterior" onClick={() => navigateQuestion(-1)} disabled={!selectedId || loadingList || (selectedIndex === 0 && page === 0)}>
+                <Button type="button" size="icon" variant="outline" aria-label="Questão anterior" title="Questão anterior" onClick={() => navigateQuestion(-1)} disabled={holdSelection || !selectedId || loadingList || (selectedIndex === 0 && page === 0)}>
                   <ArrowLeft className="size-4" />
                 </Button>
-                <Button type="button" size="icon" variant="outline" aria-label="Próxima questão" title="Próxima questão" onClick={() => navigateQuestion(1)} disabled={!selectedId || loadingList || (selectedIndex === items.length - 1 && page + 1 >= totalPages)}>
+                <Button type="button" size="icon" variant="outline" aria-label="Próxima questão" title="Próxima questão" onClick={() => navigateQuestion(1)} disabled={holdSelection || !selectedId || loadingList || (selectedIndex === items.length - 1 && page + 1 >= totalPages)}>
                   <ArrowRight className="size-4" />
                 </Button>
                 <span className="text-sm text-muted-foreground">
@@ -1142,11 +1143,11 @@ function ReviewWorkspace() {
                 </span>
               </div>
               <div className="flex flex-wrap gap-2">
-                <Button type="button" variant="outline" onClick={() => void copyQuestion()} disabled={!question} className="gap-2">
+                <Button type="button" variant="outline" onClick={() => void copyQuestion()} disabled={holdSelection || !ready} className="gap-2">
                   {copied ? <ClipboardCheck className="size-4" /> : <Copy className="size-4" />}
                   Copiar para o ChatGPT
                 </Button>
-                <Button type="button" onClick={openEditor} disabled={!question} className="gap-2">
+                <Button type="button" onClick={openEditor} disabled={holdSelection || !ready} className="gap-2">
                   <Pencil className="size-4" /> Editar questão
                 </Button>
               </div>
@@ -1241,7 +1242,7 @@ function ReviewWorkspace() {
                   <div>
                     <h2 className="font-semibold text-base">Checklist da questão</h2>
                     <p className="text-xs text-muted-foreground">
-                      Marque cada critério. Questões com itens incompletos continuam na fila de pendentes.
+                      Escolha cada resultado e salve o conjunto. N/A significa não se aplica.
                     </p>
                   </div>
                   <span className="text-xs text-muted-foreground">
@@ -1253,43 +1254,70 @@ function ReviewWorkspace() {
                     <Loader2 className="size-4 animate-spin" /> Carregando checklist e histórico...
                   </div>
                 ) : (
-                  <div className="space-y-2">
-                    {REVIEW_CRITERIA.map(({ id, label }) => {
-                      const check = reviewChecks.find((item) => item.criterio === id);
-                      const status = check?.status ?? "pendente";
-                      return (
-                        <div key={id} className="grid gap-2 rounded-lg border p-3">
-                          <div>
-                            <p className="text-sm font-medium">{label}</p>
-                            {check?.updated_at && <p className="text-meta text-muted-foreground">Atualizado {formatReviewDate(check.updated_at)}</p>}
-                          </div>
-                          <Select
-                            value={status}
-                            onValueChange={(value) => void updateReviewCheck(id, value as ReviewStatus)}
-                            disabled={!check}
-                          >
-                            <SelectTrigger aria-label={"Estado de revisão: " + label}><SelectValue /></SelectTrigger>
-                            <SelectContent>
-                              {REVIEW_STATUSES.map((option) => (
-                                <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
+                  <>
+                    {conflict && (
+                      <p role="alert" className="text-sm text-destructive">
+                        A questão ou a revisão mudou. Copie suas notas antes de descartar e recarregar.
+                      </p>
+                    )}
+                    {!ready && !loadingList && !loadingQuestion && query === debouncedQuery && (
+                      <p role="alert">Questão sem versão ou checklist incompleto. Recarregue a página.</p>
+                    )}
+                    <fieldset disabled={!ready || savingReview} className="min-w-0 divide-y">
+                      {REVIEW_CRITERIA.map(({ id, label }) => {
+                        const check = reviewChecks.find((item) => item.criterio === id);
+                        if (!check) return null;
+                        return (
+                          <div key={id} data-criterion={id} className="space-y-1.5 py-2">
+                            <div className="flex flex-wrap items-center justify-between gap-1">
+                              <span className="text-sm font-medium">{label}</span>
+                              <span className="text-meta text-muted-foreground" title={formatReviewDate(check.updated_at)}>
+                                {REVIEW_STATUS_LABELS[check.status]}
+                              </span>
+                            </div>
+                            <div role="group" aria-label={"Estado de revisão: " + label} className="grid grid-cols-4 gap-1">
+                              {REVIEW_CHOICES.map(({ value, short }) => (
+                                <Button key={value} type="button" size="sm" data-status={value}
+                                  title={REVIEW_STATUS_LABELS[value]}
+                                  aria-label={label + " — " + REVIEW_STATUS_LABELS[value]}
+                                  disabled={conflict} aria-pressed={check.status === value}
+                                  variant={check.status === value ? "default" : "outline"}
+                                  className="h-8 min-w-0 px-1 text-xs"
+                                  onClick={() => changeCheck(id, { status: value })}>
+                                  {short}
+                                </Button>
                               ))}
-                            </SelectContent>
-                          </Select>
-                          <Input
-                            value={noteDrafts[id] ?? check?.observacao ?? ""}
-                            placeholder={status === "duvida" ? "Descreva a dúvida..." : "Anotação interna (opcional)"}
-                            aria-label={"Anotação interna: " + label}
-                            disabled={!check}
-                            onChange={(event) => setNoteDrafts((currentNotes) => ({ ...currentNotes, [id]: event.target.value }))}
-                            onBlur={() => {
-                              const note = noteDrafts[id] ?? check?.observacao ?? "";
-                              if (check && note !== check.observacao) void updateReviewCheck(id, undefined, note);
-                            }}
-                          />
-                        </div>
-                      );
-                    })}
-                  </div>
+                            </div>
+                            <Input className="h-8" readOnly={conflict} maxLength={5000} value={check.observacao}
+                              placeholder={check.status === "duvida" ? "Descreva a dúvida..." : "Anotação interna"}
+                              aria-label={"Anotação interna: " + label}
+                              onChange={(event) => changeCheck(id, { observacao: event.target.value })}
+                            />
+                          </div>
+                        );
+                      })}
+                    </fieldset>
+                    <div className="sticky bottom-0 flex flex-wrap gap-2 border-t bg-card py-2">
+                      {dirty && <p role="status" className="w-full text-xs">Alterações ainda não salvas</p>}
+                      <Button size="sm" disabled={!ready || !dirty || savingReview || conflict} onClick={() => void saveReview(false)}>
+                        {savingReview ? "Salvando…" : "Salvar"}
+                      </Button>
+                      <Button size="sm" variant="outline" disabled={!ready || !dirty || savingReview || conflict}
+                        onClick={() => void saveReview(true)}>Salvar e avançar</Button>
+                      <Button size="sm" variant="ghost" disabled={!dirty || savingReview}
+                        onClick={() => {
+                          if (conflict) {
+                            if (window.confirm("Descartar o rascunho e recarregar a questão?")) {
+                              setReviewChecks(savedChecks);
+                              setConflict(false);
+                              setSelectedId("");
+                              preferredQuestionId.current = selectedId;
+                              setReviewRefreshKey((key) => key + 1);
+                            }
+                          } else setReviewChecks(savedChecks);
+                        }}>{conflict ? "Descartar e recarregar" : "Descartar"}</Button>
+                    </div>
+                  </>
                 )}
               </section>
             ) : (
