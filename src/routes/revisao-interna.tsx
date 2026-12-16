@@ -144,6 +144,7 @@ type ReviewListItem = {
   last_adjustment_at: string | null;
 };
 type ReviewQuestion = PreviewQuestion & {
+  numero: string | null;
   caderno: string | null;
   modalidade: string | null;
   id: string;
@@ -1572,11 +1573,7 @@ function ReviewWorkspace() {
             aria-label="Painel de revisão"
           >
             <QuestionReviewPdfPanel
-              questionId={question?.id ?? selectedId}
-              year={question?.ano ?? items.find((item) => item.id === selectedId)?.ano ?? null}
-              number={
-                question?.numero ?? items.find((item) => item.id === selectedId)?.numero ?? null
-              }
+              question={question?.id === selectedId ? question : null}
               open={pdfExpanded}
               onOpenChange={setPdfExpanded}
             />

@@ -1,3 +1,6 @@
+import { BatchSources } from "@/components/BatchSources";
+import { library } from "@/lib/review-sources";
+import { packet } from "@/lib/review-source-packet";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -104,6 +107,15 @@ export function ReviewBatchDialog({ items, selectedId, disabled, onConfirmed, pr
       setError(e instanceof Error ? e.message : "Consulte o lote antes de repetir a operação.");
     } finally {
       setBusy(false);
+    }
+  }
+  async function downloadJson(model: boolean) {
+    if (batch?.estado !== "exportado") return;
+    try {
+      const result = packet(batch, await library());
+      download((model ? "modelo-" : "auditoria-") + batch.lote, model ? result.modelo : result);
+    } catch {
+      download((model ? "modelo-" : "auditoria-") + batch.lote, model ? template(batch) : batch);
     }
   }
   function validate() {
@@ -289,14 +301,10 @@ export function ReviewBatchDialog({ items, selectedId, disabled, onConfirmed, pr
                   </Button>
                   {batch.estado === "exportado" ? (
                     <>
-                      <Button size="sm" onClick={() => download("auditoria-" + batch.lote, batch)}>
+                      <Button size="sm" onClick={() => void downloadJson(false)}>
                         Baixar questões e catálogo
                       </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => download("modelo-" + batch.lote, template(batch))}
-                      >
+                      <Button size="sm" variant="outline" onClick={() => void downloadJson(true)}>
                         Baixar modelo JSON
                       </Button>
                     </>
@@ -321,6 +329,7 @@ export function ReviewBatchDialog({ items, selectedId, disabled, onConfirmed, pr
                 </div>
                 {batch.estado === "exportado" ? (
                   <>
+                    <BatchSources batch={batch} lock={setBusy} />
                     <p>
                       Envie o pacote e o PDF à IA. Peça que devolva somente o modelo preenchido com
                       as evidências. Confira as prévias abaixo.
