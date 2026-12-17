@@ -1,6 +1,18 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import * as Dialog from "@radix-ui/react-dialog";
-import { ScanLine, Library, FileText, BookMarked, BarChart3, ClipboardCheck, Menu, X, Save, Moon, Sun } from "lucide-react";
+import {
+  ScanLine,
+  Library,
+  FileText,
+  BookMarked,
+  BarChart3,
+  ClipboardCheck,
+  Menu,
+  X,
+  Save,
+  Moon,
+  Sun,
+} from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -17,12 +29,19 @@ const tabs = [
 
 function currentModule(pathname: string) {
   if (pathname === "/revisar" || pathname.startsWith("/revisar/")) return tabs[0];
-  return tabs.find((tab) => pathname === tab.to || (tab.to !== "/" && pathname.startsWith(tab.to + "/")));
+  return tabs.find(
+    (tab) => pathname === tab.to || (tab.to !== "/" && pathname.startsWith(tab.to + "/")),
+  );
 }
 
-const focusClass = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+const focusClass =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
-function NavigationLinks({ pathname, lateral = false, onNavigate }: {
+function NavigationLinks({
+  pathname,
+  lateral = false,
+  onNavigate,
+}: {
   pathname: string;
   lateral?: boolean;
   onNavigate?: () => void;
@@ -43,7 +62,9 @@ function NavigationLinks({ pathname, lateral = false, onNavigate }: {
           "flex shrink-0 items-center gap-2 rounded-md text-sm whitespace-nowrap transition-colors",
           lateral ? "min-h-11 px-3 py-2.5" : "min-h-10 px-2.5 py-2",
           focusClass,
-          active ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground",
+          active
+            ? "bg-primary text-primary-foreground"
+            : "text-muted-foreground hover:bg-muted hover:text-foreground",
         )}
       >
         <Icon className="size-4 shrink-0" aria-hidden="true" />
@@ -62,26 +83,49 @@ export function AppLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <a href="#conteudo-principal" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-2 focus:z-[60] focus:rounded-md focus:bg-background focus:px-4 focus:py-2 focus:text-foreground focus:ring-2 focus:ring-ring">
+      <a
+        href="#conteudo-principal"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-2 focus:z-[60] focus:rounded-md focus:bg-background focus:px-4 focus:py-2 focus:text-foreground focus:ring-2 focus:ring-ring"
+      >
         Pular para o conteúdo principal
       </a>
       <Dialog.Root open={menuOpen} onOpenChange={setMenuOpen}>
         <header data-wd06-header className="border-b bg-navigation sticky top-0 z-30 backdrop-blur">
           <div className="mx-auto flex h-14 max-w-[90rem] items-center gap-2 px-3 sm:px-4">
             <Dialog.Trigger asChild>
-              <Button type="button" variant="ghost" size="icon" className="size-11 shrink-0" aria-label="Abrir menu de navegação">
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="size-11 shrink-0"
+                aria-label="Abrir menu de navegação"
+              >
                 <Menu className="size-4 shrink-0" aria-hidden="true" />
               </Button>
             </Dialog.Trigger>
             <div className="flex min-w-0 flex-1 flex-col xl:flex-none">
-              <Link to="/" aria-label="Digitalizador de Questões" className={cn("flex min-w-0 items-center gap-2 rounded-md font-semibold tracking-tight", focusClass)}>
+              <Link
+                to="/"
+                aria-label="Digitalizador de Questões"
+                className={cn(
+                  "flex min-w-0 items-center gap-2 rounded-md font-semibold tracking-tight",
+                  focusClass,
+                )}
+              >
                 <ScanLine className="size-5 shrink-0 text-primary" aria-hidden="true" />
                 <span className="truncate sm:hidden">Digitalizador</span>
                 <span className="hidden truncate sm:inline">Digitalizador de Questões</span>
               </Link>
-              {activeModule && <span className="truncate text-xs text-muted-foreground xl:hidden">{activeModule.label}</span>}
+              {activeModule && (
+                <span className="truncate text-xs text-muted-foreground xl:hidden">
+                  {activeModule.label}
+                </span>
+              )}
             </div>
-            <nav aria-label="Navegação principal" className="ml-auto hidden shrink-0 items-center gap-1 xl:flex">
+            <nav
+              aria-label="Navegação principal"
+              className="ml-auto hidden shrink-0 items-center gap-1 xl:flex"
+            >
               <NavigationLinks pathname={pathname} />
             </nav>
             <Button
@@ -94,29 +138,46 @@ export function AppLayout({ children }: { children: ReactNode }) {
               title={theme === "dark" ? "Ativar tema claro" : "Ativar tema escuro"}
               aria-pressed={theme === "dark"}
             >
-              {theme === "dark" ? <Sun className="size-4" aria-hidden="true" /> : <Moon className="size-4" aria-hidden="true" />}
+              {theme === "dark" ? (
+                <Sun className="size-4" aria-hidden="true" />
+              ) : (
+                <Moon className="size-4" aria-hidden="true" />
+              )}
             </Button>
           </div>
         </header>
         <Dialog.Portal>
           <Dialog.Overlay className="fixed inset-0 z-50 bg-black/50" data-wd06-overlay />
-          <Dialog.Content data-wd06-drawer className="fixed inset-y-0 left-0 z-50 flex w-[min(20rem,92vw)] max-w-full flex-col overflow-y-auto border-r bg-navigation p-4 text-foreground shadow-xl focus:outline-none">
+          <Dialog.Content
+            data-wd06-drawer
+            className="fixed inset-y-0 left-0 z-50 flex w-[min(20rem,92vw)] max-w-full flex-col overflow-y-auto border-r bg-navigation p-4 text-foreground shadow-xl focus:outline-none"
+          >
             <div className="mb-4 flex items-center justify-between gap-2">
               <Dialog.Title className="text-base font-semibold">Navegação</Dialog.Title>
               <Dialog.Close asChild>
-                <Button type="button" variant="ghost" size="icon" className="size-11 shrink-0" aria-label="Fechar menu de navegação">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="size-11 shrink-0"
+                  aria-label="Fechar menu de navegação"
+                >
                   <X className="size-4 shrink-0" aria-hidden="true" />
                 </Button>
               </Dialog.Close>
             </div>
-            <Dialog.Description className="sr-only">Escolha uma seção do Digitalizador.</Dialog.Description>
+            <Dialog.Description className="sr-only">
+              Escolha uma seção do Digitalizador.
+            </Dialog.Description>
             <nav aria-label="Navegação lateral" className="flex flex-col gap-1">
               <NavigationLinks pathname={pathname} lateral onNavigate={() => setMenuOpen(false)} />
             </nav>
           </Dialog.Content>
         </Dialog.Portal>
       </Dialog.Root>
-      <main id="conteudo-principal" tabIndex={-1} className={cn("flex-1", isReviewPage && "pb-28")}>{children}</main>
+      <main id="conteudo-principal" tabIndex={-1} className={cn("flex-1", isReviewPage && "pb-28")}>
+        {children}
+      </main>
       <footer className="py-3 text-center text-meta text-muted-foreground">
         Criado por Isaac Jose
       </footer>

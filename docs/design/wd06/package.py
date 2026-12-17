@@ -122,6 +122,9 @@ def icon_signature(x):
     return (x.get("name"),x.get("viewBox"),x.get("attributeStroke"),x.get("ariaHidden"))
 def icon_geometry(x):
     return (icon_signature(x),round(x.get("width",0),1),round(x.get("height",0),1))
+def resting_skip(x):
+    classes=(x.get("className") or "").split()
+    return x.get("tag")=="a" and x.get("text")=="Pular para o conteúdo principal" and "sr-only" in classes and "focus:not-sr-only" in classes and x.get("clientWidth")==1
 def clip_key(x):return (x.get("tag"),x.get("text"))
 for k in sorted(set(b)|set(a)):
     x,y=b.get(k,{}),a.get(k,{})
@@ -130,8 +133,8 @@ for k in sorted(set(b)|set(a)):
     new_icons=collections.Counter(icon_signature(i) for i in v.get("icons",[]) if not i.get("navigation"))
     old_geo=collections.Counter(icon_geometry(i) for i in u.get("icons",[]) if not i.get("navigation"))
     new_geo=collections.Counter(icon_geometry(i) for i in v.get("icons",[]) if not i.get("navigation"))
-    old_clip={clip_key(i) for i in u.get("clipped",[]) if not i.get("navigation")}
-    new_clip=[i for i in v.get("clipped",[]) if not i.get("navigation") if clip_key(i) not in old_clip]
+    old_clip={clip_key(i) for i in u.get("clipped",[]) if not i.get("navigation") and not resting_skip(i)}
+    new_clip=[i for i in v.get("clipped",[]) if not i.get("navigation") and not resting_skip(i) if clip_key(i) not in old_clip]
     old_over=(x.get("metrics") or {}).get("documentWidth",0)-(x.get("metrics") or {}).get("viewport",0)
     new_over=(y.get("metrics") or {}).get("documentWidth",0)-(y.get("metrics") or {}).get("viewport",0)
     type_comparison.append({"route":k[0],"theme":k[1],"width":k[2],"height":k[3],
@@ -176,8 +179,8 @@ for x in states:
     u,v=x["baseline"] or {},x["candidate"] or {}
     expected=baseline_expected(u) if (x["id"],x["label"]) in expected_states else None
     x["metadata_audit"]=metadata_audit(v,expected)
-    old_clip=collections.Counter(clip_key(i) for i in u.get("clipped",[]) if not i.get("navigation"))
-    new_clip=collections.Counter(clip_key(i) for i in v.get("clipped",[]) if not i.get("navigation"))
+    old_clip=collections.Counter(clip_key(i) for i in u.get("clipped",[]) if not i.get("navigation") and not resting_skip(i))
+    new_clip=collections.Counter(clip_key(i) for i in v.get("clipped",[]) if not i.get("navigation") and not resting_skip(i))
     x["new_clipping_candidates"]=[{"tag":k[0],"text":k[1],"count":n} for k,n in (new_clip-old_clip).items()]
     x["checks"]={
         "observations_present":bool(u and v),
@@ -306,6 +309,12 @@ def readiness(report):
     return {x["path"]:x for x in report.get("wd05_capture_readiness",[])}
 ready_b,ready_a=readiness(before),readiness(after)
 special_paths=("04-preservacao-funcional/cenarios/F049.png","04-preservacao-funcional/cenarios/F127.png","02-evidencias-visuais/estados-especificos/F127__editor-hierarquia.png")
+def same_scroll(x,y):
+    def norm(seq):
+        return [{**item,"id":"radix" if re.fullmatch(r"radix-_r_[a-z0-9]+_",item.get("id","")) else item.get("id")} for item in seq]
+    return bool(x and y and norm(x)==norm(y))
+sample={"id":"radix-_r_6_","top":40,"height":120,"extent":600,"role":"dialog","index":2,"tag":"DIV"}
+scroll_test=same_scroll([sample],[{**sample,"id":"radix-_r_9_"}]) and all(not same_scroll([sample],[{**sample,k:v}]) for k,v in (("index",3),("role","region"),("id","other"),("top",41),("height",121),("extent",601)))
 sync_rows=[]
 for path in special_paths:
     u,v=ready_b.get(path,{}),ready_a.get(path,{})
@@ -314,7 +323,7 @@ for path in special_paths:
     if "F049" in path:
         ok=ok and all(z.get("edit") and z["edit"]["disabled"] is False and z["edit"]["opacity"]=="1" and z["dialogs"]==0 for z in (x,y))
     if "F127" in path:
-        ok=ok and bool(x.get("trigger") and y.get("trigger")) and all(abs(i-j)<=2 for i,j in zip(x["trigger"],y["trigger"])) and x.get("ancestorScroll")==y.get("ancestorScroll")
+        ok=ok and bool(x.get("trigger") and y.get("trigger")) and all(abs(i-j)<=2 for i,j in zip(x["trigger"],y["trigger"])) and same_scroll(x.get("ancestorScroll"),y.get("ancestorScroll")) and x.get("active")==y.get("active")
         if "__editor-hierarquia" in path:ok=ok and bool(x.get("option") and y.get("option")) and all(abs(i-j)<=2 for i,j in zip(x["option"],y["option"]))
     sync_rows.append({"path":path,"baseline":u,"candidate":v,"pass":bool(ok)})
 clock_ok=bool(ready_a and ready_b and all(x.get("samples") and x["samples"][-1].get("date")=="2026-12-02T12:00:00.000Z" for r in (ready_b,ready_a) for x in r.values()))
@@ -351,7 +360,24 @@ def all_route_nav(row):
 nav_report=[{"theme":k[0],"width":k[1],"height":k[2],"baseline":nav_old.get(k,{}),"candidate":nav_new.get(k,{}),"pass":nav_case(k,nav_new.get(k,{}))} for k in sorted(nav_keys)]
 write("03-testes/navigation-comparison.json",nav_report)
 write("03-testes/navigation-all-routes.json",[{"route":k[0],"theme":k[1],"width":k[2],"height":k[3],"baseline":b.get(k,{}).get("wd06_navigation"),"candidate":a.get(k,{}).get("wd06_navigation"),"pass":all_route_nav(a.get(k,{}))} for k in sorted(set(a)|set(b))])
+def review_contract(r):
+    c=r.get("wd06_contracts",{})
+    return set(c)=={"seed","pagination","filters","write_read","conflict","reset"} and all(c.values())
+def diagnostics_r01(r):
+    bad=[e for e in r.get("fixture_requests",[]) if e["status"]>=400 and not (
+        (e["case_id"]=="CONTRACT-R05" and e["status"]==400) or
+        (e["case_id"]=="WD06-CONTRACT" and e["resource"]=="rpc/save_review_checklist" and e["status"]==409))]
+    errors=[(f["id"],m) for f in r.get("functional",[]) for m in f.get("console_diagnostics",[]) if m["type"]=="error"]
+    return {"http":bad,"console":errors}
+diagnostic_rows=[diagnostics_r01(r) for r in (before,after)]
+write("03-testes/retest-diagnostics.json",diagnostic_rows)
 checks={
+"responsive_boundary":{(x["theme"],x["width"]) for x in after.get("boundary",[]) if x.get("pass") and (OUT/"candidate"/x["capture"]).is_file()}=={(t,w) for t in ("light","dark") for w in (1279,1280)},
+"review_http_extensions":all(review_contract(r) for r in (before,after)),
+"review_data_and_console":set(nav_new)==nav_keys and all(x.get("review_loaded") and x.get("console_errors")==[] for x in nav_new.values()) and not any(d["http"] or d["console"] for d in diagnostic_rows),
+"skip_focus_visible":set(nav_new)==nav_keys and all(x.get("skip_focus",{}).get("visible") and x.get("skip_capture") and (OUT/"candidate"/x["skip_capture"]).is_file() for x in nav_new.values()),
+"modal_background_and_aria":set(nav_new)==nav_keys and all(x.get("modal_audit")==dict(names=True,controls=True,blocked=True,focused=True) for x in nav_new.values()),
+"scroll_comparator_controls":scroll_test,
 "navigation_baseline_coverage":set(nav_old)==nav_keys and all(x.get("status")=="BASELINE_NO_DRAWER" and len(x.get("screenshots",[]))==1 and all((OUT/"baseline"/p).is_file() for p in x["screenshots"]) for x in nav_old.values()),
 "navigation_lab":set(nav_new)==nav_keys and all(x["pass"] for x in nav_report),
 "navigation_all_routes":len(a)==70 and all(all_route_nav(x) for x in a.values()),

@@ -1,5 +1,7 @@
 """WD-06: extend WD-05 observations without changing business oracles."""
 import pathlib
+import review_lab
+review_lab.install()
 
 WD06_ROOT = pathlib.Path(__file__).resolve().parent
 WD06_WD05 = WD06_ROOT.parent / "wd05" / "runtime.py"
@@ -43,8 +45,33 @@ WD06_NAV_JS = r"""() => {
 def wd06_observe(page):
     return page.evaluate(WD06_NAV_JS)
 
+def wd06_review_loaded(page):
+    for name in ("Pendentes (3)","Conferidas (1)","Todas (4)"):
+        expect(page.get_by_role("button",name=name,exact=True)).to_be_visible(timeout=12000)
+    expect(page.get_by_text("Questão 1 de 3",exact=True)).to_be_visible(timeout=12000)
+    expect(page.get_by_role("button",name="Editar questão",exact=True)).to_be_enabled(timeout=12000)
+
 def wd06_nav_lab(browser, make_context, prepare, fixture):
     REPORT["wd06_navigation_lab"] = []
+    REPORT["boundary"]=[]
+    if VARIANT=="wd01":
+        for theme in THEMES:
+            for width in (1279,1280):
+                result={"theme":theme,"width":width,"pass":False}
+                REPORT["boundary"].append(result)
+                try:
+                    with make_context(width,900,theme) as ctx:
+                        page=ctx.new_page()
+                        prepare(page,"/")
+                        page.wait_for_function("(theme)=>document.documentElement.classList.contains('dark') === (theme==='dark')",arg=theme)
+                        page.evaluate("()=>document.fonts.ready")
+                        header=wd06_observe(page)["header"]
+                        result["header"]=header
+                        result["capture"]=capture(page,f"02-evidencias-visuais/limite/{theme}-{width}.png")
+                        result["pass"]=bool(len(header["navs"])==int(width>=1280) and
+                          header["scrollWidth"]<=header["clientWidth"]+1 and all(
+                          c["box"]["right"]<=width and c["scrollWidth"]<=c["clientWidth"]+1 for c in header["controls"]))
+                except Exception as exc:result["error"]=str(exc)
     for theme in THEMES:
       for w,h in SIZES:
         fixture.reset("WD06-navigation")
@@ -78,6 +105,13 @@ def wd06_nav_lab(browser, make_context, prepare, fixture):
             page.keyboard.press("Tab")
             skip=page.get_by_role("link",name="Pular para o conteúdo principal")
             checks["skip_keyboard"]=skip.evaluate("e=>document.activeElement===e")
+            row["skip_focus"]=skip.evaluate("""e=>{
+              const r=e.getBoundingClientRect(),s=getComputedStyle(e);
+              return {width:r.width,height:r.height,client:e.clientWidth,scroll:e.scrollWidth,
+                visible:e.matches(':focus-visible')&&s.clip==='auto'&&r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight
+                  &&r.height>=24&&e.scrollWidth<=e.clientWidth+1&&e.scrollHeight<=e.clientHeight+1&&document.elementFromPoint(r.x+8,r.y+8)===e};
+            }""")
+            row["skip_capture"]=capture(page,prefix+"__salto.png")
             page.keyboard.press("Enter")
             checks["skip_destination"]=page.locator("main#conteudo-principal").evaluate("e=>document.activeElement===e")
             page.goto(page.url.split("#")[0],wait_until="domcontentloaded")
@@ -111,6 +145,13 @@ def wd06_nav_lab(browser, make_context, prepare, fixture):
             checks["focus_trapped"]=all(focused)
             row["drawer_focus"]=wd06_observe(page)["focused"]
             row["screenshots"].append(capture(page,prefix+"__foco.png"))
+            row["modal_audit"]=dialog.evaluate("""d=>{
+                const h=document.querySelector('[data-wd06-header]'),trigger=h.querySelector('button[aria-expanded]');
+                const ids=['aria-labelledby','aria-describedby'].map(k=>d.getAttribute(k));
+                return {names:ids.every(id=>id&&document.getElementById(id)&&d.contains(document.getElementById(id))),
+                  controls:trigger.getAttribute('aria-controls')===d.id,blocked:!!h.closest('[aria-hidden=true]'),
+                  focused:d.contains(document.activeElement)&&!document.activeElement.closest('[aria-hidden=true]')};
+            }""")
             row["axe_open"]=axe_page(page)
             checks["axe_drawer"]=not row["axe_open"]["violations"]
             page.keyboard.press("Escape")
@@ -132,6 +173,9 @@ def wd06_nav_lab(browser, make_context, prepare, fixture):
                 lateral.get_by_role("link",name=label,exact=True).click()
                 expect(page.get_by_role("heading",name=ROUTES[route],exact=True)).to_be_visible(timeout=12000)
                 expect(dialog).to_have_count(0)
+                if route=="/revisao-interna":
+                    wd06_review_loaded(page)
+                    row["review_loaded"]=True
                 trigger.click()
                 active=lateral.locator('[aria-current="page"]')
                 match=active.count()==1 and active.get_attribute("href")==route
@@ -148,7 +192,9 @@ def wd06_nav_lab(browser, make_context, prepare, fixture):
                 checks["desktop_review_direct"]=nav.get_by_role("link",name="Revisão interna",exact=True).count()==1
                 nav.get_by_role("link",name="Revisão interna",exact=True).click()
                 expect(page.get_by_role("heading",name=ROUTES["/revisao-interna"],exact=True)).to_be_visible(timeout=12000)
+                wd06_review_loaded(page)
                 checks["desktop_review_route"]=page.evaluate("()=>location.pathname")=="/revisao-interna"
+            row["console_errors"]=[m for m in row["console"] if m["type"]=="error"]
             checks["no_react_diagnostics"]=not row["errors"] and not any(
                 any(t in m["text"].lower() for t in ("hydration","uncontrolled","controlled to","react does not recognize","validatedomnesting","missing description"))
                 for m in row["console"])
@@ -165,6 +211,9 @@ def wd06_read(path,*args,**kwargs):
         if source.count(old)!=1:raise RuntimeError("WD06 anchor changed: "+old[:120])
         source=source.replace(old,new)
     if path.resolve()==WD06_BROWSER:
+        replace('      fixture=Fixture()', '      fixture=Fixture()\n      REPORT["wd06_contracts"]=review_lab.contracts(fixture)')
+        replace('            check(page,"F087",',
+                '                wd06_review_loaded(page)\n            check(page,"F087",')
         replace('              row["metrics"]=measure(page)\n              row["actualTheme"]',
                 '              row["metrics"]=measure(page)\n              row["wd06_navigation"]=wd06_observe(page)\n              row["actualTheme"]')
         replace('                page.get_by_role("link",name="Revisão interna",exact=True).click()',
@@ -180,6 +229,10 @@ def wd06_read(path,*args,**kwargs):
 try:
     pathlib.Path.read_text=wd06_read
     __file__=str(WD06_WD05)
-    exec(compile(WD06_READ(WD06_WD05,encoding="utf-8"),str(WD06_WD05),"exec"),globals())
+    wd05_source=WD06_READ(WD06_WD05,encoding="utf-8")
+    scroll_anchor="scroll.push({tag:e.tagName,id:e.id,top:"
+    if wd05_source.count(scroll_anchor)!=1:raise RuntimeError("F127 scroll anchor changed")
+    wd05_source=wd05_source.replace(scroll_anchor,"scroll.push({tag:e.tagName,id:e.id,role:e.getAttribute('role'),index:Array.from(e.parentElement?.children||[]).indexOf(e),top:")
+    exec(compile(wd05_source,str(WD06_WD05),"exec"),globals())
 finally:
     pathlib.Path.read_text=WD06_READ

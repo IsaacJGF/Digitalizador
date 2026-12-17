@@ -7,7 +7,7 @@ Estado atual: 5/20 aprovados e integrados (25%). WD-01/02/03/04/05 integrados pe
 | WD-03 — Tipografia e iconografia | Aprovado e integrado — 98/100; 21/21; 716/716; 267/267; 40/40; 320/320; 142/142; merge b1e7618ba61175f1552a5e6169aee049d5a91f51 |
 | WD-04 — Espaçamentos e composição | Aprovado e integrado — 97/100; 27/27; 70/70; 40/40; 124/124; 142/142; 12/12; merge cb01ce4308b1fa6c0cc47d12a27204b23fd30458 |
 | WD-05 — Componentes básicos | Aprovado e integrado — 99/100; R01 34/34 gates; 142/142; 12/12; 192/192 no candidato; merge c930b57a6f884227eb4818132b9e607cccd71343 |
-| WD-06 — Navegação global | Implementação candidata; auditoria A01–A15 pendente |
+| WD-06 — Navegação global | Reteste 01 autorizado após 89/100, aguardando auditoria |
 | WD-07 — Cabeçalhos e toolbars | Aguardando |
 | WD-08 — Elementos flutuantes | Aguardando |
 | WD-09 — Pesquisa, filtros e seleção | Aguardando |
@@ -89,3 +89,6 @@ A `main` havia avançado até `a841894f34e0ac4152f748d8fff186d1bc1ce13e` por PRs
 
 ## Início autorizado WD-06 — 17/12/2026
 Baseline integrado `ba6dea1877195335b8857cd5c2c62cdaa817f219`, inclui WD-05 (99/100, PR #287) e mudanças independentes da Revisão Interna. 5/20 aprovados e integrados (25%). WD-06 em implementação/auditoria, [especificação](wd06/01-especificacao.md). Nenhuma pontuação, aprovação ou integração presumida. Todas as ressalvas anteriores preservadas; não integrar WD-06 nem iniciar WD-07 sem aprovação específica.
+
+## WD-06 — Reteste 01 autorizado em 17/12/2026
+Execução 50095348783, PR #291, nota inicial 89/100. 21/37 critérios e 262/262 verificações de navegação. WD06-D001 a D005 encaminhadas ao [Reteste 01](wd06/02-reteste-01.md). Aguardando auditoria, sem homologação presumida. 5/20 integrados. Sem merge ou WD-07.
