@@ -1,12 +1,12 @@
 # Controle cumulativo
-Estado atual: 4/20 aprovados e integrados (20%). WD-01/02/03/04 integrados pelos PRs #283/#284/#285/#286; WD-05 autorizado, implementação e validação; WD-06 a WD-20 aguardam.
+Estado atual: 5/20 aprovados (25%); 4/20 integrados (20%). WD-01/02/03/04 integrados pelos PRs #283/#284/#285/#286. WD-05 homologado definitivamente (99/100), PR #287 aberto em rascunho, aguardando autorização específica para merge. WD-06 a WD-20 aguardam; WD-06 não iniciado.
 | PR | Estado |
 |---|---|
 | WD-01 — Auditoria inicial e prototipação | Aprovado e integrado — 97/100; 71/71; Refined Teal; merge 88e3f913aa3617a73a4f617187f252844d18f5fb |
 | WD-02 — Cores, temas e superfícies | Aprovado e integrado — 98/100; 142/142; 12/12; 40/40; 15/15; merge bf41a9b7b7084cb1fbf9242bdc8e5eee38980874 |
 | WD-03 — Tipografia e iconografia | Aprovado e integrado — 98/100; 21/21; 716/716; 267/267; 40/40; 320/320; 142/142; merge b1e7618ba61175f1552a5e6169aee049d5a91f51 |
 | WD-04 — Espaçamentos e composição | Aprovado e integrado — 97/100; 27/27; 70/70; 40/40; 124/124; 142/142; 12/12; merge cb01ce4308b1fa6c0cc47d12a27204b23fd30458 |
-| WD-05 — Componentes básicos | Autorizado — implementação e validação |
+| WD-05 — Componentes básicos | Aprovado e homologado — 99/100; R01 34/34 gates; 142/142; 12/12; 192/192 no candidato; PR #287 aguardando merge autorizado |
 | WD-06 — Navegação global | Aguardando |
 | WD-07 — Cabeçalhos e toolbars | Aguardando |
 | WD-08 — Elementos flutuantes | Aguardando |
@@ -61,3 +61,20 @@ WD-04 integrado em cb01ce4308b1fa6c0cc47d12a27204b23fd30458. 4/20 integrados (20
 
 ## WD-05 — Reteste 01 autorizado
 Auditoria inicial: 93/100; 33/34 gates (sete diagnósticos Prettier adicionais); reteste obrigatório. WD05-D001 a D004 registradas no [protocolo R01](wd05/03-reteste-01.md). WD01-D027 e parcela WD02-D006 a recertificar; WD04-D001 permanece WD-20. Estado: reteste em execução, sem homologação, merge ou WD-06.
+
+## Encerramento definitivo WD-05 — 17/12/2026
+
+Aprovação expressa do titular do projeto: homologação definitiva do Reteste 01 com **99/100** (auditoria inicial: 93/100, 33/34 gates; execução 46997783825). Reteste 01 concluído com sucesso na [execução 50055728840](https://github.com/IsaacJGF/Digitalizador/actions/runs/50055728840), commit certificado `c190cbede134beac1dbeea43a0365319c9692395`, PR [#287](https://github.com/IsaacJGF/Digitalizador/pull/287), base WD-04 `cb01ce4308b1fa6c0cc47d12a27204b23fd30458`. O commit desta atualização é exclusivamente documental; a certificação refere-se ao commit executado indicado acima.
+
+- Aceite A01–A15: 99/100; A10 (acessibilidade) 4/5; demais critérios com pontuação integral no escopo certificado. 34/34 gates, incluindo os 27 herdados; 142/142 cenários (71/71 por versão), 12/12 contratos HTTP, 150/150 protótipos, 40/40 contrastes dinâmicos sincronizados (mínimo 5,473:1), isolamento loopback e restauração dos ambientes comprovados.
+- Laboratório: 384/384 verificações executadas (48 por caso, oito casos); candidato 192/192 aprovadas, baseline 95/192 perante o contrato ampliado. 136/136 comparações geométricas, foco real por teclado, anel/offset 2/2 px, tokens e contraste, badges semânticos, estados hover/active, seletores e transição assíncrona real F084 (aria-busy e disabled false→true→false). 
+- Preservação WD-01–WD-04: Refined Teal, tipografia/iconografia, 70/70 pares básicos e títulos, 40/40 estados específicos, 124/124 instâncias de regiões, 716 metadados e 267 badges por versão, 320/320 verificações tipográficas específicas. 237 pares de capturas de dimensões iguais (170 idênticos pixel a pixel, 67 diferentes e inspecionados em folhas comparativas); 624 PNG e 14 DOCX íntegros. F049 e F127__editor-hierarquia idênticos; F127 final diferença de 0,22% restrita ao foco do seletor.
+- Matriz funcional: 128 IDs e classificação histórica preservados (42 PASS, 29 PARTIAL, 56 NOT_RUN, 1 NOT_APPLICABLE_ROUTE, 0 FAIL). Não equiparar integridade dos 128 IDs a execução de 128 operações. Não promover casos parciais ou não executados.
+- WD05-D001, D002, D003 resolvidas no escopo do R01; WD05-D004 esclarecida e certificada: a troca nominal de utilitário de sombra Card não produziu redução estética computada; geometria e sombra preservadas em ambos os temas/viewports. Nenhum Reteste 02 obrigatório.
+- WD01-D027 recertificada: CatalogSelect com estado controlado incl. string vazia; F019 PASS, POST 204 e classificação Mecânica/Cinemática/Movimento uniforme na fixture; avisos React controlled/uncontrolled 3→0 no F019 e 8→0 no laboratório.
+- WD02-D006: parcela aplicável a WD-05 certificada, não encerramento integral. Axe: 40→2 ocorrências de nós nas rotas e 6→0 no laboratório; 22 incompletas por versão. Permanecem dois nós de violação estrutural tablist/aria-required-children em Revisão interna (claro/escuro). Preservar encaminhamentos aos módulos estruturais posteriores/WD-19; não declarar plena conformidade WCAG.
+- WD04-D001 preservada para WD-20: comparador histórico inalterado, dois avisos sem regra reconciliados manualmente; aperfeiçoamento futuro. Lint bruto baseline 3318 erros/14 avisos, candidato 3301 erros/14 avisos, avisos idênticos; zero diagnósticos acrescentados e 17 erros a menos que a baseline. Lint absoluto permanece FAIL por dívida preexistente, gate relativo PASS; não houve formatação global. Instalação, build, typecheck e testes PASS em ambas as versões.
+- Limitações preservadas: validação em fixture sintética isolada (sem acesso à produção ou integrações externas); contraste em pares e estados cobertos, não WCAG global; composição em áreas e filhos diretos dos grids selecionados, não todas as páginas/elementos; fontes dependem do SO, sem certificação multiplataforma; capturas e medições não equivalem a teste exaustivo de todas as interações. Estados ativos e hover medidos durante a interação, não necessariamente capturados individualmente; relógio fixado apenas no navegador isolado. Auditoria documental e visual das evidências reais do GitHub, sem segunda execução local independente. Preservadas todas as ressalvas históricas WD-01 a WD-04 e respectivos destinos.
+- Evidências: artefato GitHub #17117468817 (run 50055728840), `digitalizador-wd05-reteste-01.zip`, 700/700 entradas do manifesto verificadas (CRC, tamanho e SHA-256). SHA-256 do ZIP interno: `ccf90f2b9d0912b840c97640b6c993af57aaecb5620ffd9a30faf1c5776247b6`. Auditoria independente entregue: `WD05_R01_auditoria_independente.zip` (rubrica, divergências, gates, verificações e comparações). SHA-256: `67c5e08516dbbb8ad6c97f6ef6439f2cff3babdf15930f4510e07f1041b35087`. [Protocolo do reteste](wd05/03-reteste-01.md).
+
+**Estado administrativo:** 5/20 aprovados (25%); 4/20 integrados (20%); média das cinco etapas aprovadas 97,8/100. WD-05 homologado definitivamente, sem merge e sem autorização para integrar o PR #287; WD-06 não iniciado e WD-06 a WD-20 aguardam autorização específica. Não realizar merge, acessar banco de produção, iniciar WD-06 ou executar alterações funcionais com esta homologação.
