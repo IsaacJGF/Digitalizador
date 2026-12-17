@@ -742,7 +742,7 @@ function Page() {
           <div className="flex flex-col gap-2 sm:flex-row">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-              <Input className="pl-9" placeholder="Pesquisar por palavra ou trecho da questão..." value={q} onChange={(e) => setQ(e.target.value)} />
+              <Input aria-label="Pesquisar questões" className="pl-9" placeholder="Pesquisar por palavra ou trecho da questão..." value={q} onChange={(e) => setQ(e.target.value)} />
             </div>
             <Button type="button" variant={activeFilterCount > 0 ? "default" : "outline"} onClick={openAdvancedFilters} className="gap-2 sm:w-auto">
               <Filter className="size-4" />
@@ -805,7 +805,7 @@ function Page() {
               return (
                 <div key={it.id} className={`group relative flex flex-col rounded-xl border bg-card p-3 transition-all hover:shadow-md ${isSel ? "ring-2 ring-primary" : ""} ${hasReferenceGroup ? "border-primary/30" : ""}`}>
                   <div className="flex items-start gap-2">
-                    <Checkbox checked={isSel} onCheckedChange={() => toggle(it.id)} className="mt-0.5 shrink-0" />
+                    <Checkbox aria-label={`Selecionar questão ${it.numero || ""}`.trim()} checked={isSel} onCheckedChange={() => toggle(it.id)} className="mt-0.5 shrink-0" />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-xs font-semibold text-foreground">{source}</p>
                     </div>
@@ -1262,7 +1262,7 @@ function ReferenceGroupDialog({ group, selectedIds, assessmentIds, onToggle, onS
       <DialogContent className="max-h-[92vh] max-w-5xl overflow-y-auto">
         <DialogHeader><DialogTitle>Itens da mesma referência</DialogTitle><DialogDescription>Selecione itens individuais ou adicione todo o grupo à avaliação.</DialogDescription></DialogHeader>
         {first && <div className="rounded-lg border bg-muted/20 p-3"><QuestionReferenceContent text={first.referencia_texto} textAfter={first.referencia_texto_apos} mainImage={first.referencia_imagem} mainImagePosition={first.referencia_imagem_pos} mainImageLayout={first.referencia_imagem_layout} extraImages={first.referencia_imagens_extra} textClassName="text-sm" />{first.referencia_fonte && <p className="mt-2 text-right text-xs text-muted-foreground">{first.referencia_fonte}</p>}</div>}
-        <div className="space-y-3">{group.map((item) => <div key={item.id} className="rounded-lg border p-3" title={metadataTooltip(item)}><div className="mb-2 flex items-start gap-2"><Checkbox checked={selectedIds.has(item.id)} onCheckedChange={(value) => onToggle(item.id, Boolean(value))} className="mt-1" /><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><strong>{item.numero ? `Item ${item.numero}` : "Item"}</strong>{assessmentIds.has(item.id) && <Badge variant="secondary">já selecionado</Badge>}<CompactPedagogicalInfo question={item} /></div><RichText text={item.enunciado} className="mt-2 text-sm" />{item.enunciado_imagem && <img src={item.enunciado_imagem} alt="Imagem do item" className="mt-2 max-h-80 max-w-full rounded border object-contain" />}{item.alternativas?.length > 0 && <div className="mt-2 space-y-1 text-sm">{item.alternativas.map((alt) => <div key={alt.letra}><strong>{alt.letra}) </strong><RichText text={alt.texto} className="inline" /></div>)}</div>}</div></div></div>)}</div>
+        <div className="space-y-3">{group.map((item) => <div key={item.id} className="rounded-lg border p-3" title={metadataTooltip(item)}><div className="mb-2 flex items-start gap-2"><Checkbox aria-label={`Selecionar item ${item.numero || ""}`.trim()} checked={selectedIds.has(item.id)} onCheckedChange={(value) => onToggle(item.id, Boolean(value))} className="mt-1" /><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><strong>{item.numero ? `Item ${item.numero}` : "Item"}</strong>{assessmentIds.has(item.id) && <Badge variant="secondary">já selecionado</Badge>}<CompactPedagogicalInfo question={item} /></div><RichText text={item.enunciado} className="mt-2 text-sm" />{item.enunciado_imagem && <img src={item.enunciado_imagem} alt="Imagem do item" className="mt-2 max-h-80 max-w-full rounded border object-contain" />}{item.alternativas?.length > 0 && <div className="mt-2 space-y-1 text-sm">{item.alternativas.map((alt) => <div key={alt.letra}><strong>{alt.letra}) </strong><RichText text={alt.texto} className="inline" /></div>)}</div>}</div></div></div>)}</div>
         <DialogFooter className="gap-2 sm:justify-between sm:space-x-0"><div className="flex gap-2"><Button type="button" variant="outline" onClick={onSelectAll}>Selecionar todos</Button><Button type="button" variant="ghost" onClick={onClear}>Limpar</Button></div><div className="flex gap-2"><Button type="button" variant="outline" onClick={onClose}>Fechar</Button><Button type="button" onClick={onAdd}>Adicionar selecionados</Button></div></DialogFooter>
       </DialogContent>
     </Dialog>

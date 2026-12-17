@@ -1,0 +1,86 @@
+{
+  "baseline": "cb01ce4308b1fa6c0cc47d12a27204b23fd30458",
+  "allowedSource": [
+    "src/components/CatalogSelect.tsx",
+    "src/components/ui/badge.tsx",
+    "src/components/ui/button.tsx",
+    "src/components/ui/card.tsx",
+    "src/components/ui/checkbox.tsx",
+    "src/components/ui/input.tsx",
+    "src/components/ui/radio-group.tsx",
+    "src/components/ui/select.tsx",
+    "src/components/ui/switch.tsx",
+    "src/components/ui/textarea.tsx",
+    "src/routes/analise-provas.tsx",
+    "src/routes/catalogos.tsx",
+    "src/routes/documento.tsx",
+    "src/routes/questoes.tsx",
+    "src/routes/revisar.tsx"
+  ],
+  "componentFamilies": [
+    "button",
+    "input",
+    "textarea",
+    "select",
+    "badge",
+    "card",
+    "checkbox",
+    "radio-group",
+    "switch"
+  ],
+  "focus": {
+    "ring": 2,
+    "offset": 2,
+    "token": "ring",
+    "offsetToken": "background"
+  },
+  "preserveGeometry": true,
+  "disabledOpacity": 0.5,
+  "badgeVariants": [
+    "default",
+    "secondary",
+    "destructive",
+    "outline",
+    "success",
+    "warning",
+    "info"
+  ],
+  "buttonVariants": [
+    "default",
+    "destructive",
+    "outline",
+    "secondary",
+    "ghost",
+    "link"
+  ],
+  "buttonSizes": [
+    "default",
+    "sm",
+    "lg",
+    "icon"
+  ],
+  "viewports": [
+    [
+      1440,
+      900
+    ],
+    [
+      390,
+      844
+    ]
+  ],
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "select": {
+    "controlledEmpty": "",
+    "diagnostic": "WD01-D027"
+  },
+  "accessibleNames": "Explicit labels at selected existing callsites; no generic fallback.",
+  "limits": [
+    "No structural changes to CatalogMultiSelect, ARIA tablist, overlays or navigation.",
+    "No new loading behavior; aria-busy styles existing supplied state.",
+    "No global WCAG certification."
+  ]
+}

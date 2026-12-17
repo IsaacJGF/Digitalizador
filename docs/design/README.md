@@ -22,3 +22,6 @@ WD-03 integrado em b1e7618ba61175f1552a5e6169aee049d5a91f51. [Especificação](w
 
 ## Encerramento documental WD-04 — 02/12/2026
 **97/100, 27/27 critérios, 70/70 pares básicos, 40/40 estados, 124/124 regiões, 142/142 cenários, 12/12 contratos.** [Relatório definitivo](wd04/03-relatorio-definitivo.md) · [Certificação de composição](wd04/04-certificacao-composicao.md) · [Contrato preservado](wd04/composition-contract.json) · [Matriz](wd04/matriz-wd04.csv) · [Divergências](wd04/05-divergencias-e-limitacoes.md) · [Índice](wd04/06-indice-evidencias.md). WD-01/02/03 integrados; WD-04 aprovado documentalmente, merge pendente; WD-05 não iniciado.
+
+## WD-05 — Componentes básicos
+WD-04 integrado em cb01ce4308b1fa6c0cc47d12a27204b23fd30458. [Especificação](wd05/01-especificacao.md) · [Inventário](wd05/inventario-componentes.json) · [Contrato](wd05/component-contract.json) · [Protocolo](wd05/02-protocolo-evidencias.md). Sem merge ou WD-06.
