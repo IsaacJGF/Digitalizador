@@ -1,12 +1,12 @@
 # Controle cumulativo
-Estado atual: 5/20 aprovados (25%); 4/20 integrados (20%). WD-01/02/03/04 integrados pelos PRs #283/#284/#285/#286. WD-05 homologado definitivamente (99/100), PR #287 aberto em rascunho, aguardando autorização específica para merge. WD-06 a WD-20 aguardam; WD-06 não iniciado.
+Estado atual: 5/20 aprovados e integrados (25%). WD-01/02/03/04/05 integrados pelos PRs #283/#284/#285/#286/#287. WD-05 homologado definitivamente (99/100) e integrado em `c930b57a6f884227eb4818132b9e607cccd71343`. WD-06 a WD-20 aguardam autorização específica; WD-06 não iniciado.
 | PR | Estado |
 |---|---|
 | WD-01 — Auditoria inicial e prototipação | Aprovado e integrado — 97/100; 71/71; Refined Teal; merge 88e3f913aa3617a73a4f617187f252844d18f5fb |
 | WD-02 — Cores, temas e superfícies | Aprovado e integrado — 98/100; 142/142; 12/12; 40/40; 15/15; merge bf41a9b7b7084cb1fbf9242bdc8e5eee38980874 |
 | WD-03 — Tipografia e iconografia | Aprovado e integrado — 98/100; 21/21; 716/716; 267/267; 40/40; 320/320; 142/142; merge b1e7618ba61175f1552a5e6169aee049d5a91f51 |
 | WD-04 — Espaçamentos e composição | Aprovado e integrado — 97/100; 27/27; 70/70; 40/40; 124/124; 142/142; 12/12; merge cb01ce4308b1fa6c0cc47d12a27204b23fd30458 |
-| WD-05 — Componentes básicos | Aprovado e homologado — 99/100; R01 34/34 gates; 142/142; 12/12; 192/192 no candidato; PR #287 aguardando merge autorizado |
+| WD-05 — Componentes básicos | Aprovado e integrado — 99/100; R01 34/34 gates; 142/142; 12/12; 192/192 no candidato; merge c930b57a6f884227eb4818132b9e607cccd71343 |
 | WD-06 — Navegação global | Aguardando |
 | WD-07 — Cabeçalhos e toolbars | Aguardando |
 | WD-08 — Elementos flutuantes | Aguardando |
@@ -77,4 +77,12 @@ Aprovação expressa do titular do projeto: homologação definitiva do Reteste 
 - Limitações preservadas: validação em fixture sintética isolada (sem acesso à produção ou integrações externas); contraste em pares e estados cobertos, não WCAG global; composição em áreas e filhos diretos dos grids selecionados, não todas as páginas/elementos; fontes dependem do SO, sem certificação multiplataforma; capturas e medições não equivalem a teste exaustivo de todas as interações. Estados ativos e hover medidos durante a interação, não necessariamente capturados individualmente; relógio fixado apenas no navegador isolado. Auditoria documental e visual das evidências reais do GitHub, sem segunda execução local independente. Preservadas todas as ressalvas históricas WD-01 a WD-04 e respectivos destinos.
 - Evidências: artefato GitHub #17117468817 (run 50055728840), `digitalizador-wd05-reteste-01.zip`, 700/700 entradas do manifesto verificadas (CRC, tamanho e SHA-256). SHA-256 do ZIP interno: `ccf90f2b9d0912b840c97640b6c993af57aaecb5620ffd9a30faf1c5776247b6`. Auditoria independente entregue: `WD05_R01_auditoria_independente.zip` (rubrica, divergências, gates, verificações e comparações). SHA-256: `67c5e08516dbbb8ad6c97f6ef6439f2cff3babdf15930f4510e07f1041b35087`. [Protocolo do reteste](wd05/03-reteste-01.md).
 
-**Estado administrativo:** 5/20 aprovados (25%); 4/20 integrados (20%); média das cinco etapas aprovadas 97,8/100. WD-05 homologado definitivamente, sem merge e sem autorização para integrar o PR #287; WD-06 não iniciado e WD-06 a WD-20 aguardam autorização específica. Não realizar merge, acessar banco de produção, iniciar WD-06 ou executar alterações funcionais com esta homologação.
+**Estado administrativo à época da homologação (histórico):** 5/20 aprovados (25%); 4/20 integrados (20%); média das cinco etapas aprovadas 97,8/100. WD-05 homologado definitivamente, sem merge e sem autorização para integrar o PR #287; WD-06 não iniciado e WD-06 a WD-20 aguardam autorização específica. Não realizar merge, acessar banco de produção, iniciar WD-06 ou executar alterações funcionais com esta homologação.
+
+## Integração autorizada WD-05 — 17/12/2026
+
+Autorização expressa do titular para o merge, posterior à homologação definitiva de 99/100. PR [#287](https://github.com/IsaacJGF/Digitalizador/pull/287) integrado na `main`, merge commit `c930b57a6f884227eb4818132b9e607cccd71343`, por merge commit comum, sem reescrever histórico. Head integrado `580e6d27781b42e04f955d6dd6ac5c0a49a38a16`; commit funcional certificado R01 `c190cbede134beac1dbeea43a0365319c9692395`. Validação automática adicional do head documental: [execução 50059200075](https://github.com/IsaacJGF/Digitalizador/actions/runs/50059200075) concluída com success (incluindo agregador final); não representa alteração da rubrica nem reteste obrigatório adicional.
+
+A `main` havia avançado até `a841894f34e0ac4152f748d8fff186d1bc1ce13e` por PRs de Revisão Interna (até #290). Conferência pré-merge constatou 28 arquivos no WD-05 e 24 arquivos nas alterações paralelas, sem caminhos de arquivo sobrepostos. Comparações do merge simulado preservaram os dois conjuntos de mudanças e o merge real possui os dois pais esperados e a mesma árvore Git do merge simulado (`a2ce966c43c381aabf7c1a6d0dc78c54b705c4fb`). Não confundir integração sem conflito e árvore preservada com nova certificação funcional conjunta de todos os PRs paralelos; os 99/100 e os resultados do R01 seguem vinculados ao commit certificado e seu contexto de base WD-04. Os escopos e limitações históricos permanecem íntegros.
+
+**Estado administrativo atual:** 5/20 aprovados e integrados (25%); média das cinco etapas homologadas: 97,8/100. WD01-D027 recertificada; WD02-D006 parcela WD-05 certificada e remanescentes preservados; WD04-D001 mantida para WD-20. WD-05 encerrado e integrado; WD-06 a WD-20 aguardam. Não iniciar WD-06 sem autorização específica, não acessar banco de produção e não realizar alterações funcionais adicionais neste encerramento.
