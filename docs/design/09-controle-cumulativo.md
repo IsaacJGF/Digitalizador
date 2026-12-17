@@ -1,5 +1,5 @@
 # Controle cumulativo
-Estado atual: 5/20 aprovados e integrados (25%). WD-01/02/03/04/05 integrados pelos PRs #283/#284/#285/#286/#287. WD-05 homologado definitivamente (99/100) e integrado em `c930b57a6f884227eb4818132b9e607cccd71343`. WD-06 a WD-20 aguardam autorização específica; WD-06 não iniciado.
+Estado atual: 5/20 aprovados e integrados (25%). WD-01/02/03/04/05 integrados pelos PRs #283/#284/#285/#286/#287. WD-05 homologado definitivamente (99/100) e integrado em `c930b57a6f884227eb4818132b9e607cccd71343`. WD-06 autorizado e em implementação/auditoria; WD-07 a WD-20 aguardam autorização específica.
 | PR | Estado |
 |---|---|
 | WD-01 — Auditoria inicial e prototipação | Aprovado e integrado — 97/100; 71/71; Refined Teal; merge 88e3f913aa3617a73a4f617187f252844d18f5fb |
@@ -7,7 +7,7 @@ Estado atual: 5/20 aprovados e integrados (25%). WD-01/02/03/04/05 integrados pe
 | WD-03 — Tipografia e iconografia | Aprovado e integrado — 98/100; 21/21; 716/716; 267/267; 40/40; 320/320; 142/142; merge b1e7618ba61175f1552a5e6169aee049d5a91f51 |
 | WD-04 — Espaçamentos e composição | Aprovado e integrado — 97/100; 27/27; 70/70; 40/40; 124/124; 142/142; 12/12; merge cb01ce4308b1fa6c0cc47d12a27204b23fd30458 |
 | WD-05 — Componentes básicos | Aprovado e integrado — 99/100; R01 34/34 gates; 142/142; 12/12; 192/192 no candidato; merge c930b57a6f884227eb4818132b9e607cccd71343 |
-| WD-06 — Navegação global | Aguardando |
+| WD-06 — Navegação global | Implementação candidata; auditoria A01–A15 pendente |
 | WD-07 — Cabeçalhos e toolbars | Aguardando |
 | WD-08 — Elementos flutuantes | Aguardando |
 | WD-09 — Pesquisa, filtros e seleção | Aguardando |
@@ -86,3 +86,6 @@ Autorização expressa do titular para o merge, posterior à homologação defin
 A `main` havia avançado até `a841894f34e0ac4152f748d8fff186d1bc1ce13e` por PRs de Revisão Interna (até #290). Conferência pré-merge constatou 28 arquivos no WD-05 e 24 arquivos nas alterações paralelas, sem caminhos de arquivo sobrepostos. Comparações do merge simulado preservaram os dois conjuntos de mudanças e o merge real possui os dois pais esperados e a mesma árvore Git do merge simulado (`a2ce966c43c381aabf7c1a6d0dc78c54b705c4fb`). Não confundir integração sem conflito e árvore preservada com nova certificação funcional conjunta de todos os PRs paralelos; os 99/100 e os resultados do R01 seguem vinculados ao commit certificado e seu contexto de base WD-04. Os escopos e limitações históricos permanecem íntegros.
 
 **Estado administrativo atual:** 5/20 aprovados e integrados (25%); média das cinco etapas homologadas: 97,8/100. WD01-D027 recertificada; WD02-D006 parcela WD-05 certificada e remanescentes preservados; WD04-D001 mantida para WD-20. WD-05 encerrado e integrado; WD-06 a WD-20 aguardam. Não iniciar WD-06 sem autorização específica, não acessar banco de produção e não realizar alterações funcionais adicionais neste encerramento.
+
+## Início autorizado WD-06 — 17/12/2026
+Baseline integrado `ba6dea1877195335b8857cd5c2c62cdaa817f219`, inclui WD-05 (99/100, PR #287) e mudanças independentes da Revisão Interna. 5/20 aprovados e integrados (25%). WD-06 em implementação/auditoria, [especificação](wd06/01-especificacao.md). Nenhuma pontuação, aprovação ou integração presumida. Todas as ressalvas anteriores preservadas; não integrar WD-06 nem iniciar WD-07 sem aprovação específica.
