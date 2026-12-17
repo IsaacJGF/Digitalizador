@@ -22,6 +22,7 @@ export type Database = {
           nome: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           ativo?: boolean
           created_at?: string
@@ -47,6 +48,7 @@ export type Database = {
           nome: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           area_id: string
           ativo?: boolean
@@ -81,6 +83,7 @@ export type Database = {
           nome: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           ativo?: boolean
           created_at?: string
@@ -105,6 +108,7 @@ export type Database = {
           nome: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           ativo?: boolean
           created_at?: string
@@ -129,6 +133,7 @@ export type Database = {
           nome: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           ativo?: boolean
           created_at?: string
@@ -154,6 +159,7 @@ export type Database = {
           nome: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           ativo?: boolean
           conteudo_id: string
@@ -188,6 +194,7 @@ export type Database = {
           nome: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           ativo?: boolean
           created_at?: string
@@ -212,6 +219,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           criterio: string
           observacao?: string
@@ -261,6 +269,7 @@ export type Database = {
           status_anterior: string | null
           status_novo: string
         }
+        ComputedFields: never
         Insert: {
           changed_at?: string
           criterio: string
@@ -307,7 +316,7 @@ export type Database = {
       }
       questions: {
         Row: {
-          alternativas: Json
+          alternativas: NonNullable<Json>
           ano: string | null
           area_geral: string | null
           caderno: string | null
@@ -321,7 +330,7 @@ export type Database = {
           enunciado_imagem: string | null
           enunciado_imagem_layout: Json | null
           enunciado_imagem_pos: string | null
-          enunciado_imagens_extra: Json
+          enunciado_imagens_extra: NonNullable<Json>
           fonte: string | null
           grupo_id: string | null
           id: string
@@ -336,7 +345,7 @@ export type Database = {
           referencia_imagem: string | null
           referencia_imagem_layout: Json | null
           referencia_imagem_pos: string | null
-          referencia_imagens_extra: Json
+          referencia_imagens_extra: NonNullable<Json>
           referencia_texto: string | null
           referencia_texto_apos: string | null
           resposta: string | null
@@ -348,8 +357,9 @@ export type Database = {
           tipo: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          alternativas?: Json
+          alternativas?: NonNullable<Json>
           ano?: string | null
           area_geral?: string | null
           caderno?: string | null
@@ -363,7 +373,7 @@ export type Database = {
           enunciado_imagem?: string | null
           enunciado_imagem_layout?: Json | null
           enunciado_imagem_pos?: string | null
-          enunciado_imagens_extra?: Json
+          enunciado_imagens_extra?: NonNullable<Json>
           fonte?: string | null
           grupo_id?: string | null
           id?: string
@@ -378,7 +388,7 @@ export type Database = {
           referencia_imagem?: string | null
           referencia_imagem_layout?: Json | null
           referencia_imagem_pos?: string | null
-          referencia_imagens_extra?: Json
+          referencia_imagens_extra?: NonNullable<Json>
           referencia_texto?: string | null
           referencia_texto_apos?: string | null
           resposta?: string | null
@@ -391,7 +401,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          alternativas?: Json
+          alternativas?: NonNullable<Json>
           ano?: string | null
           area_geral?: string | null
           caderno?: string | null
@@ -405,7 +415,7 @@ export type Database = {
           enunciado_imagem?: string | null
           enunciado_imagem_layout?: Json | null
           enunciado_imagem_pos?: string | null
-          enunciado_imagens_extra?: Json
+          enunciado_imagens_extra?: NonNullable<Json>
           fonte?: string | null
           grupo_id?: string | null
           id?: string
@@ -420,7 +430,7 @@ export type Database = {
           referencia_imagem?: string | null
           referencia_imagem_layout?: Json | null
           referencia_imagem_pos?: string | null
-          referencia_imagens_extra?: Json
+          referencia_imagens_extra?: NonNullable<Json>
           referencia_texto?: string | null
           referencia_texto_apos?: string | null
           resposta?: string | null
@@ -460,6 +470,7 @@ export type Database = {
           subconteudo_principal: string | null
           total_criteria: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       question_review_summary: {
@@ -473,6 +484,7 @@ export type Database = {
           question_id: string | null
           total_criteria: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
     }
