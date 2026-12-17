@@ -1,5 +1,5 @@
 # Controle cumulativo
-**Estado atual** — 7/20 homologados (35%) e 7/20 integrados (35%). Média das sete etapas homologadas de 98,14/100. WD-01/02/03/04/05 integrados pelos PRs #283/#284/#285/#286/#287. WD-05 homologado definitivamente (99/100) e integrado em `c930b57a6f884227eb4818132b9e607cccd71343`. WD-06 homologado definitivamente com 99/100 e integrado pelo PR #291 em `a82d168f877f6c8ef1abb7102420b0bc5f47fb15`. WD-07 homologado com 99/100 e integrado pelo PR #292. WD-08 autorizado para desenvolvimento. WD-09 a WD-20 aguardam autorização específica.
+**Estado atual** — 7/20 homologados (35%) e 7/20 integrados (35%). Média das sete etapas homologadas de 98,14/100. WD-01/02/03/04/05 integrados pelos PRs #283/#284/#285/#286/#287. WD-05 homologado definitivamente (99/100) e integrado em `c930b57a6f884227eb4818132b9e607cccd71343`. WD-06 homologado definitivamente com 99/100 e integrado pelo PR #291 em `a82d168f877f6c8ef1abb7102420b0bc5f47fb15`. WD-07 homologado com 99/100 e integrado pelo PR #292. WD-08 em desenvolvimento e validação. WD-09 a WD-20 aguardam autorização específica.
 
 | PR | Estado |
 |---|---|
@@ -10,7 +10,7 @@
 | WD-05 — Componentes básicos | Aprovado e integrado — 99/100; R01 34/34 gates; 142/142; 12/12; 192/192 no candidato; merge c930b57a6f884227eb4818132b9e607cccd71343 |
 | WD-06 — Navegação global | Aprovado e integrado — 99/100 após Reteste 01 certificado. PR #291, merge a82d168f877f6c8ef1abb7102420b0bc5f47fb15 |
 | WD-07 — Cabeçalhos e barras de ações | Aprovado e integrado com 99/100 pelo PR #292 em 72e5111857027417b4eb68be1a81f96a3165c593 |
-| WD-08 — Elementos flutuantes | Aguardando |
+| WD-08 — Elementos flutuantes | Em validação, auditoria pendente |
 | WD-09 — Pesquisa, filtros e seleção | Aguardando |
 | WD-10 — Digitalizar | Aguardando |
 | WD-11 — Revisar digitalização | Aguardando |
@@ -136,3 +136,7 @@ O responsável aprovou o parecer independente A01–A15 de **99/100** para o [PR
 O responsável autorizou a integração do [PR #292](https://github.com/IsaacJGF/Digitalizador/pull/292) e o início do WD-08. A [validação final](https://github.com/IsaacJGF/Digitalizador/actions/runs/50172054189) passou em `d1a4dff53eb69b3a8ff76fa4dad0eeca9b993b43`. Apenas o controle cumulativo mudou desde a auditoria. A comparação com o [merge 72e5111](https://github.com/IsaacJGF/Digitalizador/commit/72e5111857027417b4eb68be1a81f96a3165c593) confirmou conteúdo idêntico. Permanecem as ressalvas de acessibilidade, lint e cobertura.
 
 **Saldo após integração** — 7/20 homologados e integrados (35%), média 98,14/100. WD-08 autorizado em branch separada. WD-09 a WD-20 aguardam autorização.
+
+## Início autorizado do WD-08 — 17/12/2026
+
+[Especificação](wd08/01-especificacao.md). Base integrada `e6e0bb5709dd2d9a8f68aaea5fa82c1c335bcb6d`. A etapa cobre as barras de seleção e salvamento. Permanecem válidas as sete homologações, a matriz de 128 operações e as ressalvas históricas. Aguardando evidências e auditoria A01–A15. Sem aprovação automática ou início do WD-09.

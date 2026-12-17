@@ -879,7 +879,7 @@ function Page() {
         <EditQuestionDialog question={editing} draft={editDraft} saving={savingEdit} areas={areas} conteudos={catalogConteudos} subconteudos={subconteudos} relacionados={relacionados} tags={tagsCat} provas={provas} instituicoes={instituicoes} onDraftChange={setEditDraft} onClose={closeQuestionEditor} onSave={saveQuestionEdit} onDelete={onDelete} />
 
         {sel.size > 0 && (
-          <div className="fixed bottom-4 left-1/2 z-40 flex -translate-x-1/2 items-center gap-4 rounded-full bg-primary px-5 py-3 text-primary-foreground shadow-lg">
+          <div role="group" aria-label="Questões selecionadas" className="wd-dock wd-selection">
             <span className="text-sm font-medium">{sel.size} questão{sel.size > 1 ? "s" : ""} selecionada{sel.size > 1 ? "s" : ""}</span>
             <Button size="sm" variant="secondary" onClick={openDocument} className="gap-2"><FileText className="size-4" /> Criar documento</Button>
             <Button size="sm" variant="ghost" className="text-primary-foreground hover:bg-primary/80" onClick={() => commitSelection(new Set())}>Limpar</Button>

@@ -293,3 +293,83 @@
     }
   }
 }
+
+/* WD-08 — bottom actions and room to reach the end of the page. */
+@layer components {
+  html:has(.wd-dock) {
+    --dock-space: calc(6rem + env(safe-area-inset-bottom, 0px));
+    scroll-padding-bottom: var(--dock-space);
+  }
+  #conteudo-principal + footer {
+    margin-bottom: var(--dock-space, 0px);
+  }
+  .wd-dock {
+    position: fixed;
+    z-index: 40;
+    inset-inline: var(--wd-space-16);
+    bottom: calc(var(--wd-space-16) + env(safe-area-inset-bottom, 0px));
+    margin-inline: auto;
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    padding: var(--wd-space-12) var(--wd-space-16);
+    box-shadow: 0 6px 24px rgb(15 23 42 / 18%);
+  }
+  .wd-save {
+    max-width: 80rem;
+    background: var(--card);
+    color: var(--card-foreground);
+  }
+  .wd-selection {
+    display: flex;
+    align-items: center;
+    gap: var(--wd-space-8);
+    width: max-content;
+    max-width: calc(100% - 2rem);
+    color: var(--primary-foreground);
+    background: var(--primary);
+    border-color: transparent;
+  }
+  .wd-selection > span {
+    margin-inline-end: var(--wd-space-8);
+  }
+  .wd-dock button {
+    min-height: 2.25rem;
+  }
+  .wd-dock button:focus-visible {
+    outline: 2px solid var(--foreground);
+    outline-offset: 2px;
+  }
+  .wd-selection button:focus-visible {
+    outline-color: var(--primary-foreground);
+  }
+  @media (width < 48rem) {
+    html:has(.wd-dock) {
+      --dock-space: calc(8rem + env(safe-area-inset-bottom, 0px));
+    }
+    html:has(.wd-save) {
+      --dock-space: calc(11rem + env(safe-area-inset-bottom, 0px));
+    }
+    .wd-dock {
+      inset-inline: var(--wd-space-12);
+      bottom: calc(var(--wd-space-12) + env(safe-area-inset-bottom, 0px));
+      padding: var(--wd-space-12);
+    }
+    .wd-dock button {
+      min-height: 2.75rem;
+    }
+    .wd-selection {
+      display: grid;
+      width: auto;
+      max-width: 32rem;
+      grid-template-columns: 1fr auto;
+    }
+    .wd-selection > span {
+      grid-column: 1 / -1;
+      margin: 0;
+      text-align: center;
+    }
+    .wd-save button {
+      width: 100%;
+    }
+  }
+}
