@@ -27,3 +27,7 @@ Oito critérios adicionais cobrem semântica, texto, comandos, geometria, contra
 Conferir build, tipos, testes, lint diferencial e bruto, 150 protótipos, 142 cenários, 12 contratos HTTP, 40 estados específicos, 40 comparações dinâmicas, 384 verificações de componentes, navegação, console e isolamento. Manter as 128 operações sem promoção implícita. Arquivar ZIP, manifesto SHA-256, comparativos, logs e capturas. A aprovação depende da auditoria independente e do responsável.
 
 Mantidas todas as ressalvas do controle, inclusive WD01-D002, D019, D020, D026 e D028, parcela remanescente de WD02-D006, WD04-D001 para WD-20 e resultados herdados ou inconclusivos do axe. A validação limitada às fixtures não certifica WCAG global ou integrações reais.
+
+## Ajustes durante a validação
+
+A execução 50150339247 passou em 42/51 critérios. A Revisão Interna contém dois elementos main nas duas versões. O seletor de foco ambíguo interrompeu as medições em dez pares. WD07-D001 usa o alvo único do salto global, main#conteudo-principal. A duplicidade preexistente permanece registrada para a revisão dos landmarks e da acessibilidade. WD07-D002 refere-se ao deslocamento de 17 px após salvar em F049 (33 → 50 px de rolagem). O divisor agora ocupa o intervalo preexistente sem adicionar altura ao fluxo. Mantém-se a exigência de rolagem idêntica e de cobertura integral. Repetir a suíte completa.

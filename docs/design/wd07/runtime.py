@@ -42,7 +42,7 @@ def wd07_page(page, route, theme, w, h):
     result["tab"]=[]
     enabled=[a for a in result["actions"] if not a["disabled"]]
     if enabled:
-        page.locator("main").focus()
+        page.locator("main#conteudo-principal").focus()
         for index,action in enumerate(enabled):
             page.keyboard.press("Tab")
             focus=wd06_observe(page)["focused"]

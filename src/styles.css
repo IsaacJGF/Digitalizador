@@ -233,8 +233,17 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--wd-space-12) var(--wd-space-16);
-    padding-block-end: var(--wd-space-12);
-    border-block-end: 1px solid var(--border);
+    position: relative;
+  }
+  /* Keep the divider in the existing 16px gap without moving the next region. */
+  [data-page-header]::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: calc(-1 * var(--wd-space-8));
+    height: 1px;
+    background: var(--border);
+    pointer-events: none;
   }
   [data-page-header] > :first-child {
     flex: 1 1 22rem;
@@ -255,8 +264,7 @@
     background: var(--primary);
   }
   [data-page-header] p {
-    margin-block-start: var(--wd-space-4);
-    max-width: 72ch;
+    max-width: 96ch;
   }
   [data-page-actions] {
     display: flex;
