@@ -175,7 +175,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
           </Dialog.Content>
         </Dialog.Portal>
       </Dialog.Root>
-      <main id="conteudo-principal" tabIndex={-1} className={cn("flex-1", isReviewPage && "pb-28")}>
+      <main id="conteudo-principal" tabIndex={-1} className="flex-1">
         {children}
       </main>
       <footer className="py-3 text-center text-meta text-muted-foreground">
@@ -230,7 +230,7 @@ function ReviewSaveDock() {
   };
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-background/95 px-4 py-3 shadow-[0_-8px_30px_rgba(15,23,42,0.12)] backdrop-blur">
+    <div role="group" aria-label="Salvar revisão" className="wd-dock wd-save">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           <p className="text-sm font-medium">Finalizou a revisão?</p>

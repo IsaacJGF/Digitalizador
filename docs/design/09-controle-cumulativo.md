@@ -1,5 +1,5 @@
 # Controle cumulativo
-**Estado atual** — 7/20 homologados (35%) e 7/20 integrados (35%). Média das sete etapas homologadas de 98,14/100. WD-01/02/03/04/05 integrados pelos PRs #283/#284/#285/#286/#287. WD-05 homologado definitivamente (99/100) e integrado em `c930b57a6f884227eb4818132b9e607cccd71343`. WD-06 homologado definitivamente com 99/100 e integrado pelo PR #291 em `a82d168f877f6c8ef1abb7102420b0bc5f47fb15`. WD-07 homologado com 99/100 e integrado pelo PR #292. WD-08 autorizado para desenvolvimento. WD-09 a WD-20 aguardam autorização específica.
+**Estado atual** — 8/20 homologados (40%) e 7/20 integrados (35%). Média das oito etapas homologadas de 98,13/100. WD-01/02/03/04/05 integrados pelos PRs #283/#284/#285/#286/#287. WD-05 homologado definitivamente (99/100) e integrado em `c930b57a6f884227eb4818132b9e607cccd71343`. WD-06 homologado definitivamente com 99/100 e integrado pelo PR #291 em `a82d168f877f6c8ef1abb7102420b0bc5f47fb15`. WD-07 homologado com 99/100 e integrado pelo PR #292. WD-08 homologado com 98/100, aguardando integração. WD-09 a WD-20 aguardam autorização específica.
 
 | PR | Estado |
 |---|---|
@@ -10,7 +10,7 @@
 | WD-05 — Componentes básicos | Aprovado e integrado — 99/100; R01 34/34 gates; 142/142; 12/12; 192/192 no candidato; merge c930b57a6f884227eb4818132b9e607cccd71343 |
 | WD-06 — Navegação global | Aprovado e integrado — 99/100 após Reteste 01 certificado. PR #291, merge a82d168f877f6c8ef1abb7102420b0bc5f47fb15 |
 | WD-07 — Cabeçalhos e barras de ações | Aprovado e integrado com 99/100 pelo PR #292 em 72e5111857027417b4eb68be1a81f96a3165c593 |
-| WD-08 — Elementos flutuantes | Aguardando |
+| WD-08 — Elementos flutuantes | Homologado com 98/100. PR #293 em rascunho, integração pendente |
 | WD-09 — Pesquisa, filtros e seleção | Aguardando |
 | WD-10 — Digitalizar | Aguardando |
 | WD-11 — Revisar digitalização | Aguardando |
@@ -136,3 +136,19 @@ O responsável aprovou o parecer independente A01–A15 de **99/100** para o [PR
 O responsável autorizou a integração do [PR #292](https://github.com/IsaacJGF/Digitalizador/pull/292) e o início do WD-08. A [validação final](https://github.com/IsaacJGF/Digitalizador/actions/runs/50172054189) passou em `d1a4dff53eb69b3a8ff76fa4dad0eeca9b993b43`. Apenas o controle cumulativo mudou desde a auditoria. A comparação com o [merge 72e5111](https://github.com/IsaacJGF/Digitalizador/commit/72e5111857027417b4eb68be1a81f96a3165c593) confirmou conteúdo idêntico. Permanecem as ressalvas de acessibilidade, lint e cobertura.
 
 **Saldo após integração** — 7/20 homologados e integrados (35%), média 98,14/100. WD-08 autorizado em branch separada. WD-09 a WD-20 aguardam autorização.
+
+## Início autorizado do WD-08 — 17/12/2026
+
+[Especificação](wd08/01-especificacao.md). Base integrada `e6e0bb5709dd2d9a8f68aaea5fa82c1c335bcb6d`. A etapa cobre as barras de seleção e salvamento. Permanecem válidas as sete homologações, a matriz de 128 operações e as ressalvas históricas. Aguardando evidências e auditoria A01–A15. Sem aprovação automática ou início do WD-09.
+
+## Homologação definitiva do WD-08 — 17/12/2026
+
+O responsável aprovou o parecer independente A01–A15 de **98/100** para o [PR #293](https://github.com/IsaacJGF/Digitalizador/pull/293). Base `e6e0bb5709dd2d9a8f68aaea5fa82c1c335bcb6d` e candidato auditado `7a5e388a0b0a44a608c646ff7709315540e9cfb1`. A10 recebeu 4/5 e A15 recebeu 2/3. Os demais critérios receberam pontuação integral.
+
+- A [execução auditada](https://github.com/IsaacJGF/Digitalizador/actions/runs/50175791433) passou em 59/59 verificações. Foram conferidos 953 arquivos, 142 resultados funcionais (71 por versão), 12 contratos HTTP simulados, 150 protótipos, 384 verificações de componentes e 32 pares de capturas das barras.
+- A distância entre o fim do rodapé e o topo das barras passou a ser de 18 a 46 px. Na largura de 320 px, a barra de seleção ficou com 296 px e margens de 12 px.
+- WD08-D001, leve, segue para a próxima validação cumulativa. Em 12 capturas iniciais após redimensionamento, o último botão já tinha foco. Reiniciar o foco fora da barra a cada tamanho, registrar o repouso e verificar por teclado o foco visível em cada comando. A auditoria dispensou novo reteste da interface nesta etapa.
+- Permanecem as duas ocorrências críticas herdadas de aria-required-children, resultados inconclusivos do axe, duplicidade de main e demais ressalvas históricas. O lint continua falhando com 3.073 erros e 13 avisos por versão, sem acréscimos. A matriz mantém 42 PASS, 29 PARTIAL, 56 NOT_RUN e 1 NOT_APPLICABLE_ROUTE. Os testes com dados sintéticos não certificam produção, teclado virtual, áreas seguras físicas ou conformidade WCAG integral.
+- Evidências em `digitalizador-wd08-evidencias.zip` (SHA-256 `7d4191eef9fc4f11f7d46b93dc77f65c2022afae6bc391e196600266d0507dc8`), `WD08_auditoria_independente.zip` e `WD08_comparativo.html`.
+
+**Saldo na homologação do WD-08** — 8/20 etapas homologadas (40%), 7/20 integradas (35%) e média de 98,13/100. A integração e o WD-09 dependem de autorização específica.
