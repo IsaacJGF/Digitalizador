@@ -31,3 +31,5 @@ Mantidas todas as ressalvas do controle, inclusive WD01-D002, D019, D020, D026 e
 ## Ajustes durante a validação
 
 A execução 50150339247 passou em 42/51 critérios. A Revisão Interna contém dois elementos main nas duas versões. O seletor de foco ambíguo interrompeu as medições em dez pares. WD07-D001 usa o alvo único do salto global, main#conteudo-principal. A duplicidade preexistente permanece registrada para a revisão dos landmarks e da acessibilidade. WD07-D002 refere-se ao deslocamento de 17 px após salvar em F049 (33 → 50 px de rolagem). O divisor agora ocupa o intervalo preexistente sem adicionar altura ao fluxo. Mantém-se a exigência de rolagem idêntica e de cobertura integral. Repetir a suíte completa.
+
+A execução 50154219430 passou em 49/51 critérios. Foco e F049 foram restabelecidos. WD07-D003 registrou extensão da caixa rolável pelo pseudoelemento do divisor nas 112 observações de geometria. O traço passa a ser pintado com sombra sólida de 1 px a partir de uma caixa interna. Assim o desenho não requer espaço rolável adicional. Mantidos os mesmos limites e as mesmas medições.

@@ -240,9 +240,9 @@
     content: "";
     position: absolute;
     inset-inline: 0;
-    bottom: calc(-1 * var(--wd-space-8));
+    bottom: 0;
     height: 1px;
-    background: var(--border);
+    box-shadow: 0 var(--wd-space-8) 0 var(--border);
     pointer-events: none;
   }
   [data-page-header] > :first-child {
