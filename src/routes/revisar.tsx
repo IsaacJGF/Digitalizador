@@ -551,7 +551,12 @@ function Page() {
                   {active.alternativas.map((a, i) => (
                     <div key={i} className="flex gap-2 items-start rounded-md border bg-background p-2">
                       <GripVertical className="size-4 mt-3 text-muted-foreground" />
-                      <Input aria-label={`Letra da alternativa ${i + 1}`} className="w-14 text-center font-bold" value={a.letra} onChange={(e) => updateAlt(i, "letra", e.target.value)} />
+                      <Input
+                        aria-label={`Letra da alternativa ${i + 1}`}
+                        className="w-14 text-center font-bold"
+                        value={a.letra}
+                        onChange={(e) => updateAlt(i, "letra", e.target.value)}
+                      />
                       <div className="flex-1 space-y-2">
                         <RichTextEditor
                           value={a.texto}
@@ -578,7 +583,15 @@ function Page() {
                           </Button>
                         )}
                       </div>
-                      <Button type="button" variant="ghost" size="icon" aria-label={`Remover alternativa ${a.letra}`} onClick={() => removeAlt(i)}><Trash2 className="size-4" /></Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`Remover alternativa ${a.letra}`}
+                        onClick={() => removeAlt(i)}
+                      >
+                        <Trash2 className="size-4" />
+                      </Button>
                     </div>
                   ))}
                 </div>
@@ -667,7 +680,12 @@ function Page() {
                 <div className="grid sm:grid-cols-3 gap-2">
                   <div>
                     <Label>Ano</Label>
-                    <Input aria-label="Ano" value={active.ano ?? ""} onChange={(e) => updateSharedMetadata("ano", e.target.value)} placeholder="2023" />
+                    <Input
+                      aria-label="Ano"
+                      value={active.ano ?? ""}
+                      onChange={(e) => updateSharedMetadata("ano", e.target.value)}
+                      placeholder="2023"
+                    />
                   </div>
                   <div>
                     <Label>Prova</Label>

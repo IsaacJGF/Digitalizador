@@ -58,3 +58,6 @@ Aprovação expressa 97/100, 27/27 gates, 70/70 pares básicos, 40/40 estados, 1
 
 ## Início autorizado WD-05
 WD-04 integrado em cb01ce4308b1fa6c0cc47d12a27204b23fd30458. 4/20 integrados (20%). WD-05 em validação, WD01-D027 e parcela WD02-D006 investigadas; WD04-D001 preservada para WD-20. [Especificação](wd05/01-especificacao.md). Sem aprovação presumida, merge ou WD-06.
+
+## WD-05 — Reteste 01 autorizado
+Auditoria inicial: 93/100; 33/34 gates (sete diagnósticos Prettier adicionais); reteste obrigatório. WD05-D001 a D004 registradas no [protocolo R01](wd05/03-reteste-01.md). WD01-D027 e parcela WD02-D006 a recertificar; WD04-D001 permanece WD-20. Estado: reteste em execução, sem homologação, merge ou WD-06.

@@ -273,6 +273,7 @@ probes={label:load(OUT/label/"03-testes/component-probe.json") for label in ("ba
 expected_probe_keys={(theme,w,h) for theme in component_contract["themes"] for w,h in component_contract["viewports"]}
 probe_keys=lambda r:{(x.get("theme"),x.get("width"),x.get("height")) for x in r.get("cases",[])}
 expected_checks={"style:button-"+v for v in component_contract["buttonVariants"]}|{"style:badge-"+v for v in component_contract["badgeVariants"]}|{"focus:"+n for n in ("button-default","input","textarea","select","check","radio-a","switch")}|{"invalid:"+n for n in ("invalid-input","invalid-textarea","invalid-select")}|{"disabled:"+n for n in ("disabled","disabled-input","disabled-select","disabled-check","disabled-radio","disabled-switch")}|{"busy","metadata"}|{"interaction:"+n for n in ("button","fields","select","catalog","checkbox","radio","switch")}
+expected_checks|={"style:semantic-"+v for v in ("success","warning","info")}|{"style:active-"+n for n in ("button-default","button-destructive")}|{"style:hover-"+n for n in ("check","radio-a","switch")}|{"interaction:reverse-focus","interaction:select-keyboard"}
 old_probe={(x["theme"],x["width"],x["height"]):x for x in probes["baseline"].get("cases",[])}
 new_probe={(x["theme"],x["width"],x["height"]):x for x in probes["candidate"].get("cases",[])}
 component_pairs=[]
@@ -281,11 +282,12 @@ def axe_set(row):
 for k in sorted(expected_probe_keys):
     u,v=old_probe.get(k,{}),new_probe.get(k,{})
     old_m=u.get("measurements",{});new_m=v.get("measurements",{})
-    common=[n+":default" for n in ["button-"+s for s in component_contract["buttonVariants"]]+["size-"+s for s in component_contract["buttonSizes"]]+["badge-"+s for s in ("default","secondary","destructive","outline")]+["meta-badge","input","textarea","select","invalid-input","invalid-textarea","invalid-select","disabled","disabled-input","disabled-select","disabled-check","disabled-radio","disabled-switch","busy","check","mixed","radio-a","radio-b","switch"]]
+    common=[n+":default" for n in ["button-"+s for s in component_contract["buttonVariants"]]+["size-"+s for s in component_contract["buttonSizes"]]+["badge-"+s for s in ("default","secondary","destructive","outline")]+["card","meta-badge","input","textarea","select","invalid-input","invalid-textarea","invalid-select","disabled","disabled-input","disabled-select","disabled-check","disabled-radio","disabled-switch","busy","check","mixed","radio-a","radio-b","switch"]]
     dims=[{"key":n,"pass":bool(n in old_m and n in new_m and all(abs(old_m[n][z]-new_m[n][z])<.15 for z in ("width","height","fontSize","lineHeight")) and old_m[n]["weight"]==new_m[n]["weight"])} for n in common]
-    evidence=all(len(x.get("screenshots",[]))==3 and all((OUT/label/path).is_file() for path in x["screenshots"]) for label,x in (("baseline",u),("candidate",v)))
+    card_shadow_pass=bool(old_m.get("card:default",{}).get("shadow") and old_m.get("card:default",{}).get("shadow")==new_m.get("card:default",{}).get("shadow"))
+    evidence=all(len(x.get("screenshots",[]))==4 and all((OUT/label/path).is_file() for path in x["screenshots"]) for label,x in (("baseline",u),("candidate",v)))
     component_pairs.append({"theme":k[0],"width":k[1],"height":k[2],"baseline":u,"candidate":v,"dimensions":dims,
-        "geometry_pass":all(x["pass"] for x in dims),"evidence":evidence,
+        "geometry_pass":all(x["pass"] for x in dims) and card_shadow_pass,"card_shadow_equal":card_shadow_pass,"evidence":evidence,
         "coverage":bool(u.get("complete") and v.get("complete") and set(u.get("checks",{}))==set(v.get("checks",{}))==expected_checks),
         "new_axe_nodes":sorted(axe_set(v)-axe_set(u))})
 def controlled_warnings(row):
@@ -296,6 +298,35 @@ write("03-testes/component-comparison.json",component_pairs)
 write("03-testes/select-controlled-diagnostics.json",select_diagnostics)
 def candidate_checks(prefixes):
     return len(component_pairs)==4 and all(x["coverage"] and all(v["pass"] for k,v in x["candidate"]["checks"].items() if any(k.startswith(p) for p in prefixes)) for x in component_pairs)
+# R01: state capture readiness and actual async Word transition. No gate removed.
+def readiness(report):
+    return {x["path"]:x for x in report.get("wd05_capture_readiness",[])}
+ready_b,ready_a=readiness(before),readiness(after)
+special_paths=("04-preservacao-funcional/cenarios/F049.png","04-preservacao-funcional/cenarios/F127.png","02-evidencias-visuais/estados-especificos/F127__editor-hierarquia.png")
+sync_rows=[]
+for path in special_paths:
+    u,v=ready_b.get(path,{}),ready_a.get(path,{})
+    x=(u.get("samples") or [{}])[-1];y=(v.get("samples") or [{}])[-1]
+    ok=bool(u.get("stable") and v.get("stable") and x.get("date")==y.get("date")=="2026-12-02T12:00:00.000Z" and x.get("scroll")==y.get("scroll"))
+    if "F049" in path:
+        ok=ok and all(z.get("edit") and z["edit"]["disabled"] is False and z["edit"]["opacity"]=="1" and z["dialogs"]==0 for z in (x,y))
+    if "F127" in path:
+        ok=ok and bool(x.get("trigger") and y.get("trigger")) and all(abs(i-j)<=2 for i,j in zip(x["trigger"],y["trigger"])) and x.get("ancestorScroll")==y.get("ancestorScroll")
+        if "__editor-hierarquia" in path:ok=ok and bool(x.get("option") and y.get("option")) and all(abs(i-j)<=2 for i,j in zip(x["option"],y["option"]))
+    sync_rows.append({"path":path,"baseline":u,"candidate":v,"pass":bool(ok)})
+clock_ok=bool(ready_a and ready_b and all(x.get("samples") and x["samples"][-1].get("date")=="2026-12-02T12:00:00.000Z" for r in (ready_b,ready_a) for x in r.values()))
+sync_ok=clock_ok and all(x["pass"] for x in sync_rows)
+write("03-testes/capture-readiness-comparison.json",{"clock_pass":clock_ok,"pairs":sync_rows,"pass":sync_ok})
+def word_trace(r):
+    return r.get("04-preservacao-funcional/cenarios/F084.png",{}).get("word_trace",[])
+def word_pass(trace,candidate):
+    values=[i["state"] for i in trace]
+    def idle(x):return x["disabled"] is False and "Gerar Word" in x["text"] and (x["busy"]=="false" if candidate else x["busy"] is None)
+    def working(x):return x["disabled"] is True and "Gerando" in x["text"] and (x["busy"]=="true" if candidate else x["busy"] is None)
+    return any(idle(x) and any(working(y) and any(idle(z) for z in values[j+1:]) for j,y in enumerate(values) if j>i) for i,x in enumerate(values))
+word={"baseline":word_trace(ready_b),"candidate":word_trace(ready_a)}
+word["pass"]=word_pass(word["baseline"],False) and word_pass(word["candidate"],True)
+write("03-testes/word-async-transition.json",word)
 checks={
 "scope":scope,"technical":technical_ok,"lint_no_added_diagnostics":bool(old and new and not added),
 "baseline_identity":before.get("sha")==BASE and before.get("executed_archive")=="baseline",
@@ -304,7 +335,7 @@ checks={
 "both_network_isolation":all(r.get("network_isolation",{}).get("pass") and r.get("adapter_restored") for r in (before,after)),
 "both_contracts":all(r.get("fixture_contract",{}).get("status")=="PASS" and len(r.get("fixture_contract",{}).get("cases",[]))==6 for r in (before,after)),
 "functional":len(func)==71 and len(bf)==len(af)==71 and set(af).issubset(ids) and all(x["baseline"]==x["candidate"]=="PASS" and x["same_oracle"] for x in func),
-"visual":len(comparison)==70 and len(b)==len(a)==70 and all(x["baseline"]==x["candidate"]=="PASS" and x["png_identical"] is not None and x["palette_gate"] for x in comparison),
+"visual":sync_ok and len(comparison)==70 and len(b)==len(a)==70 and all(x["baseline"]==x["candidate"]=="PASS" and x["png_identical"] is not None and x["palette_gate"] for x in comparison),
 "no_new_overflow":len(comparison)==70 and all(not (x.get("candidate_metrics") or {}).get("horizontalOverflow") or (x.get("baseline_metrics") or {}).get("horizontalOverflow") for x in comparison),
 "axe_no_new_nodes":len(comparison)==70 and sum("accessibility" in r for r in a.values())==14 and sum("accessibility" in r for r in b.values())==14 and not any(x["new_axe_nodes"] for x in comparison),
 "digitization_description_contrast":len(digitization)==40 and len({(x["theme"],x["width"],x["height"],x["mode"],x["motion"]) for x in digitization})==40 and all(x["gate"] for x in digitization),
@@ -323,7 +354,7 @@ checks={
 "component_probe_coverage":all(r.get("complete") and probe_keys(r)==expected_probe_keys and len(r.get("cases",[]))==4 for r in probes.values()) and all(x["coverage"] and x["evidence"] for x in component_pairs),
 "component_geometry":len(component_pairs)==4 and all(x["geometry_pass"] for x in component_pairs),
 "component_visual_states":candidate_checks(("style:","focus:","invalid:","disabled:","busy","metadata")),
-"component_interactions":candidate_checks(("interaction:",)) and all(not x["candidate"].get("errors") for x in component_pairs),
+"component_interactions":word["pass"] and candidate_checks(("interaction:",)) and all(not x["candidate"].get("errors") for x in component_pairs),
 "component_accessibility":len(component_pairs)==4 and all(x["coverage"] and "axe" in x["candidate"] and not x["new_axe_nodes"] for x in component_pairs),
 "select_controlled_transition":bf.get("F019",{}).get("status")==af.get("F019",{}).get("status")=="PASS" and not select_diagnostics["candidate_f019"] and candidate_checks(("interaction:catalog",)) and all(not x["candidate"].get("controlled_warnings") for x in component_pairs),
 "component_isolation":all(r.get("isolation",{}).get("pass") and r.get("restored") and r.get("sha")==sha for r,sha in ((probes["baseline"],BASE),(probes["candidate"],HEAD))),

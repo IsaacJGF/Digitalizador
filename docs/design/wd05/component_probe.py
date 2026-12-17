@@ -23,7 +23,7 @@ def isolated():
     return {"parent":parent,"active":active,"interfaces":interfaces,"links":links,"routes":routes,
         "pass":bool(parent and active!=parent and set(interfaces)=={"lo"} and len(links)==1 and "UP" in links[0].get("flags",[]) and all(r.get("dev")=="lo" for rows in routes.values() for r in rows))}
 def inspect(el):
-    return el.evaluate("""e=>{
+    return el.evaluate(r"""e=>{
       const s=getComputedStyle(e),r=e.getBoundingClientRect();
       const canvas=document.createElement('canvas');canvas.width=canvas.height=1;
       const ctx=canvas.getContext('2d',{willReadFrequently:true});
@@ -34,10 +34,21 @@ def inspect(el):
       const fg=over(rgba(s.color),bg),lum=c=>[.2126,.7152,.0722].reduce((a,k,i)=>{let v=c[i]/255;return a+k*(v<=.04045?v/12.92:((v+.055)/1.055)**2.4)},0);
       const ratio=(Math.max(lum(fg),lum(bg))+.05)/(Math.min(lum(fg),lum(bg))+.05);
       const token=n=>rgba(getComputedStyle(document.documentElement).getPropertyValue(n).trim());
+      const ringShadow=s.getPropertyValue('--tw-ring-shadow').trim();
+      const ringMatch=ringShadow.match(/calc\(\s*([0-9.]+)px\s*\+\s*([0-9.]+)px\s*\)\s*(.+)$/);
+      const ringColor=ringMatch?rgba(ringMatch[3]):null;
+      const ringOffsetColor=rgba(s.getPropertyValue('--tw-ring-offset-color').trim());
+      let parentBg=[255,255,255,255];for(const x of chain.slice(0,-1))parentBg=over(rgba(getComputedStyle(x).backgroundColor),parentBg);
+      const contrast=(a,b)=>(Math.max(lum(a),lum(b))+.05)/(Math.min(lum(a),lum(b))+.05);
+      const semantic=Object.fromEntries(['success','warning','info'].map(n=>[n,{ink:token('--'+n),surface:token('--'+n+'-surface')}]));
+
       return {width:r.width,height:r.height,foreground:fg,background:bg,ratio,rawColor:s.color,rawBackground:s.backgroundColor,
         border:rgba(s.borderTopColor),destructive:token('--destructive'),opacity:parseFloat(s.opacity),cursor:s.cursor,
         fontSize:parseFloat(s.fontSize),lineHeight:parseFloat(s.lineHeight),weight:s.fontWeight,shadow:s.boxShadow,
-        ringOffset:s.getPropertyValue('--tw-ring-offset-width').trim(),ringShadow:s.getPropertyValue('--tw-ring-shadow').trim(),
+        ringOffset:s.getPropertyValue('--tw-ring-offset-width').trim(),ringShadow,
+        ringWidth:ringMatch?Number(ringMatch[2]):null,ringColor,ringOffsetColor,ringToken:token('--ring'),offsetToken:token('--background'),
+        ringContrast:ringColor?contrast(ringColor,parentBg):null,ringOffsetContrast:ringColor?contrast(ringColor,ringOffsetColor):null,
+        semantic,active:e.matches(':active'),hovered:e.matches(':hover'),utilityShadow:s.getPropertyValue('--tw-shadow').trim(),
         focusVisible:e.matches(':focus-visible'),focused:document.activeElement===e,disabled:e.matches(':disabled')||e.getAttribute('aria-disabled')==='true',
         invalid:e.getAttribute('aria-invalid'),ariaBusy:e.getAttribute('aria-busy'),className:e.getAttribute('class')};
     }""")
@@ -82,14 +93,34 @@ def exercise(browser,w,h,theme):
                 a=row["measurements"][n+":default"];b=record(n,"hover")
                 return a["ratio"]>=4.5 and b["ratio"]>=4.5 and a["background"]==b["background"] and a["foreground"]==b["foreground"]
             check("style:"+n,badge_style)
+        # Genuine traversal; no focus() injection. Assert reverse traversal too.
+        focus_order=[]
         for n in ("button-default","input","textarea","select","check","radio-a","switch"):
             def focus(n=n):
-                page.keyboard.press("Tab")
-                testid(n).focus()
+                trail=[]
+                for _ in range(40):
+                    page.keyboard.press("Tab")
+                    trail.append(page.evaluate("()=>document.activeElement?.getAttribute('data-testid')||document.activeElement?.tagName"))
+                    if trail[-1]==n:break
                 a=record(n,"focus")
-                return a["focused"] and a["focusVisible"] and a["ringOffset"]=="2px" and a["ringShadow"] not in ("","0 0 #0000") and a["shadow"]!=row["measurements"][n+":default"]["shadow"]
+                focus_order.append({"target":n,"trail":trail})
+                return (a["focused"] and a["focusVisible"] and a["ringOffset"]=="2px" and a["ringWidth"]==2 and a["ringColor"]==a["ringToken"]
+                        and a["ringOffsetColor"]==a["offsetToken"] and a["ringContrast"]>=3 and a["ringOffsetContrast"]>=3
+                        and a["ringShadow"] not in ("","0 0 #0000") and a["shadow"]!=row["measurements"][n+":default"]["shadow"])
             check("focus:"+n,focus)
+        row["keyboard_focus_trail"]=focus_order
         capture("focus")
+        def reverse_focus():
+            page.keyboard.press("Shift+Tab")
+            a=record("radio-a","reverse-focus")
+            page.keyboard.press("Tab")
+            b=record("switch","forward-focus")
+            return a["focused"] and a["focusVisible"] and b["focused"] and b["focusVisible"]
+        check("interaction:reverse-focus",reverse_focus)
+        for v in ("success","warning","info"):
+            def semantic_badge(v=v):
+                return all((lambda m: m["foreground"]==m["semantic"][v]["ink"]==m["border"] and m["background"]==m["semantic"][v]["surface"] and m["ratio"]>=4.5)(row["measurements"]["badge-"+v+":"+state]) for state in ("default","hover"))
+            check("style:semantic-"+v,semantic_badge)
         for n in ("invalid-input","invalid-textarea","invalid-select"):
             check("invalid:"+n,lambda n=n:row["measurements"][n+":default"]["invalid"]=="true" and row["measurements"][n+":default"]["border"]==row["measurements"][n+":default"]["destructive"])
         for n in ("disabled","disabled-input","disabled-select","disabled-check","disabled-radio","disabled-switch"):
@@ -119,6 +150,23 @@ def exercise(browser,w,h,theme):
             expect(testid("select-value")).to_have_text("b")
             return True
         check("interaction:select",select)
+        def select_keyboard():
+            # B selected by preceding existing oracle. Navigate to A entirely by keyboard.
+            expect(testid("select")).to_be_focused()
+            page.keyboard.press("Space")
+            expect(page.get_by_role("option",name="Opção B")).to_be_focused()
+            page.keyboard.press("ArrowUp")
+            expect(page.get_by_role("option",name="Opção A")).to_be_focused()
+            page.keyboard.press("Enter")
+            expect(testid("select-value")).to_have_text("a")
+            expect(testid("select")).to_be_focused()
+            page.keyboard.press("Space");page.keyboard.press("Escape")
+            expect(testid("select")).to_be_focused()
+            expect(testid("select-value")).to_have_text("a")
+            page.keyboard.press("Space");page.keyboard.press("ArrowDown");page.keyboard.press("Enter")
+            expect(testid("select-value")).to_have_text("b")
+            return True
+        check("interaction:select-keyboard",select_keyboard)
         def catalog():
             trigger=testid("catalog").get_by_role("combobox")
             expect(trigger).to_have_text("Selecionar")
@@ -149,8 +197,30 @@ def exercise(browser,w,h,theme):
         axe=pathlib.Path(os.environ["WD_BROWSER"])/"node_modules/axe-core/axe.min.js"
         page.add_script_tag(path=str(axe))
         row["axe"]=page.evaluate("""async()=>{const a=await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}});return {violations:a.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))})),incomplete:a.incomplete.map(v=>({id:v.id,nodes:v.nodes.length}))}}""")
+        for n in ("button-default","button-destructive"):
+            def pressed(n=n):
+                testid(n).hover();page.wait_for_timeout(220)
+                h=record(n,"hover-before-active")
+                page.mouse.down()
+                try:
+                    a=record(n,"active")
+                    return a["active"] and a["utilityShadow"] in ("0 0 #0000","0 0 transparent") and h["utilityShadow"]!=a["utilityShadow"] and all(abs(h[k]-a[k])<.1 for k in ("width","height")) and a["ratio"]>=4.5
+                finally:
+                    page.mouse.move(0,0);page.mouse.up()
+            check("style:active-"+n,pressed)
+        for n in ("check","radio-a","switch"):
+            def hover_control(n=n):
+                # The radio is B-selected after the existing interaction check;
+                # compare the same current state before and after pointer hover.
+                page.mouse.move(0,0);page.wait_for_timeout(220)
+                a=record(n,"before-hover")
+                testid(n).hover();page.wait_for_timeout(220)
+                b=record(n,"hover")
+                return b["hovered"] and b["utilityShadow"]!=a["utilityShadow"] and a["background"]==b["background"] and all(abs(a[k]-b[k])<.1 for k in ("width","height"))
+            check("style:hover-"+n,hover_control)
+        capture("extended-states")
         row["controlled_warnings"]=[x for x in row["console"] if "controlled" in x["text"].lower() and "uncontrolled" in x["text"].lower()]
-        row["complete"]=len(row["measurements"])>=len(ids) and len(row["screenshots"])==3 and bool(row.get("axe"))
+        row["complete"]=len(row["measurements"])>=len(ids) and len(row["screenshots"])==4 and bool(row.get("axe"))
     return row
 paths={ARCHIVE/"src/wd05-probe.tsx":(HERE/"probe.tsx.txt").read_text(),ARCHIVE/"wd05-probe.vite.mjs":(HERE/"probe.vite.mjs.txt").read_text(),ARCHIVE/"wd05-probe.html":'<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>WD-05</title></head><body><div id="root"></div><script type="module" src="/src/wd05-probe.tsx"></script></body></html>'}
 proc=None
