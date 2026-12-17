@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/PageHeader";
 import { pageMetadata } from "@/lib/page-metadata";
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -39,17 +40,19 @@ function Page() {
   return (
     <AppLayout>
       <div className="wd-page-frame max-w-5xl">
-        <div className="wd-region-after">
-          <h1
-            data-wd-type="page-title"
-            className="text-xl font-semibold tracking-tight sm:text-2xl"
-          >
-            Catálogos
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Cadastre e organize as opções que aparecem nos campos de seleção do cadastro de questões.
-          </p>
-        </div>
+        <PageHeader>
+          <div>
+            <h1
+              data-wd-type="page-title"
+              className="text-xl font-semibold tracking-tight sm:text-2xl"
+            >
+              Catálogos
+            </h1>
+            <p className="text-sm text-muted-foreground">
+              Cadastre e organize as opções que aparecem nos campos de seleção do cadastro de questões.
+            </p>
+          </div>
+        </PageHeader>
         <Tabs value={tab} onValueChange={setTab}>
           <TabsList className="flex flex-wrap h-auto gap-1">
             <TabsTrigger value="estrutura">Estrutura de conteúdos</TabsTrigger>

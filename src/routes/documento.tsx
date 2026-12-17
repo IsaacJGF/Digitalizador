@@ -1,3 +1,4 @@
+import { PageActions, PageHeader } from "@/components/PageHeader";
 import { pageMetadata } from "@/lib/page-metadata";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
@@ -177,8 +178,8 @@ function Page() {
   return (
     <AppLayout>
       <div className="wd-page-frame max-w-6xl">
-        <div className="wd-region-after flex items-center justify-between flex-wrap gap-2">
-          <div className="flex items-center gap-2">
+        <PageHeader>
+          <div className="flex flex-wrap items-center gap-2">
             <Button variant="ghost" size="sm" asChild><Link to="/questoes"><ArrowLeft className="size-4" /> Voltar</Link></Button>
             <h1
               data-wd-type="page-title"
@@ -187,16 +188,18 @@ function Page() {
               Criar documento
             </h1>
           </div>
-          <Button
-            onClick={onGenerate}
-            disabled={generating}
-            aria-busy={generating}
-            className="gap-2"
-            size="lg"
-          >
-            {generating ? <><Loader2 className="size-4 animate-spin" /> Gerando…</> : <><Download className="size-4" /> Gerar Word (.docx)</>}
-          </Button>
-        </div>
+          <PageActions label="Ações do documento">
+            <Button
+              onClick={onGenerate}
+              disabled={generating}
+              aria-busy={generating}
+              className="gap-2"
+              size="lg"
+            >
+              {generating ? <><Loader2 className="size-4 animate-spin" /> Gerando…</> : <><Download className="size-4" /> Gerar Word (.docx)</>}
+            </Button>
+          </PageActions>
+        </PageHeader>
 
         <div className="grid lg:grid-cols-[1fr_360px] wd-grid-panel">
           <div className="space-y-3">

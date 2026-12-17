@@ -1,3 +1,4 @@
+import { PageActions, PageHeader } from "@/components/PageHeader";
 import { ReviewBatchDialog } from "@/components/ReviewBatchDialog";
 import { pageMetadata } from "@/lib/page-metadata";
 import { createFileRoute, useBlocker } from "@tanstack/react-router";
@@ -1006,7 +1007,7 @@ function ReviewWorkspace() {
   return (
     <AppLayout>
       <div className="wd-page-frame max-w-[1500px] space-y-4">
-        <header className="flex flex-wrap items-start justify-between gap-3">
+        <PageHeader>
           <div>
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
               <ClipboardCheck className="size-4 text-primary" />
@@ -1023,36 +1024,38 @@ function ReviewWorkspace() {
               sistema.
             </p>
           </div>
-          <ReviewBatchDialog
-            items={items}
-            selectedId={selectedId}
-            disabled={holdSelection || loadingList || query !== debouncedQuery}
-            onConfirmed={() => {
-              setReviewRefreshKey((n) => n + 1);
-              if (selectedId) void loadReviewMetadata(selectedId);
-            }}
-            preview={(row, index, total) => {
-              const q = normalizeQuestion(row);
-              const ref = getReferenceContent(q);
-              return (
-                <QuestionPreviewContent
-                  question={q}
-                  itemIndex={index}
-                  itemCount={total}
-                  referenceText={ref.text}
-                  referenceImages={ref.images}
-                  referenceSource={q.referencia_fonte}
-                  questionNumberPosition="top"
-                />
-              );
-            }}
-          />
-          <Button asChild variant="outline" className="gap-2">
-            <a href="/questoes">
-              <ArrowLeft className="size-4" /> Voltar às questões salvas
-            </a>
-          </Button>
-        </header>
+          <PageActions label="Ações da revisão interna">
+            <ReviewBatchDialog
+              items={items}
+              selectedId={selectedId}
+              disabled={holdSelection || loadingList || query !== debouncedQuery}
+              onConfirmed={() => {
+                setReviewRefreshKey((n) => n + 1);
+                if (selectedId) void loadReviewMetadata(selectedId);
+              }}
+              preview={(row, index, total) => {
+                const q = normalizeQuestion(row);
+                const ref = getReferenceContent(q);
+                return (
+                  <QuestionPreviewContent
+                    question={q}
+                    itemIndex={index}
+                    itemCount={total}
+                    referenceText={ref.text}
+                    referenceImages={ref.images}
+                    referenceSource={q.referencia_fonte}
+                    questionNumberPosition="top"
+                  />
+                );
+              }}
+            />
+            <Button asChild variant="outline" className="gap-2">
+              <a href="/questoes">
+                <ArrowLeft className="size-4" /> Voltar às questões salvas
+              </a>
+            </Button>
+          </PageActions>
+        </PageHeader>
 
         <section
           className="grid wd-grid-card sm:grid-cols-2 xl:grid-cols-4"
