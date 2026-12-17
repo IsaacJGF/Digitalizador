@@ -1,5 +1,5 @@
 # Controle cumulativo
-**Estado atual** — 6/20 aprovados (30%) e 5/20 integrados (25%). Média das seis etapas homologadas de 98/100. WD-01/02/03/04/05 integrados pelos PRs #283/#284/#285/#286/#287. WD-05 homologado definitivamente (99/100) e integrado em `c930b57a6f884227eb4818132b9e607cccd71343`. WD-06 homologado definitivamente com 99/100 e pendente de integração. WD-07 a WD-20 aguardam autorização específica.
+**Estado atual** — 6/20 aprovados e integrados (30%). Média das seis etapas homologadas de 98/100. WD-01/02/03/04/05 integrados pelos PRs #283/#284/#285/#286/#287. WD-05 homologado definitivamente (99/100) e integrado em `c930b57a6f884227eb4818132b9e607cccd71343`. WD-06 homologado definitivamente com 99/100 e integrado pelo PR #291 em `a82d168f877f6c8ef1abb7102420b0bc5f47fb15`. WD-07 a WD-20 aguardam autorização específica.
 
 | PR | Estado |
 |---|---|
@@ -8,7 +8,7 @@
 | WD-03 — Tipografia e iconografia | Aprovado e integrado — 98/100; 21/21; 716/716; 267/267; 40/40; 320/320; 142/142; merge b1e7618ba61175f1552a5e6169aee049d5a91f51 |
 | WD-04 — Espaçamentos e composição | Aprovado e integrado — 97/100; 27/27; 70/70; 40/40; 124/124; 142/142; 12/12; merge cb01ce4308b1fa6c0cc47d12a27204b23fd30458 |
 | WD-05 — Componentes básicos | Aprovado e integrado — 99/100; R01 34/34 gates; 142/142; 12/12; 192/192 no candidato; merge c930b57a6f884227eb4818132b9e607cccd71343 |
-| WD-06 — Navegação global | Homologado definitivamente com 99/100 após Reteste 01 certificado. PR #291 em rascunho, sem merge |
+| WD-06 — Navegação global | Aprovado e integrado — 99/100 após Reteste 01 certificado. PR #291, merge a82d168f877f6c8ef1abb7102420b0bc5f47fb15 |
 | WD-07 — Cabeçalhos e toolbars | Aguardando |
 | WD-08 — Elementos flutuantes | Aguardando |
 | WD-09 — Pesquisa, filtros e seleção | Aguardando |
@@ -105,4 +105,12 @@ Por aprovação expressa do responsável, o Reteste 01 está certificado e o WD-
 - WD01-D003 e WD03-D003 atendidas na amostra. WD01-D027 preservada em CatalogSelect/F019. WD02-D006 permanece parcial e WD01-D020 segue para WD-19. Mantêm-se WD01-D002, D019, D026, D028 e todas as demais ressalvas históricas. A matriz de 128 operações conserva 42 PASS, 29 PARTIAL, 56 NOT_RUN e 1 NOT_APPLICABLE_ROUTE. O reteste usou dados simulados em isolamento.
 - Evidências arquivadas em `digitalizador-wd06-reteste-01.zip` (SHA-256 `229214bd57b6759662daee111ded302407f68e778daa70bffddbf30558d83945`) e `WD06_R01_auditoria_independente.zip`.
 
-**Saldo administrativo** — 6/20 aprovados (30%), 5/20 integrados (25%) e média de 98/100. O PR #291 permanece em rascunho. O merge e o início do WD-07 dependem de autorização específica.
+**Saldo na homologação do WD-06 (histórico)** — 6/20 aprovados (30%), 5/20 integrados (25%) e média de 98/100. O PR #291 permanece em rascunho. O merge e o início do WD-07 dependem de autorização específica.
+
+## Integração definitiva do WD-06 — 17/12/2026
+
+Com autorização expressa, o [PR #291](https://github.com/IsaacJGF/Digitalizador/pull/291) foi integrado à `main` sem conflitos pelo [commit a82d168](https://github.com/IsaacJGF/Digitalizador/commit/a82d168f877f6c8ef1abb7102420b0bc5f47fb15) às 15h01 de Brasília.
+
+A base permaneceu em `ba6dea1877195335b8857cd5c2c62cdaa817f219`. Entre o [Reteste 01 certificado](https://github.com/IsaacJGF/Digitalizador/actions/runs/50102766284) em `2152cff5f4bd4ccef25a825924cb2b22ba08cbed` e a ponta do PR `de4de9fb6d831e79674fbff58d9e09de9ece68d1`, somente este controle cumulativo mudou. A [validação final](https://github.com/IsaacJGF/Digitalizador/actions/runs/50117276215) passou. A comparação do merge com a ponta do PR confirmou conteúdo idêntico. A integração preserva a nota de 99/100, a matriz de 128 operações e todas as ressalvas do encerramento, incluindo A10, as limitações do ambiente simulado e os encaminhamentos para WD-19 e WD-20.
+
+**Saldo após integração** — 6/20 etapas homologadas e integradas (30%), média de 98/100. WD-07 não iniciado. WD-07 a WD-20 aguardam autorização específica.
