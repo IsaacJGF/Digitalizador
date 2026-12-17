@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/PageHeader";
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { FileText, ImageIcon, PenLine } from "lucide-react";
@@ -535,15 +536,17 @@ export function DigitalizarPage() {
   return (
     <AppLayout>
       <div className="wd-page-frame max-w-5xl">
-        <header className="wd-region-after">
-          <h1
-            data-wd-type="page-title"
-            className="text-xl font-semibold tracking-tight sm:text-2xl"
-          >
-            Digitalizar questão
-          </h1>
-          <p className="mt-1 text-muted-foreground">Escolha a origem, envie o arquivo, selecione as partes e mande para revisão.</p>
-        </header>
+        <PageHeader>
+          <div>
+            <h1
+              data-wd-type="page-title"
+              className="text-xl font-semibold tracking-tight sm:text-2xl"
+            >
+              Digitalizar questão
+            </h1>
+            <p className="mt-1 text-muted-foreground">Escolha a origem, envie o arquivo, selecione as partes e mande para revisão.</p>
+          </div>
+        </PageHeader>
 
         <section className="wd-region-after rounded-xl border bg-card p-4">
           <div className="mb-3">

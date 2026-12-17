@@ -1,3 +1,4 @@
+import { PageActions, PageHeader } from "@/components/PageHeader";
 import { pageMetadata } from "@/lib/page-metadata";
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
@@ -384,8 +385,8 @@ function Page() {
   return (
     <AppLayout>
       <div className="wd-page-frame max-w-7xl">
-        <div className="wd-region-after flex items-center justify-between gap-2 flex-wrap">
-          <div className="flex items-center gap-2">
+        <PageHeader>
+          <div className="flex flex-wrap items-center gap-2">
             <Button variant="ghost" size="sm" asChild>
               <Link to="/"><ArrowLeft className="size-4" /> Voltar</Link>
             </Button>
@@ -396,7 +397,7 @@ function Page() {
               Revisar digitalização
             </h1>
           </div>
-          <div className="flex gap-2">
+          <PageActions label="Ações da digitalização">
             <Button variant="outline" onClick={() => setPreviewOpen(true)} className="gap-2">
               <Eye className="size-4" /> Pré-visualizar
             </Button>
@@ -404,8 +405,8 @@ function Page() {
             <Button onClick={requestSave} disabled={saving} className="gap-2">
               <Save className="size-4" /> {saving ? "Salvando..." : `Salvar ${draft.questoes.length} item${draft.questoes.length > 1 ? "s" : ""}`}
             </Button>
-          </div>
-        </div>
+          </PageActions>
+        </PageHeader>
 
         {active.baixa_confianca && active.baixa_confianca.length > 0 && (
           <div className="mb-4 rounded-lg border border-accent bg-accent/30 p-3 flex gap-2 text-sm">

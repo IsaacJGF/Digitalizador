@@ -1,3 +1,4 @@
+import { PageActions, PageHeader } from "@/components/PageHeader";
 import { pageMetadata } from "@/lib/page-metadata";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -242,7 +243,7 @@ function Page() {
     <AppLayout>
       <div className="wd-page-frame max-w-6xl">
         {/* Compact header */}
-        <div className="wd-region-after flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <PageHeader>
           <div>
             <h1
               data-wd-type="page-title"
@@ -252,7 +253,7 @@ function Page() {
             </h1>
             <p className="text-sm text-muted-foreground">Distribuição por área e conteúdo, comparação entre períodos e padrões observados nas questões salvas.</p>
           </div>
-          <div className="flex w-full flex-wrap items-center gap-2 lg:w-auto lg:justify-end">
+          <PageActions label="Ações da análise">
             <Sheet open={filterOpen} onOpenChange={setFilterOpen}>
               <SheetTrigger asChild>
                 <Button variant="outline" size="sm" className="flex-1 gap-2 sm:flex-none">
@@ -353,8 +354,8 @@ function Page() {
               {loading ? <Loader2 className="size-4 animate-spin" /> : <FileSearch className="size-4" />}
               Analisar
             </Button>
-          </div>
-        </div>
+          </PageActions>
+        </PageHeader>
 
         {/* Applied filter chips */}
         {appliedFilterCount > 0 && (

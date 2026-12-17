@@ -1,3 +1,4 @@
+import { PageActions, PageHeader } from "@/components/PageHeader";
 import { pageMetadata } from "@/lib/page-metadata";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -719,7 +720,7 @@ function Page() {
   return (
     <AppLayout>
       <div className="wd-page-frame max-w-7xl">
-        <div className="wd-region-after flex flex-wrap items-center justify-between gap-2">
+        <PageHeader>
           <div>
             <h1
               data-wd-type="page-title"
@@ -732,11 +733,11 @@ function Page() {
               {sel.size > 0 ? ` · ${sel.size} selecionada${sel.size > 1 ? "s" : ""}` : ""}
             </p>
           </div>
-          <div className="flex flex-wrap gap-2">
+          <PageActions label="Ações do banco de questões">
             <Button asChild variant="outline" className="gap-2"><Link to="/revisao-interna"><ClipboardCheck className="size-4" /> Revisão interna</Link></Button>
             <Button asChild className="gap-2"><Link to="/"><ScanLine className="size-4" /> Nova questão</Link></Button>
-          </div>
-        </div>
+          </PageActions>
+        </PageHeader>
 
         <div className="wd-region-after rounded-xl border bg-card p-3">
           <div className="flex flex-col gap-2 sm:flex-row">
