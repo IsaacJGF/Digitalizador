@@ -373,3 +373,98 @@
     }
   }
 }
+
+/* WD-09 — question search, active filters and selection. */
+.wd-page-frame > [role="search"] {
+  box-shadow: 0 2px 8px rgb(15 23 42 / 5%);
+}
+.wd-page-frame > [role="search"] > :first-child > div {
+  min-width: 0;
+}
+.wd-page-frame > [role="search"] :is(input, button) {
+  min-width: 0;
+  min-height: 2.5rem;
+  height: auto;
+}
+.wd-page-frame > [role="search"] input {
+  background-color: var(--background);
+  padding-inline-start: 2.5rem;
+}
+.wd-page-frame > [role="search"] input:focus-visible {
+  background-color: var(--card);
+}
+.wd-page-frame > [role="search"] > :last-child {
+  margin-top: var(--wd-space-12);
+  padding-top: var(--wd-space-12);
+  border-top: 1px solid var(--border);
+  align-items: center;
+}
+.wd-page-frame > [role="search"] [aria-live] {
+  gap: var(--wd-space-8);
+}
+.wd-page-frame > [role="search"] [aria-live] > span:has(> span) {
+  padding-block: var(--wd-space-4);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.wd-page-frame > [role="search"] [title]:not(button) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  overflow: visible;
+}
+[data-question-filters] {
+  height: 100dvh;
+  max-height: 100dvh;
+}
+[data-question-filters] > .overflow-y-auto {
+  overscroll-behavior: contain;
+  scroll-padding-block: var(--wd-space-16);
+}
+[data-question-filters] > .border-t {
+  padding-bottom: calc(var(--wd-space-16) + env(safe-area-inset-bottom, 0px));
+}
+@media (width < 48rem) {
+  .wd-page-frame > [role="search"] > :last-child {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .wd-page-frame > [role="search"] > :last-child > div {
+    flex: auto;
+    justify-content: flex-start;
+  }
+  .wd-page-frame > [role="search"] > :last-child > div:last-child {
+    justify-content: space-between;
+  }
+  .wd-page-frame > [role="search"] :is(input, button),
+  [data-question-filters] > .border-t button {
+    min-height: 2.75rem;
+  }
+  .wd-page-frame > [role="search"] input {
+    font-size: 1rem;
+  }
+  [data-question-filters] > .border-b > div {
+    flex-wrap: wrap;
+  }
+  [data-question-filters] > .border-b > div > .min-w-0 {
+    flex: 1 1 10rem;
+  }
+  [data-question-filters] > .border-t > div {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  [data-question-filters] > .border-t > div button {
+    padding-inline: var(--wd-space-8);
+    white-space: normal;
+    height: auto;
+  }
+}
+@media (height < 32rem) {
+  [data-question-filters] {
+    overflow-y: auto;
+  }
+  [data-question-filters] > .overflow-y-auto {
+    flex: none;
+    overflow: visible;
+  }
+}
