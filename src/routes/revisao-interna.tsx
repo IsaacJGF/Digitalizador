@@ -1058,6 +1058,7 @@ function ReviewWorkspace() {
         </PageHeader>
 
         <section
+          data-review-summary=""
           className="grid wd-grid-card sm:grid-cols-2 xl:grid-cols-4"
           aria-label="Resumo das revisões"
         >
@@ -1291,10 +1292,14 @@ function ReviewWorkspace() {
           </div>
         </section>
 
-        <div className="grid wd-grid-panel xl:grid-cols-[minmax(250px,300px)_minmax(0,1.2fr)_minmax(320px,0.8fr)]">
+        <div
+          data-review-workspace=""
+          className="grid wd-grid-panel xl:grid-cols-[minmax(250px,300px)_minmax(0,1.2fr)_minmax(320px,0.8fr)]"
+        >
           <aside
             inert={holdSelection}
-            className="flex min-h-[360px] flex-col overflow-hidden rounded-xl border bg-card"
+            aria-label="Fila de questões"
+            className="wd-review-queue flex min-w-0 flex-col overflow-hidden rounded-xl border bg-card"
           >
             <div className="border-b px-4 py-3">
               <h2 className="font-semibold text-base">Fila</h2>
@@ -1308,7 +1313,7 @@ function ReviewWorkspace() {
                       : "Todas as questões do recorte, em qualquer estado."}
               </p>
             </div>
-            <div className="max-h-[70vh] flex-1 overflow-y-auto p-2">
+            <div className="wd-review-list min-h-0 flex-1 overflow-y-auto p-2">
               {loadingList && items.length === 0 ? (
                 <div className="flex justify-center py-12">
                   <Loader2 className="size-5 animate-spin text-muted-foreground" />
@@ -1409,7 +1414,7 @@ function ReviewWorkspace() {
             </div>
           </aside>
 
-          <main className="min-w-0 space-y-3">
+          <section aria-label="Questão em revisão" className="min-w-0 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border bg-card p-3">
               <div className="flex items-center gap-2">
                 <Button
@@ -1569,10 +1574,10 @@ function ReviewWorkspace() {
                 enunciado, alternativas, gabarito, dados da prova, conteúdos e tags.
               </div>
             )}
-          </main>
+          </section>
 
           <aside
-            className="min-w-0 space-y-3 xl:sticky xl:top-4 xl:max-h-[calc(100vh-2rem)] xl:self-start xl:overflow-y-auto"
+            className="wd-review-panel min-w-0 space-y-3"
             aria-label="Painel de revisão"
           >
             <QuestionReviewPdfPanel
@@ -1676,7 +1681,7 @@ function ReviewWorkspace() {
                         );
                       })}
                     </fieldset>
-                    <div className="sticky bottom-0 flex flex-wrap gap-2 border-t bg-card py-2">
+                    <div className="wd-review-actions sticky bottom-0 flex flex-wrap gap-2 border-t bg-card py-2">
                       {dirty && (
                         <p role="status" className="w-full text-xs">
                           Alterações ainda não salvas
