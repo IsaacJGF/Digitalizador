@@ -558,3 +558,49 @@
     flex-wrap: wrap;
   }
 }
+
+/* WD-11 — Revisar digitalização */
+@media (width >= 64rem) and (height >= 36rem) {
+  .wd-review-original {
+    position: sticky;
+    top: 5rem;
+    align-self: start;
+  }
+  .wd-review-original > div:last-child {
+    max-height: calc(100dvh - 13rem);
+    min-height: 0;
+  }
+}
+[data-review-editor] .wd-review-items button[aria-pressed="true"] {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+[data-review-editor] :is(.wd-review-items, .wd-statement-tools) button {
+  min-height: 2.5rem;
+  min-width: 2.5rem;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  height: auto;
+}
+@media (width < 48rem) {
+  [data-review-editor] > div:first-child > div:first-child,
+  [data-review-editor] > div:first-child > div:first-child > div {
+    flex-wrap: wrap;
+  }
+  [data-review-editor] > div:first-child > div:first-child > label {
+    width: 100%;
+    line-height: 1.4;
+  }
+  [data-review-editor] :is(.wd-review-items, .wd-statement-tools) button,
+  [data-review-editor] > div:first-child > div:first-child button {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+  }
+  [data-review-editor] .wd-review-items > div:last-child {
+    width: 100%;
+  }
+  [data-review-editor] .wd-review-items > div:last-child button {
+    flex: 1 1 8rem;
+  }
+}
