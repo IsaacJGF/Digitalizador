@@ -19,3 +19,9 @@ A amostra sintética com quatro questões não certifica seleção filtrada em m
 ## Reteste 01
 
 A [execução inicial](https://github.com/IsaacJGF/Digitalizador/actions/runs/50183546125) passou em 64 de 68 critérios. WD09-D001 — Aplicar filtros fora da área visível em 768 × 390 nos dois temas. Manter ações fixas no painel e rolagem interna nos filtros. WD09-D002 — F127 detectou altura do documento de 910 px na janela de 900 px. Compactar apenas a separação interna do resumo a partir de 768 px, mantendo os alvos. WD09-D003 — F031 falhou na base ao conferir o retorno à primeira página, com mensagem vazia. O candidato passou. Repetir integralmente as duas versões com as mesmas verificações, sem presumir causa ou encerramento.
+
+## Reteste 02 — estabilidade dos testes
+
+O [primeiro reteste](https://github.com/IsaacJGF/Digitalizador/actions/runs/50203776637/attempts/1) confirmou WD09-D001 e D002 e atingiu 67/68. WD09-D004 ocorreu na interação por seta no grupo de opções em tema escuro a 390 px. Na [repetição sem alterações](https://github.com/IsaacJGF/Digitalizador/actions/runs/50203776637/attempts/2), essa interação passou e F031 falhou no candidato após a captura da última página. A execução inicial apresentou o mesmo sintoma na base.
+
+No WD-09, aguardar os dois comandos Selecionar grupo, dependentes da consulta assíncrona, nas duas leituras da primeira página de F031. Manter 18 cartões, 2 cartões na segunda página, ausência de repetição e igualdade integral do texto no retorno. Na interação de rádio, conferir foco inicial, manter a seta abaixada até conferir foco e seleção em B, soltar a tecla e repetir as asserções originais de B marcado e A desmarcado. Aplicar a ambas as versões. A reprodução intermitente não permite afirmar uma causa única. O acionamento rápido anterior permanece como ressalva. Sem alteração de código da aplicação neste reteste.

@@ -111,6 +111,21 @@ def observe_search(page,route,theme,w,h):
             rows[0].setdefault("active",[]).append(active)
     return rows
 
+import sys
+sys.path.insert(0,str(Path(__file__).resolve().parent.parent/"wd06"))
+import review_lab
+original_adapt=review_lab.adapt
+
+def adapt_with_group_counts(name,changes):
+    if name=="scenarios_r04":
+        wait='        expect(cards.get_by_role("button",name="Selecionar grupo",exact=True)).to_have_count(2)'
+        changes=list(changes)
+        for statement in ("first=set(cards.all_text_contents())","assert set(cards.all_text_contents())==first"):
+            anchor="        "+statement
+            changes.append((anchor,wait+"\n"+anchor))
+    return original_adapt(name,changes)
+
+review_lab.adapt=adapt_with_group_counts
 previous=Path(__file__).resolve().parent.parent/"wd07"/"runtime.py"
 source=previous.read_text(encoding="utf-8")
 marker='row["wd07"]=wd07_page(page,route,theme,w,h)'

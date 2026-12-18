@@ -42,7 +42,7 @@ jobs:
           "$WD_BROWSER/venv/bin/pip" install playwright==1.51.0
           "$WD_BROWSER/venv/bin/python" -m playwright install --with-deps chromium
           npm --prefix "$WD_BROWSER" install --no-save --package-lock=false axe-core@4.10.3
-          python3 -m py_compile docs/design/wd04/runtime.py docs/design/wd09/runtime.py docs/design/wd09/package.py docs/design/wd06/review_lab.py docs/design/wd05/component_probe.py
+          python3 -m py_compile docs/design/wd04/runtime.py docs/design/wd09/runtime.py docs/design/wd09/package.py docs/design/wd06/review_lab.py docs/design/wd09/component_probe.py
       - name: Repeat certified prototypes
         if: always()
         run: |
@@ -87,7 +87,7 @@ jobs:
               set -eu
               ip link set lo up
               exec runuser -u "$1" -- env -i HOME="$2" PATH="$3" CI=true LANG=C.UTF-8 WD_OUT="$4" WD_CHECKOUTS="$5" WD_BROWSER="$6" GITHUB_SHA="$7" WD_PARENT_NET="$8" WD_VARIANT="$9" timeout 15m "$6/venv/bin/python" "${10}"
-            ' wd09 "$(id -un)" "$HOME" "$PATH" "$WD_OUT/$label" "$WD_CHECKOUTS" "$WD_BROWSER" "$sha" "$(readlink /proc/self/ns/net)" "$variant" "$GITHUB_WORKSPACE/docs/design/wd05/component_probe.py" > "$WD_OUT/$label/03-testes/component-probe-runtime.txt" 2>&1
+            ' wd09 "$(id -un)" "$HOME" "$PATH" "$WD_OUT/$label" "$WD_CHECKOUTS" "$WD_BROWSER" "$sha" "$(readlink /proc/self/ns/net)" "$variant" "$GITHUB_WORKSPACE/docs/design/wd09/component_probe.py" > "$WD_OUT/$label/03-testes/component-probe-runtime.txt" 2>&1
             rc=$?
             printf '\nEXIT_CODE=%s\n' "$rc" >> "$WD_OUT/$label/03-testes/component-probe-runtime.txt"
             if [ "$rc" -ne 0 ]; then overall=1; fi
