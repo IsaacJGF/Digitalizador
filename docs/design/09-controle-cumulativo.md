@@ -1,5 +1,5 @@
 # Controle cumulativo
-**Estado atual** — 9/20 homologados (45%) e 9/20 integrados (45%). Média das nove etapas homologadas de 98,11/100. WD-01/02/03/04/05 integrados pelos PRs #283/#284/#285/#286/#287. WD-05 homologado definitivamente (99/100) e integrado em `c930b57a6f884227eb4818132b9e607cccd71343`. WD-06 homologado definitivamente com 99/100 e integrado pelo PR #291 em `a82d168f877f6c8ef1abb7102420b0bc5f47fb15`. WD-07 homologado com 99/100 e integrado pelo PR #292. WD-08 homologado com 98/100 e integrado pelo PR #293. WD-09 homologado com 98/100 e integrado pelo PR #294. WD-10 em desenvolvimento e validação. WD-11 a WD-20 aguardam autorização específica.
+**Estado atual** — 10/20 homologados (50%) e 10/20 integrados (50%). Média das dez etapas homologadas de 98,10/100. WD-01/02/03/04/05 integrados pelos PRs #283/#284/#285/#286/#287. WD-05 homologado definitivamente (99/100) e integrado em `c930b57a6f884227eb4818132b9e607cccd71343`. WD-06 homologado definitivamente com 99/100 e integrado pelo PR #291 em `a82d168f877f6c8ef1abb7102420b0bc5f47fb15`. WD-07 homologado com 99/100 e integrado pelo PR #292. WD-08 homologado com 98/100 e integrado pelo PR #293. WD-09 homologado com 98/100 e integrado pelo PR #294. WD-10 homologado com 98/100 e integrado pelo PR #295. WD-11 em desenvolvimento e validação. WD-12 a WD-20 aguardam autorização específica.
 
 | PR | Estado |
 |---|---|
@@ -12,8 +12,8 @@
 | WD-07 — Cabeçalhos e barras de ações | Aprovado e integrado com 99/100 pelo PR #292 em 72e5111857027417b4eb68be1a81f96a3165c593 |
 | WD-08 — Elementos flutuantes | Aprovado e integrado com 98/100 pelo PR #293 em a3dd4d005fc88cde18aa19a31b3ad3168cf50052 |
 | WD-09 — Pesquisa, filtros e seleção | Aprovado e integrado com 98/100 pelo PR #294 em b61cc4c3d1bc7f47b98167ff7974bef5aabed951 |
-| WD-10 — Digitalizar | Em validação, auditoria pendente |
-| WD-11 — Revisar digitalização | Aguardando |
+| WD-10 — Digitalizar | Aprovado e integrado com 98/100 pelo PR #295 em 994314411fdb209cc6783ccb54490f8608aebf42 |
+| WD-11 — Revisar digitalização | Em validação, auditoria pendente |
 | WD-12 — Banco de questões | Aguardando |
 | WD-13 — Revisão interna | Aguardando |
 | WD-14 — Catálogos | Aguardando |
@@ -183,3 +183,15 @@ O responsável autorizou a integração do [PR #294](https://github.com/IsaacJGF
 ## Início autorizado do WD-10
 
 [Especificação](wd10/01-especificacao.md). Base integrada `07f06ac49f1d62244fb246c53a6abc5f46b537b9`. Preservadas as nove homologações, a matriz de 128 operações e as ressalvas anteriores, incluindo WD09-D004. Aguardando validação e auditoria A01–A15. Sem homologação automática ou início do WD-11.
+
+## Homologação e integração do WD-10 em 18/12/2026
+
+O responsável aprovou a homologação com 98/100, a integração do [PR #295](https://github.com/IsaacJGF/Digitalizador/pull/295) e o início do WD-11. [Validação final](https://github.com/IsaacJGF/Digitalizador/actions/runs/50218064352) em `7942729e7971ac4ddc1e4beb8045131533bc1b84`. Comparação com o [merge](https://github.com/IsaacJGF/Digitalizador/commit/994314411fdb209cc6783ccb54490f8608aebf42) sem arquivos divergentes.
+
+- A01–A15 com 4/5 em A09 e A10 e pontuação integral nos demais critérios. 77/77 verificações, 71 cenários simulados por versão, 150 protótipos, foco por Tab em 32/32 origens e correção de Processar em 320 px.
+- A falha HTTP local em F001 não se repetiu. Causa indeterminada. Preservadas WD09-D004, acessibilidade, lint, WD01-D019 e lacunas F002–F010. Sem certificação de produção, fila ou IA. Matriz histórica de 42 PASS, 29 PARTIAL, 56 NOT_RUN e 1 NOT_APPLICABLE_ROUTE.
+- Evidências em WD10_R01_auditoria_independente.zip, WD10_comparativo.html e digitalizador-wd10-evidencias.zip (SHA-256 6c11d7b59933355d322c294408a7d8a4f5b9f9717ddfdc7a343b2a5c53a021ec).
+
+## Início autorizado do WD-11
+
+[Especificação](wd11/01-especificacao.md). Base integrada `994314411fdb209cc6783ccb54490f8608aebf42`. 10/20 etapas homologadas e integradas. Média 98,10/100. O WD-11 depende de validação e auditoria A01–A15. Sem aprovação automática ou autorização para o WD-12.

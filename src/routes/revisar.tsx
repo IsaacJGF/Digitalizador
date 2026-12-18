@@ -422,7 +422,7 @@ function Page() {
 
         <div className={draft.imageDataUrl ? "grid lg:grid-cols-2 gap-4" : "grid gap-4 max-w-4xl mx-auto"}>
           {draft.imageDataUrl && (
-          <div className="rounded-xl border bg-card overflow-hidden">
+          <div role="region" aria-label="Imagem original" className="wd-review-original min-w-0 rounded-xl border bg-card overflow-hidden">
             <div className="p-3 border-b text-sm font-medium">Imagem original</div>
             <div className="p-4 bg-muted/30 flex items-center justify-center min-h-[300px] max-h-[80vh] overflow-auto">
               <img src={draft.imageDataUrl} alt="Original" className="max-w-full object-contain" />
@@ -431,7 +431,7 @@ function Page() {
           )}
 
 
-          <div className="rounded-xl border bg-card p-4 space-y-4">
+          <div data-review-editor="" className="min-w-0 rounded-xl border bg-card p-4 space-y-4">
             <ContentBlocksEditor
               label={`Referência / texto-base comum · ${draft.questoes.length} item${draft.questoes.length > 1 ? "s" : ""}`}
               text={referenceContent.text}
@@ -443,18 +443,19 @@ function Page() {
             />
 
 
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-muted/20 p-2">
+            <div role="group" aria-label="Itens da referência" className="wd-review-items flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-muted/20 p-2">
               <div className="flex min-w-0 flex-wrap items-center gap-2">
                 <span className="text-sm font-medium text-muted-foreground">
                   Itens da referência ({draft.questoes.length})
                 </span>
                 {draft.questoes.length > 1 && (
-                  <div className="flex max-w-full gap-2 overflow-x-auto pb-1">
+                  <div className="flex max-w-full flex-wrap gap-2">
                     {draft.questoes.map((q, i) => (
                       <Button
                         key={i}
                         type="button"
                         size="sm"
+                        aria-pressed={i === activeIndex}
                         variant={i === activeIndex ? "default" : "outline"}
                         onClick={() => setActiveIndex(i)}
                       >
@@ -464,7 +465,7 @@ function Page() {
                   </div>
                 )}
               </div>
-              <div className="flex shrink-0 items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <Button type="button" size="sm" variant="outline" className="gap-1" onClick={addQuestion}>
                   <Plus className="size-3.5" /> Adicionar item
                 </Button>
@@ -490,9 +491,9 @@ function Page() {
             </div>
 
             <div>
-              <div className="flex items-center justify-between mb-1 gap-2">
+              <div className="flex flex-wrap items-center justify-between mb-1 gap-2">
                 <Label>Enunciado</Label>
-                <div className="flex gap-1">
+                <div role="group" aria-label="Imagens do enunciado" className="wd-statement-tools flex flex-wrap gap-2">
                   {!active.enunciado_imagem ? (
                     <Button type="button" size="sm" variant="outline" className="gap-1 h-7" onClick={() => setCropTarget({ kind: "enunciado" })}>
                       <ImagePlus className="size-3" /> Adicionar imagem
@@ -615,7 +616,7 @@ function Page() {
             </div>
 
             <details className="rounded-lg border p-3" open>
-              <summary className="cursor-pointer text-sm font-medium">Classificação pedagógica da questão</summary>
+              <summary className="cursor-pointer py-2 text-sm font-medium">Classificação pedagógica da questão</summary>
               <div className="mt-3 flex justify-end">
                 <Button type="button" size="sm" variant="outline" className="gap-1" onClick={suggestMetadata}>
                   <Sparkles className="size-3.5" /> Sugerir classificação
