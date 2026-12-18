@@ -604,3 +604,29 @@
     flex: 1 1 8rem;
   }
 }
+
+/* WD-12 — Banco de questões */
+[data-bank-card] {
+  overflow-wrap: anywhere;
+}
+[data-bank-card] [data-wd-meta-badge] {
+  max-width: 100%;
+  white-space: normal;
+}
+.wd-bank-actions {
+  flex: 1 1 13rem;
+}
+.wd-bank-actions button {
+  min-height: 2.5rem;
+  min-width: 2.5rem;
+}
+.wd-bank-actions button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+@media (width < 48rem) {
+  [data-bank-card] button:not([role="checkbox"]) {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+  }
+}

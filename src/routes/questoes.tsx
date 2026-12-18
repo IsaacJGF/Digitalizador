@@ -729,7 +729,7 @@ function Page() {
               Questões salvas
             </h1>
             <p className="text-sm text-muted-foreground">
-              {totalCount} questão{totalCount === 1 ? "" : "ões"} encontrada{totalCount === 1 ? "" : "s"}
+              {totalCount} {totalCount === 1 ? "questão encontrada" : "questões encontradas"}
               {sel.size > 0 ? ` · ${sel.size} selecionada${sel.size > 1 ? "s" : ""}` : ""}
             </p>
           </div>
@@ -777,7 +777,11 @@ function Page() {
                   size="sm"
                   variant="outline"
                   className="h-7 gap-1.5 px-2 text-xs"
-                  aria-label={`Selecionar todas as ${totalCount} questões dos filtros avançados`}
+                  aria-label={
+                    totalCount === 1
+                      ? "Selecionar 1 questão dos filtros avançados"
+                      : `Selecionar todas as ${totalCount} questões dos filtros avançados`
+                  }
                   title="Seleciona os resultados filtrados em todas as páginas."
                   disabled={loading || selectingAllFiltered || totalCount === 0 || q.trim() !== debouncedQuery.trim()}
                   onClick={() => void selectAllFiltered()}
@@ -808,17 +812,21 @@ function Page() {
               const referenceGroupId = it.grupo_id?.trim();
               const hasReferenceGroup = Boolean(referenceGroupId && (referenceGroupCounts[referenceGroupId] ?? 0) > 1);
               return (
-                <div key={it.id} className={`group relative flex flex-col rounded-xl border bg-card p-3 transition-all hover:shadow-md ${isSel ? "ring-2 ring-primary" : ""} ${hasReferenceGroup ? "border-primary/30" : ""}`}>
+                <div
+                  key={it.id}
+                  role="group"
+                  aria-label={source}
+                  data-bank-card=""
+                  className={`group relative flex min-w-0 flex-col rounded-xl border bg-card p-3 transition-shadow hover:shadow-md ${isSel ? "ring-2 ring-primary" : ""} ${hasReferenceGroup ? "border-primary/30" : ""}`}
+                >
                   <div className="flex items-start gap-2">
-                    <Checkbox aria-label={`Selecionar questão ${it.numero || ""}`.trim()} checked={isSel} onCheckedChange={() => toggle(it.id)} className="mt-0.5 shrink-0" />
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-xs font-semibold text-foreground">{source}</p>
-                    </div>
-                    <div className="flex shrink-0 -mr-1 -mt-1 opacity-0 transition-opacity group-hover:opacity-100">
-                      <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => openQuestionEditor(it)} title="Editar questão"><Pencil className="size-3.5" /></Button>
-                      <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => onDuplicate(it)} title="Duplicar"><Copy className="size-3.5" /></Button>
-                      <Button size="icon" variant="ghost" className="h-7 w-7 text-destructive hover:text-destructive" onClick={() => onDelete(it.id)} title="Excluir"><Trash2 className="size-3.5" /></Button>
-                    </div>
+                    <Checkbox
+                      aria-label={`Selecionar questão ${it.numero || ""}`.trim()}
+                      checked={isSel}
+                      onCheckedChange={() => toggle(it.id)}
+                      className="mt-0.5 shrink-0"
+                    />
+                    <p className="min-w-0 text-xs font-semibold text-foreground">{source}</p>
                   </div>
 
                   {chips.length > 0 && (
@@ -836,7 +844,7 @@ function Page() {
                   )}
 
                   {hasReferenceGroup && (
-                    <div className="mt-2 flex flex-wrap gap-2">
+                    <div className="my-1 flex flex-wrap gap-2">
                       <Button type="button" size="sm" variant="outline" className="h-8 gap-1 text-xs" disabled={referenceLoading === it.id} onClick={() => openReferenceDialog(it)}>
                         {referenceLoading === it.id ? <Loader2 className="size-3.5 animate-spin" /> : <FileText className="size-3.5" />} Ver referência
                       </Button>
@@ -849,11 +857,47 @@ function Page() {
                     </div>
                   )}
 
-                  <div className="mt-3 flex items-center justify-between border-t pt-3 text-meta text-muted-foreground">
-                    <span>{formatTipo(it.tipo)} · {safeDate(it.created_at)}</span>
-                    <button type="button" onClick={() => openQuestionDetails(it)} className="inline-flex items-center gap-1 font-medium text-primary hover:underline">
-                      Detalhes <ChevronDown className="size-3" />
-                    </button>
+                  <div className="mt-auto flex flex-wrap items-center justify-between gap-x-1 border-t pt-1 text-meta text-muted-foreground">
+                    <span>
+                      {formatTipo(it.tipo)} · {safeDate(it.created_at)}
+                    </span>
+                    <div className="wd-bank-actions flex flex-wrap items-center gap-1">
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        onClick={() => openQuestionEditor(it)}
+                        title="Editar questão"
+                        aria-label="Editar questão"
+                      >
+                        <Pencil className="size-3.5" />
+                      </Button>
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        onClick={() => onDuplicate(it)}
+                        title="Duplicar"
+                        aria-label="Duplicar"
+                      >
+                        <Copy className="size-3.5" />
+                      </Button>
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        className="text-destructive hover:text-destructive"
+                        onClick={() => onDelete(it.id)}
+                        title="Excluir"
+                        aria-label="Excluir"
+                      >
+                        <Trash2 className="size-3.5" />
+                      </Button>
+                      <button
+                        type="button"
+                        onClick={() => openQuestionDetails(it)}
+                        className="ml-auto inline-flex items-center gap-1 font-medium text-primary hover:underline"
+                      >
+                        Detalhes <ChevronDown className="size-3" />
+                      </button>
+                    </div>
                   </div>
                 </div>
               );
@@ -884,7 +928,7 @@ function Page() {
 
         {sel.size > 0 && (
           <div role="group" aria-label="Questões selecionadas" className="wd-dock wd-selection">
-            <span className="text-sm font-medium">{sel.size} questão{sel.size > 1 ? "s" : ""} selecionada{sel.size > 1 ? "s" : ""}</span>
+            <span className="text-sm font-medium">{sel.size} {sel.size === 1 ? "questão selecionada" : "questões selecionadas"}</span>
             <Button size="sm" variant="secondary" onClick={openDocument} className="gap-2"><FileText className="size-4" /> Criar documento</Button>
             <Button size="sm" variant="ghost" className="text-primary-foreground hover:bg-primary/80" onClick={() => commitSelection(new Set())}>Limpar</Button>
           </div>
