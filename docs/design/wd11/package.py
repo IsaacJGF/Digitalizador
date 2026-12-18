@@ -19,6 +19,22 @@ def editor_checks(old,new,out,checks,write):
     checks["editor_enter"]=all(b["after_enter"]==["true","false"] and b["focused"] for a,b in seq)
     checks["editor_images"]=all((out/v/x["capture"]).is_file() for a,b in pairs+seq for v,x in (("baseline",a),("candidate",b)))
 
+    originals=[]
+    for key in sorted(new):
+        if key[0]!="/revisar":continue
+        left=old[key]["wd11"][0]["originals"]
+        right=new[key]["wd11"][0]["originals"]
+        for a,b in zip(left,right):
+            originals.append(dict(theme=key[1],height=key[3],baseline=a,candidate=b))
+    write("03-testes/original-comparison.json",originals)
+    stages={"original","classificacao","ano"}
+    required={(t,w,s) for t in ("light","dark") for w in (320,390,768,1366,1440,1920) for s in stages}
+    checks["original_coverage"]=len(originals)==36 and {(r["theme"],r["candidate"]["width"],r["candidate"]["stage"]) for r in originals}==required
+    checks["original_files"]=all(r[v]["loaded"] and (out/v/r[v]["capture"]).is_file() for r in originals for v in ("baseline","candidate"))
+    checks["original_visible"]=all(b["original"] for r in originals for b in [r["candidate"]] if b["stage"]=="original" or b["width"]>=1024)
+    checks["original_fields"]=all(b["focused"] and b["reached"] and b["fits"] for r in originals for b in [r["candidate"]] if b["stage"]!="original")
+    checks["original_width"]=all(r["candidate"]["overflow"]<=1 for r in originals)
+
 previous11=Path(__file__).resolve().parent.parent/"wd10"/"package.py"
 setup11=previous11.read_text(encoding="utf-8").split("\nchange('allowed_src=")[0]
 exec(compile(setup11,str(previous11),"exec"),globals())

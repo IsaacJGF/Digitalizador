@@ -420,16 +420,27 @@ function Page() {
           </div>
         )}
 
-        <div className={draft.imageDataUrl ? "grid lg:grid-cols-2 gap-4" : "grid gap-4 max-w-4xl mx-auto"}>
+        <div
+          className={
+            draft.imageDataUrl ? "grid lg:grid-cols-2 gap-4" : "grid gap-4 max-w-4xl mx-auto"
+          }
+        >
           {draft.imageDataUrl && (
-          <div role="region" aria-label="Imagem original" className="wd-review-original min-w-0 rounded-xl border bg-card overflow-hidden">
-            <div className="p-3 border-b text-sm font-medium">Imagem original</div>
-            <div className="p-4 bg-muted/30 flex items-center justify-center min-h-[300px] max-h-[80vh] overflow-auto">
-              <img src={draft.imageDataUrl} alt="Original" className="max-w-full object-contain" />
+            <div
+              role="region"
+              aria-label="Imagem original"
+              className="wd-review-original min-w-0 rounded-xl border bg-card overflow-hidden"
+            >
+              <div className="p-3 border-b text-sm font-medium">Imagem original</div>
+              <div className="p-4 bg-muted/30 flex items-center justify-center min-h-[300px] max-h-[80vh] overflow-auto">
+                <img
+                  src={draft.imageDataUrl}
+                  alt="Original"
+                  className="max-w-full object-contain"
+                />
+              </div>
             </div>
-          </div>
           )}
-
 
           <div data-review-editor="" className="min-w-0 rounded-xl border bg-card p-4 space-y-4">
             <ContentBlocksEditor
@@ -442,8 +453,11 @@ function Page() {
               onRequestImage={(request) => setCropTarget({ kind: "referencia", ...request })}
             />
 
-
-            <div role="group" aria-label="Itens da referência" className="wd-review-items flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-muted/20 p-2">
+            <div
+              role="group"
+              aria-label="Itens da referência"
+              className="wd-review-items flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-muted/20 p-2"
+            >
               <div className="flex min-w-0 flex-wrap items-center gap-2">
                 <span className="text-sm font-medium text-muted-foreground">
                   Itens da referência ({draft.questoes.length})
@@ -493,7 +507,11 @@ function Page() {
             <div>
               <div className="flex flex-wrap items-center justify-between mb-1 gap-2">
                 <Label>Enunciado</Label>
-                <div role="group" aria-label="Imagens do enunciado" className="wd-statement-tools flex flex-wrap gap-2">
+                <div
+                  role="group"
+                  aria-label="Imagens do enunciado"
+                  className="wd-statement-tools flex flex-wrap gap-2"
+                >
                   {!active.enunciado_imagem ? (
                     <Button type="button" size="sm" variant="outline" className="gap-1 h-7" onClick={() => setCropTarget({ kind: "enunciado" })}>
                       <ImagePlus className="size-3" /> Adicionar imagem
