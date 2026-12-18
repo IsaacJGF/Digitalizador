@@ -19,6 +19,8 @@ def workspace_checks(old,new,out,checks,write):
     checks["workspace_targets"]=all(b["minHeight"]>=(44 if b["width"]<768 else 40) for a,b in pairs)
     checks["workspace_sticky"]=all(b["positions"]==["sticky" if b["width"]>=w and b["height"]>=576 else "static" for w in (960,1280)] for a,b in pairs)
     checks["workspace_focus"]=all(b["focus"] for a,b in pairs)
+    checks["workspace_queue_end"]=all(a["access"]["count"]==b["access"]["count"]==3 and b["access"]["last"] for a,b in pairs)
+    checks["workspace_commands"]=all([x["name"] for x in b["access"]["actions"]]==["Salvar","Salvar e avançar","Descartar"] and all(x["fits"] and x["disabled"] for x in b["access"]["actions"]) for a,b in pairs)
     checks["workspace_captures"]=all((out/side/x[k]).is_file() for a,b in pairs for side,x in (("baseline",a),("candidate",b)) for k in ("capture","focused"))
 
 previous13=Path(__file__).resolve().parent.parent/"wd12"/"package.py"
@@ -37,6 +39,21 @@ change('and all((OUT/"candidate"/p).is_file() for p in row["screenshots"])','and
 old_nav=next(line for line in code.splitlines() if line.startswith('"navigation_baseline_coverage":'))
 change(old_nav,'"navigation_baseline_coverage":set(nav_old)==nav_keys and all(nav_case(k,v,"baseline") for k,v in nav_old.items()) and len(b)==70 and all(all_route_nav(x) for x in b.values()),')
 change('Global navigation is the sole intentional icon/control change','Only presentation and keyboard access in the internal review workspace are changed')
+# Only the review route has an intentional new layout. Check both versions
+# against explicit breakpoint and landmark contracts, retaining all other tests.
+change("            old_overlaps=",'''            if route=="/revisao-interna" and k in ("summary-grid","review-grid"):
+                w=new["viewport"]["width"]
+                summary=k=="summary-grid"
+                before_cols=(4 if w>=1280 else 2 if w>=640 else 1) if summary else (3 if w>=1280 else 1)
+                after_cols=(4 if w>=1280 else 2 if w>=384 else 1) if summary else (3 if w>=1280 else 2 if w>=960 else 1)
+                same_structure=(
+                    old["viewport"]==new["viewport"] and x["display"]==y["display"]=="grid"
+                    and x["trackCount"]==before_cols and y["trackCount"]==after_cols
+                    and [i["tag"] for i in cx]==(["div"]*4 if summary else ["aside","main","aside"])
+                    and [i["tag"] for i in cy]==(["div"]*4 if summary else ["aside","section","aside"])
+                    and x["alignItems"]=="normal" and y["alignItems"]==("normal" if summary else "start")
+                    and all(x.get(z)==y.get(z) for z in ("justifyContent","flexDirection","flexWrap")))
+            old_overlaps=''')
 change('report={"baseline":BASE', '''workspace_checks(b,a,OUT,checks,write)
 bank_checks(b,a,OUT,checks,write)
 header_rows,extra_checks=header_checks(b,a,OUT)

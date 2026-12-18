@@ -43,6 +43,24 @@ def observe_workspace(page,route,theme,w,h):
           return document.activeElement===e&&e.matches(':focus-visible')&&document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===e;
         }""")
         row["focused"]=capture(page,rel+"-foco.png")
+        row["access"]=panel.evaluate("""p=>{
+          const queue=p.parentElement.firstElementChild;
+          const buttons=[...p.querySelectorAll('button')].filter(e=>["Salvar","Salvar e avançar","Descartar"].includes(e.innerText.trim()));
+          const items=[...queue.querySelectorAll("button")].filter(b=>b.querySelector("p"));
+          const reachable=e=>{
+            e.scrollIntoView({block:'center',behavior:'instant'});
+            const r=e.getBoundingClientRect();
+            const x=r.x+r.width/2,y=r.y+r.height/2;
+            return r.left>=-1&&r.right<=innerWidth+1&&r.top>=0&&r.bottom<=innerHeight&&
+              (e.disabled?e.parentElement:e).contains(document.elementFromPoint(x,y))&&
+              !document.querySelector('[data-wd06-header]')?.contains(document.elementFromPoint(x,y));
+          };
+          const actions=buttons.map(e=>({name:e.innerText.trim(),disabled:e.disabled,fits:reachable(e)}));
+          const last=items.at(-1);
+          const visible=last&&reachable(last);
+          if(items.length)items[0].scrollIntoView({block:'nearest',behavior:'instant'});
+          return {actions,count:items.length,last:!!visible};
+        }""")
         rows.append(row)
         last.evaluate("e=>e.blur()")
     page.set_viewport_size({"width":w,"height":h})

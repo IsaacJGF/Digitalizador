@@ -1576,10 +1576,7 @@ function ReviewWorkspace() {
             )}
           </section>
 
-          <aside
-            className="wd-review-panel min-w-0 space-y-3"
-            aria-label="Painel de revisão"
-          >
+          <aside className="wd-review-panel min-w-0 space-y-3" aria-label="Painel de revisão">
             <QuestionReviewPdfPanel
               question={question?.id === selectedId ? question : null}
               open={pdfExpanded}
