@@ -630,3 +630,70 @@
     min-width: 2.75rem;
   }
 }
+
+/* WD-13 — Revisão interna */
+[data-review-workspace] {
+  align-items: start;
+  --review-top: 5rem;
+  --review-height: calc(100dvh - var(--review-top) - 1rem);
+}
+.wd-review-list {
+  max-height: 42dvh;
+  scroll-padding-block: 0.5rem;
+}
+.wd-review-queue [aria-current="true"] {
+  box-shadow: inset 3px 0 var(--primary);
+  padding-inline-start: 0.625rem;
+}
+.wd-review-panel {
+  scroll-padding-block: 1rem 9rem;
+}
+.wd-review-panel [data-criterion] :is(button, input),
+.wd-review-actions button {
+  min-height: 2.5rem;
+  scroll-margin-block: 0.5rem;
+}
+.wd-review-panel [data-status][aria-pressed="true"] {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+@media (width < 48rem) {
+  .wd-review-panel [data-criterion] :is(button, input),
+  .wd-review-actions button {
+    min-height: 2.75rem;
+  }
+}
+@media (24rem <= width < 40rem) {
+  [data-review-summary] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (60rem <= width < 80rem) {
+  [data-review-workspace] {
+    grid-template-columns: minmax(15rem, 28%) minmax(0, 1fr);
+  }
+  .wd-review-queue {
+    grid-row: 1 / span 2;
+  }
+  .wd-review-panel {
+    grid-column: 2;
+  }
+}
+@media (width >= 60rem) and (height >= 36rem) {
+  .wd-review-queue {
+    position: sticky;
+    top: var(--review-top);
+    max-height: var(--review-height);
+  }
+  .wd-review-list {
+    max-height: none;
+  }
+}
+@media (width >= 80rem) and (height >= 36rem) {
+  .wd-review-panel {
+    position: sticky;
+    top: var(--review-top);
+    max-height: var(--review-height);
+    overflow-y: auto;
+  }
+}
