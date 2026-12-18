@@ -1,5 +1,5 @@
 # Controle cumulativo
-**Estado atual** — 9/20 homologados (45%) e 8/20 integrados (40%). Média das nove etapas homologadas de 98,11/100. WD-01/02/03/04/05 integrados pelos PRs #283/#284/#285/#286/#287. WD-05 homologado definitivamente (99/100) e integrado em `c930b57a6f884227eb4818132b9e607cccd71343`. WD-06 homologado definitivamente com 99/100 e integrado pelo PR #291 em `a82d168f877f6c8ef1abb7102420b0bc5f47fb15`. WD-07 homologado com 99/100 e integrado pelo PR #292. WD-08 homologado com 98/100 e integrado pelo PR #293. WD-09 homologado com 98/100, aguardando integração. WD-10 a WD-20 aguardam autorização específica.
+**Estado atual** — 9/20 homologados (45%) e 9/20 integrados (45%). Média das nove etapas homologadas de 98,11/100. WD-01/02/03/04/05 integrados pelos PRs #283/#284/#285/#286/#287. WD-05 homologado definitivamente (99/100) e integrado em `c930b57a6f884227eb4818132b9e607cccd71343`. WD-06 homologado definitivamente com 99/100 e integrado pelo PR #291 em `a82d168f877f6c8ef1abb7102420b0bc5f47fb15`. WD-07 homologado com 99/100 e integrado pelo PR #292. WD-08 homologado com 98/100 e integrado pelo PR #293. WD-09 homologado com 98/100 e integrado pelo PR #294. WD-10 autorizado para desenvolvimento. WD-11 a WD-20 aguardam autorização específica.
 
 | PR | Estado |
 |---|---|
@@ -11,7 +11,7 @@
 | WD-06 — Navegação global | Aprovado e integrado — 99/100 após Reteste 01 certificado. PR #291, merge a82d168f877f6c8ef1abb7102420b0bc5f47fb15 |
 | WD-07 — Cabeçalhos e barras de ações | Aprovado e integrado com 99/100 pelo PR #292 em 72e5111857027417b4eb68be1a81f96a3165c593 |
 | WD-08 — Elementos flutuantes | Aprovado e integrado com 98/100 pelo PR #293 em a3dd4d005fc88cde18aa19a31b3ad3168cf50052 |
-| WD-09 — Pesquisa, filtros e seleção | Homologado com 98/100. PR #294 em rascunho, integração pendente |
+| WD-09 — Pesquisa, filtros e seleção | Aprovado e integrado com 98/100 pelo PR #294 em b61cc4c3d1bc7f47b98167ff7974bef5aabed951 |
 | WD-10 — Digitalizar | Aguardando |
 | WD-11 — Revisar digitalização | Aguardando |
 | WD-12 — Banco de questões | Aguardando |
@@ -173,3 +173,9 @@ O responsável aprovou o parecer independente A01–A15 de **98/100** para o [PR
 - Evidências em `digitalizador-wd09-evidencias.zip` (SHA-256 `9332d64245ec4d9e6e64b3ea1661a04681d541ef27520d835112bfafbf163b59`), `WD09_R02_auditoria_independente.zip` e `WD09_comparativo.html`.
 
 **Saldo na homologação do WD-09** — 9/20 etapas homologadas (45%), 8/20 integradas (40%) e média de 98,11/100. A integração e o WD-10 dependem de autorização específica.
+
+## Integração definitiva do WD-09
+
+O responsável autorizou a integração do [PR #294](https://github.com/IsaacJGF/Digitalizador/pull/294) e o início do WD-10. A [validação final](https://github.com/IsaacJGF/Digitalizador/actions/runs/50213049704) passou em `6ebda89ef40f15e236dcc8bb821f3ddf7c72ba43`. Desde o Reteste 02, apenas este controle mudou. A revisão de código terminou sem apontamentos e a comparação com o [merge b61cc4c](https://github.com/IsaacJGF/Digitalizador/commit/b61cc4c3d1bc7f47b98167ff7974bef5aabed951) em 2026-12-18T03:12:03Z confirmou conteúdo idêntico. Permanecem todas as ressalvas, inclusive o toque rápido em WD09-D004.
+
+**Saldo após integração** — 9/20 homologados e integrados (45%), média 98,11/100. WD-10 autorizado em branch separada. WD-11 a WD-20 aguardam autorização.
