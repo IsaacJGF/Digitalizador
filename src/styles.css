@@ -459,12 +459,20 @@
     height: auto;
   }
 }
-@media (height < 32rem) {
-  [data-question-filters] {
-    overflow-y: auto;
+@media (width >= 48rem) {
+  .wd-page-frame > [role="search"] > :last-child {
+    margin-top: var(--wd-space-4);
+    padding-top: var(--wd-space-4);
   }
-  [data-question-filters] > .overflow-y-auto {
-    flex: none;
-    overflow: visible;
+}
+@media (height < 32rem) {
+  [data-question-filters] > .border-b {
+    max-height: 30dvh;
+    overflow-y: auto;
+    padding-block: var(--wd-space-8);
+  }
+  [data-question-filters] > .border-t {
+    padding-block-start: var(--wd-space-8);
+    padding-block-end: calc(var(--wd-space-8) + env(safe-area-inset-bottom, 0px));
   }
 }
