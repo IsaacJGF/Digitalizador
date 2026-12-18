@@ -539,7 +539,7 @@
   }
   [data-digitize] .wd-pdf-steps > div {
     display: grid;
-    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-columns: minmax(min(7.25rem, 50%), 2fr) minmax(0, 3fr);
     align-items: center;
     gap: var(--wd-space-8);
     padding: var(--wd-space-8);
