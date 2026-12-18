@@ -432,11 +432,11 @@ function Page() {
               className="wd-review-original min-w-0 rounded-xl border bg-card overflow-hidden"
             >
               <div className="p-3 border-b text-sm font-medium">Imagem original</div>
-              <div className="p-4 bg-muted/30 flex items-center justify-center min-h-[300px] max-h-[80vh] overflow-auto">
+              <div className="p-4 bg-muted/30 flex items-start justify-center min-h-[300px] max-h-[80vh] overflow-auto">
                 <img
                   src={draft.imageDataUrl}
                   alt="Original"
-                  className="max-w-full object-contain"
+                  className="my-auto max-w-full object-contain"
                 />
               </div>
             </div>

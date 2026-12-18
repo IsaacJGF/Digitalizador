@@ -35,6 +35,9 @@ def editor_checks(old,new,out,checks,write):
     checks["original_fields"]=all(b["focused"] and b["reached"] and b["fits"] for r in originals for b in [r["candidate"]] if b["stage"]!="original")
     checks["original_width"]=all(r["candidate"]["overflow"]<=1 for r in originals)
 
+    edges=[r["candidate"]["edges"] for r in originals if r["candidate"]["stage"]=="original"]
+    checks["original_scroll_extremes"]=len(edges)==12 and any(e["travel"]>0 for e in edges) and all(min(e["start"],e["end"])>=-1 for e in edges)
+
 previous11=Path(__file__).resolve().parent.parent/"wd10"/"package.py"
 setup11=previous11.read_text(encoding="utf-8").split("\nchange('allowed_src=")[0]
 exec(compile(setup11,str(previous11),"exec"),globals())

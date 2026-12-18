@@ -50,6 +50,18 @@ def observe_original(page,theme,w,h):
                 overflow:document.documentElement.scrollWidth-innerWidth,
                 scroll:Math.round(scrollY),imageTop:Math.round(img.getBoundingClientRect().top)};
             }""")
+            if stage=="original":
+                row["edges"]=image.evaluate("""img=>{
+                  const panel=img.parentElement, saved=panel.scrollTop;
+                  const bounds=panel.getBoundingClientRect();
+                  panel.scrollTo({top:0,behavior:'instant'});
+                  const start=img.getBoundingClientRect().top-bounds.top;
+                  panel.scrollTo({top:panel.scrollHeight,behavior:'instant'});
+                  const end=bounds.bottom-img.getBoundingClientRect().bottom;
+                  const travel=panel.scrollTop;
+                  panel.scrollTo({top:saved,behavior:'instant'});
+                  return {start,end,travel};
+                }""")
             row["stage"]=stage
             row["capture"]=capture(page,f"02-evidencias-visuais/original/{theme}-{width}-{stage}.png")
             result.append(row)
