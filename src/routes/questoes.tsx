@@ -739,7 +739,11 @@ function Page() {
           </PageActions>
         </PageHeader>
 
-        <div className="wd-region-after rounded-xl border bg-card p-3">
+        <div
+          role="search"
+          aria-label="Pesquisa e filtros de questões"
+          className="wd-region-after rounded-xl border bg-card p-3"
+        >
           <div className="flex flex-col gap-2 sm:flex-row">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -915,7 +919,10 @@ function AdvancedFiltersDialog({ open, onOpenChange, filters, onFiltersChange, a
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="left-auto right-0 top-0 flex h-screen max-h-screen w-full max-w-md translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-none p-0 sm:rounded-l-2xl">
+      <DialogContent
+        data-question-filters=""
+        className="left-auto right-0 top-0 flex h-screen max-h-screen w-full max-w-md translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-none p-0 sm:rounded-l-2xl"
+      >
         <DialogHeader className="shrink-0 border-b bg-muted/20 p-5 pr-14">
           <div className="flex items-start gap-3">
             <div aria-hidden="true" className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
