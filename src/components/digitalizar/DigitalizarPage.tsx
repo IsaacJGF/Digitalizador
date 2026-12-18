@@ -535,7 +535,7 @@ export function DigitalizarPage() {
 
   return (
     <AppLayout>
-      <div className="wd-page-frame max-w-5xl">
+      <div data-digitize="" className="wd-page-frame max-w-5xl">
         <PageHeader>
           <div>
             <h1
@@ -553,11 +553,10 @@ export function DigitalizarPage() {
             <h2 className="font-semibold text-base">Etapa 1 — Escolher origem</h2>
             <p className="text-sm text-muted-foreground">Use imagem para uma questão rápida ou PDF para provas maiores.</p>
           </div>
-          <div className="grid wd-grid-card sm:grid-cols-3">
+          <div role="group" aria-label="Origem da questão" className="grid wd-grid-card sm:grid-cols-3">
             <ModeButton active={mode === "image"} icon={<ImageIcon className="size-4" />} title="Imagens" description="JPG, PNG ou WEBP em partes sequenciais." onClick={() => setMode("image")} />
             <ModeButton active={mode === "pdf"} icon={<FileText className="size-4" />} title="PDF" description="Selecione páginas, crie fila e revise em massa." onClick={() => setMode("pdf")} />
             <ModeButton
-              active={false}
               icon={<PenLine className="size-4" />}
               title="Manual"
               description="Digite o texto-base e adicione vários itens de tipos diferentes."
@@ -653,9 +652,14 @@ export function DigitalizarPage() {
   );
 }
 
-function ModeButton({ active, icon, title, description, onClick }: { active: boolean; icon: ReactNode; title: string; description: string; onClick: () => void }) {
+function ModeButton({ active, icon, title, description, onClick }: { active?: boolean; icon: ReactNode; title: string; description: string; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className={`rounded-lg border px-3 py-3 text-left transition-shadow ${active ? "border-primary bg-primary text-primary-foreground shadow-sm" : "bg-background hover:bg-muted"}`}>
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={onClick}
+      className={`rounded-lg border px-3 py-3 text-left transition-shadow ${active ? "border-primary bg-primary text-primary-foreground shadow-sm" : "bg-background hover:bg-muted"}`}
+    >
       <span className="flex items-center gap-2 font-semibold">{icon} {title}</span>
       <span className={`mt-1 block text-xs ${active ? "text-primary-foreground" : "text-muted-foreground"}`}>{description}</span>
     </button>

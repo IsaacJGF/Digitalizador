@@ -106,7 +106,7 @@ export function PdfUploadPanel({
                 ref={inputRef}
                 type="file"
                 accept="application/pdf,.pdf"
-                className="hidden"
+                className="wd-file-picker"
                 onChange={(e) => onFile(e.target.files)}
               />
               {loading ? <Loader2 className="mx-auto mb-3 size-10 animate-spin text-muted-foreground" /> : <FileText className="mx-auto mb-3 size-10 text-muted-foreground" />}
