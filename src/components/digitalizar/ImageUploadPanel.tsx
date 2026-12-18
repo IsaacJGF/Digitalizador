@@ -48,7 +48,7 @@ export function ImageUploadPanel({
               type="file"
               accept="image/jpeg,image/jpg,image/png,image/webp"
               multiple
-              className="hidden"
+              className="wd-file-picker"
               onChange={(e) => onFiles(e.target.files)}
             />
             <Upload className="mx-auto mb-3 size-10 text-muted-foreground" />
@@ -83,7 +83,13 @@ export function ImageUploadPanel({
                       <div className="text-xs font-medium">Parte {index + 1} de {images.length}</div>
                       <div className="truncate text-xs text-muted-foreground">{img.file.name}</div>
                     </div>
-                    <Button size="sm" variant="ghost" className="h-7 text-destructive" onClick={() => onRemoveImage(index)}>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="h-7 text-destructive"
+                      aria-label={`Remover parte ${index + 1}`}
+                      onClick={() => onRemoveImage(index)}
+                    >
                       <X className="size-3" />
                     </Button>
                   </div>
