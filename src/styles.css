@@ -613,7 +613,10 @@
   max-width: 100%;
   white-space: normal;
 }
-[data-bank-card] button:not([role="checkbox"]) {
+.wd-bank-actions {
+  flex: 1 1 13rem;
+}
+.wd-bank-actions button {
   min-height: 2.5rem;
   min-width: 2.5rem;
 }

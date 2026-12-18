@@ -844,7 +844,7 @@ function Page() {
                   )}
 
                   {hasReferenceGroup && (
-                    <div className="mt-2 flex flex-wrap gap-2">
+                    <div className="my-1 flex flex-wrap gap-2">
                       <Button type="button" size="sm" variant="outline" className="h-8 gap-1 text-xs" disabled={referenceLoading === it.id} onClick={() => openReferenceDialog(it)}>
                         {referenceLoading === it.id ? <Loader2 className="size-3.5 animate-spin" /> : <FileText className="size-3.5" />} Ver referência
                       </Button>
@@ -857,41 +857,47 @@ function Page() {
                     </div>
                   )}
 
-                  <div className="mt-auto pt-3 text-meta text-muted-foreground">
-                    <span>{formatTipo(it.tipo)} · {safeDate(it.created_at)}</span>
-                  </div>
-                  <div className="wd-bank-actions mt-2 flex flex-wrap items-center gap-1 border-t pt-2">
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      onClick={() => openQuestionEditor(it)}
-                      title="Editar questão"
-                      aria-label="Editar questão"
-                    >
-                      <Pencil className="size-3.5" />
-                    </Button>
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      onClick={() => onDuplicate(it)}
-                      title="Duplicar"
-                      aria-label="Duplicar"
-                    >
-                      <Copy className="size-3.5" />
-                    </Button>
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      className="text-destructive hover:text-destructive"
-                      onClick={() => onDelete(it.id)}
-                      title="Excluir"
-                      aria-label="Excluir"
-                    >
-                      <Trash2 className="size-3.5" />
-                    </Button>
-                    <button type="button" onClick={() => openQuestionDetails(it)} className="ml-auto inline-flex items-center gap-1 font-medium text-primary hover:underline">
-                      Detalhes <ChevronDown className="size-3" />
-                    </button>
+                  <div className="mt-auto flex flex-wrap items-center justify-between gap-x-1 border-t pt-1 text-meta text-muted-foreground">
+                    <span>
+                      {formatTipo(it.tipo)} · {safeDate(it.created_at)}
+                    </span>
+                    <div className="wd-bank-actions flex flex-wrap items-center gap-1">
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        onClick={() => openQuestionEditor(it)}
+                        title="Editar questão"
+                        aria-label="Editar questão"
+                      >
+                        <Pencil className="size-3.5" />
+                      </Button>
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        onClick={() => onDuplicate(it)}
+                        title="Duplicar"
+                        aria-label="Duplicar"
+                      >
+                        <Copy className="size-3.5" />
+                      </Button>
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        className="text-destructive hover:text-destructive"
+                        onClick={() => onDelete(it.id)}
+                        title="Excluir"
+                        aria-label="Excluir"
+                      >
+                        <Trash2 className="size-3.5" />
+                      </Button>
+                      <button
+                        type="button"
+                        onClick={() => openQuestionDetails(it)}
+                        className="ml-auto inline-flex items-center gap-1 font-medium text-primary hover:underline"
+                      >
+                        Detalhes <ChevronDown className="size-3" />
+                      </button>
+                    </div>
                   </div>
                 </div>
               );

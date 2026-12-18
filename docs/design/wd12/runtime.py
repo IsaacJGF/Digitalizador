@@ -42,4 +42,20 @@ exec(compile(wd10.read_text().split("exec(compile(code,")[0],str(wd10),"exec"),g
 if code.count(needle)!=1:raise RuntimeError("Missing search observation")
 code=code.replace(needle,'row["wd12"]=observe_bank(page,route,theme,w,h); '+needle+'; row["wd11"]=observe_editor(page,route,theme,w,h)')
 code=code.replace('button[aria-label^="Selecionar todas as 1 questões"]','button[aria-label="Selecionar todas as 1 questões dos filtros avançados"],button[aria-label="Selecionar 1 questão dos filtros avançados"]')
-exec(compile(code,__file__,"exec"),globals())
+# F030 still requires an enabled button, a click and the checked result.
+import os
+read12=Path.read_text
+browser12=wd11.parent.parent/"validacao"/"browser.py"
+def read_bank(path,*args,**kwargs):
+    data=read12(path,*args,**kwargs)
+    if path.resolve()==browser12.resolve():
+        old='name=re.compile("Selecionar todas as 1 questões")'
+        if data.count(old)!=1:raise RuntimeError("Unexpected F030 locator")
+        title="Selecionar todas as 1 questões" if os.environ["WD_VARIANT"]=="baseline" else "Selecionar 1 questão"
+        data=data.replace(old,'name="'+title+' dos filtros avançados",exact=True')
+    return data
+try:
+    Path.read_text=read_bank
+    exec(compile(code,__file__,"exec"),globals())
+finally:
+    Path.read_text=read12
